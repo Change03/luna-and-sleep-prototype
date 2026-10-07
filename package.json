@@ -1,0 +1,13 @@
+{
+  "name": "luna-and-sleep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "루나앤슬립 Figma 기반 홈페이지 초안",
+  "scripts": {
+    "dev": "node tools/server.mjs",
+    "check": "node --check js/products.js && node --check js/layout.js && node --check js/app.js && node --check js/pages.js && node --check tools/server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

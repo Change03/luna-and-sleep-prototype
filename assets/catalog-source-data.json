@@ -1,0 +1,1776 @@
+{
+  "sourceFile": "C:\\Users\\hwmic\\OneDrive\\바탕 화면\\루나\\리빙룸 제품 카탈로그.pptx",
+  "scope": "카탈로그 실제 슬라이드 3~11의 상품 항목 전체와 12장의 소싱 참고 항목 별도 기록",
+  "businessContext": {
+    "authority": "사용자 최신 설명",
+    "sourcingAndLogistics": "더하라",
+    "distribution": "리빙룸",
+    "consumerBrands": [
+      "루나앤슬립",
+      "애끌리아",
+      "벨리에르"
+    ],
+    "siteDirection": "루나앤슬립 공식 브랜드몰 확장",
+    "note": "회사 역할과 사이트 방향은 사용자 설명을 따르되, 개별 상품 브랜드는 원문 명시가 없으면 null로 유지. 브랜드 목록을 모든 상품에 임의 적용하지 않음."
+  },
+  "counts": {
+    "sourceEntries": 54,
+    "referenceOnlyEntries": 6,
+    "perProductSlide": {
+      "3": 6,
+      "4": 6,
+      "5": 6,
+      "6": 6,
+      "7": 6,
+      "8": 6,
+      "9": 6,
+      "10": 6,
+      "11": 6
+    }
+  },
+  "rules": [
+    "sourceLabel은 PPT의 상품명 첫 줄을 그대로 추출했으며 브랜드 대괄호 표기도 보존",
+    "name은 명시된 브랜드 접두사만 분리한 표시명",
+    "sourceEntries는 실제 SKU 수가 아니라 카탈로그에 등장하는 상품 항목 수",
+    "사진까지 같은 항목의 표시 카드 병합은 자산 검증 결과로 별도 결정하고 원문 항목은 유지",
+    "미제공 가격·옵션·리뷰·재고는 null이며 0 또는 임의 값으로 치환하지 않음",
+    "채널은 카탈로그 표기이며 자사몰 판매 구성 확정이 아님",
+    "4종·3장 등 원문 구성명은 보존하되 명시 없는 세부 옵션을 생성하지 않음",
+    "mingk 표기는 원문 밍크 상품명이며 동물성 밍크 소재로 확대 해석하지 않음"
+  ],
+  "sourceEntries": [
+    {
+      "entryId": "cat-s03-01",
+      "sourceSlide": 3,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[루나앤슬립] 에어슬립 매트리스",
+      "sourceDetail": "POE 소재 신소재 매트리스",
+      "suggestedId": "cat-s03-01-air-sleep-mattress",
+      "name": "에어슬립 매트리스",
+      "category": "mattress",
+      "categories": [
+        "mattress"
+      ],
+      "brand": "루나앤슬립",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "POE 소재를 사용한 매트리스입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s03-02",
+      "sourceSlide": 3,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[루나앤슬립] 시그니처 구스 차렵이불",
+      "sourceDetail": "거위털 충전재 사용, 양면 사용 가능",
+      "suggestedId": "cat-s03-02-signature-goose-comforter",
+      "name": "시그니처 구스 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": "루나앤슬립",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "거위털 충전재를 사용하고 양면으로 사용할 수 있는 차렵이불입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": "goose",
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s03-03",
+      "sourceSlide": 3,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[애끌리아] 극세사 차렵이불",
+      "sourceDetail": "스트라이프 패턴, 극세사 원단",
+      "suggestedId": "cat-s03-03-microfiber-comforter",
+      "name": "극세사 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": "애끌리아",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "스트라이프 패턴과 극세사 원단을 사용한 차렵이불입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": "microfiber",
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "same-name-microfiber-comforter"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s03-04",
+      "sourceSlide": 3,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[루나앤슬립] 듀얼터치 극세사 블랭킷",
+      "sourceDetail": "극세사, 쉐르파 플리스 원단 양면 사용",
+      "suggestedId": "cat-s03-04-dual-touch-blanket",
+      "name": "듀얼터치 극세사 블랭킷",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": "루나앤슬립",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "극세사와 쉐르파 플리스 원단으로 양면을 구성한 블랭킷입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": "dual",
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s03-05",
+      "sourceSlide": 3,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[루나앤슬립] 장모 극세사 소파패드",
+      "sourceDetail": "목화솜 충전재, 자수 퀼팅",
+      "suggestedId": "cat-s03-05-long-pile-sofa-pad",
+      "name": "장모 극세사 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": "루나앤슬립",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "목화솜 충전재와 자수 퀼팅을 적용한 장모 극세사 소파패드입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": "sofa-winter",
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "similar-long-pile-sofa"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s03-06",
+      "sourceSlide": 3,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "[애끌리아] 양면 밍크 극세사 담요",
+      "sourceDetail": "극세사 원단 양면 사용",
+      "suggestedId": "cat-s03-06-double-sided-mink-blanket",
+      "name": "양면 밍크 극세사 담요",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": "애끌리아",
+      "brandEvidence": "카탈로그 원문 명시",
+      "description": "극세사 원단을 양면으로 사용할 수 있는 담요입니다.",
+      "channel": null,
+      "referenceOnly": false,
+      "legacyId": "mink",
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "similar-mink-blanket"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-01",
+      "sourceSlide": 4,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 패드 및 베개커버",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s04-01-cool-pad-pillowcover",
+      "name": "냉감 패드 및 베개커버",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pad",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군에 소개된 패드와 베개커버입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [
+        {
+          "id": "cooling",
+          "reason": "기존 카드는 브랜드 소개서 12·16장 일상냉감 컬렉션이며 카탈로그와 정확한 모델·구성 동일 여부 미확인"
+        }
+      ],
+      "duplicateGroupIds": [
+        "same-label-cool-pad",
+        "pad-cover-vs-cover"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-02",
+      "sourceSlide": 4,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 차렵이불",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s04-02-cool-comforter",
+      "name": "냉감 차렵이불",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군의 차렵이불입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "same-label-cool-comforter"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-03",
+      "sourceSlide": 4,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 바디필로우",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s04-03-cool-body-pillow",
+      "name": "냉감 바디필로우",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군의 바디필로우입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-04",
+      "sourceSlide": 4,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 베개",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s04-04-cool-pillow",
+      "name": "냉감 베개",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군에 소개된 베개입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-05",
+      "sourceSlide": 4,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 목침베개",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s04-05-cool-neck-pillow",
+      "name": "냉감 목침베개",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군에 소개된 목침베개입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s04-06",
+      "sourceSlide": 4,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 메시 방석",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s04-06-cool-mesh-seat-cushion",
+      "name": "냉감 메시 방석",
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군에 소개된 메시 방석입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "cool-mesh-vs-mesh"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-01",
+      "sourceSlide": 5,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고주파 워싱 스프레드",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s05-01-washed-spread",
+      "name": "고주파 워싱 스프레드",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고주파 워싱 스프레드입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [
+        {
+          "id": "spread",
+          "reason": "기존 카드는 브랜드 소개서 9장 기반이며 동일 상품명이나 구성·모델 동일 여부는 미확인"
+        }
+      ],
+      "duplicateGroupIds": [
+        "spread-configuration"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-02",
+      "sourceSlide": 5,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고주파 워싱 스프레드 3장 구성",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s05-02-washed-spread-three-piece",
+      "name": "고주파 워싱 스프레드 3장 구성",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고주파 워싱 스프레드를 3장 구성으로 소개한 상품입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "spread-configuration"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-03",
+      "sourceSlide": 5,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 차렵이불",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s05-03-cool-comforter",
+      "name": "냉감 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding",
+        "cooling"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군의 차렵이불입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "same-label-cool-comforter"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-04",
+      "sourceSlide": 5,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "극세사 차렵이불",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s05-04-microfiber-comforter",
+      "name": "극세사 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "극세사 차렵이불입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "same-name-microfiber-comforter"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-05",
+      "sourceSlide": 5,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "와플 극세사 차렵이불",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s05-05-waffle-microfiber-comforter",
+      "name": "와플 극세사 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "와플 극세사 차렵이불입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s05-06",
+      "sourceSlide": 5,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "니트 극세사 차렵이불",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s05-06-knit-microfiber-comforter",
+      "name": "니트 극세사 차렵이불",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "니트 극세사 차렵이불입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-01",
+      "sourceSlide": 6,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "양면 밍크 극세사 블랭킷",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s06-01-double-sided-mink-blanket",
+      "name": "양면 밍크 극세사 블랭킷",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "양면 밍크 극세사 블랭킷입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "similar-mink-blanket"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-02",
+      "sourceSlide": 6,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "캐롯레빗 아동용 극세사 담요",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s06-02-carrot-rabbit-kids-blanket",
+      "name": "캐롯레빗 아동용 극세사 담요",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "캐롯레빗이라는 이름으로 소개된 아동용 극세사 담요입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-03",
+      "sourceSlide": 6,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "극세사 담요 4종",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s06-03-microfiber-blanket-four-types",
+      "name": "극세사 담요 4종",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "극세사 담요를 4종으로 소개한 상품입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-04",
+      "sourceSlide": 6,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "킹덤 극세사 담요",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s06-04-kingdom-microfiber-blanket",
+      "name": "킹덤 극세사 담요",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "킹덤 극세사 담요입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-05",
+      "sourceSlide": 6,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "인디안 극세사 담요",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s06-05-indian-microfiber-blanket",
+      "name": "인디안 극세사 담요",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "인디안 극세사 담요입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s06-06",
+      "sourceSlide": 6,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "로즈부케 극세사 담요",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s06-06-rose-bouquet-microfiber-blanket",
+      "name": "로즈부케 극세사 담요",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "로즈부케 극세사 담요입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-01",
+      "sourceSlide": 7,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 패드 및 베개커버",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s07-01-cool-pad-pillowcover",
+      "name": "냉감 패드 및 베개커버",
+      "category": "pad",
+      "categories": [
+        "pad",
+        "cooling",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 상품군에 소개된 패드와 베개커버입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [
+        {
+          "id": "cooling",
+          "reason": "기존 카드는 브랜드 소개서 12·16장 일상냉감 컬렉션이며 카탈로그와 정확한 모델·구성 동일 여부 미확인"
+        }
+      ],
+      "duplicateGroupIds": [
+        "same-label-cool-pad",
+        "pad-cover-vs-cover"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-02",
+      "sourceSlide": 7,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "볼륨 워싱 밴딩 패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s07-02-volume-washed-banded-pad",
+      "name": "볼륨 워싱 밴딩 패드",
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "볼륨 워싱 밴딩 패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-03",
+      "sourceSlide": 7,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "텐셀 아동용 패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s07-03-tencel-kids-pad",
+      "name": "텐셀 아동용 패드",
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "텐셀 아동용 패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-04",
+      "sourceSlide": 7,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고밀도 워싱 순면 패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s07-04-dense-washed-cotton-pad",
+      "name": "고밀도 워싱 순면 패드",
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고밀도 워싱 순면 패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-05",
+      "sourceSlide": 7,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "캐릭터 패드 및 베개커버",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s07-05-character-pad-pillowcover",
+      "name": "캐릭터 패드 및 베개커버",
+      "category": "pad",
+      "categories": [
+        "pad",
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "캐릭터 패드와 베개커버로 소개된 상품입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s07-06",
+      "sourceSlide": 7,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "극세사 패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s07-06-microfiber-pad",
+      "name": "극세사 패드",
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "극세사 패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-01",
+      "sourceSlide": 8,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "숨쉬는 메모리폼 칩베개",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s08-01-memoryfoam-chip-pillow",
+      "name": "숨쉬는 메모리폼 칩베개",
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "메모리폼 칩을 사용한 베개로 소개된 상품입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-02",
+      "sourceSlide": 8,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "딥퍼 베개",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s08-02-deeper-pillow",
+      "name": "딥퍼 베개",
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "딥퍼 베개입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-03",
+      "sourceSlide": 8,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "메모리폼 베개",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s08-03-memoryfoam-pillow",
+      "name": "메모리폼 베개",
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "메모리폼 베개입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-04",
+      "sourceSlide": 8,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "볼륨 워싱 밴딩 베개커버",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s08-04-volume-washed-banded-pillowcover",
+      "name": "볼륨 워싱 밴딩 베개커버",
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "볼륨 워싱 밴딩 베개커버입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-05",
+      "sourceSlide": 8,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 베개커버",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s08-05-cool-pillowcover",
+      "name": "냉감 베개커버",
+      "category": "pillow",
+      "categories": [
+        "pillow",
+        "cooling"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 베개커버입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "pad-cover-vs-cover"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s08-06",
+      "sourceSlide": 8,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "베개솜",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s08-06-pillow-insert",
+      "name": "베개솜",
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "베개솜입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-01",
+      "sourceSlide": 9,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "워싱 소파패드 + 발매트",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s09-01-washed-sofa-pad-footmat",
+      "name": "워싱 소파패드 + 발매트",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "워싱 소파패드와 발매트로 소개된 상품입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [
+        {
+          "id": "sofa-cotton",
+          "reason": "기존 브랜드 소개서 10장 카드는 소파패드 & 카페트 상품군으로 카탈로그의 개별 항목과 정확히 일치하지 않음"
+        }
+      ],
+      "duplicateGroupIds": [
+        "sofa-footmat-vs-footmat"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-02",
+      "sourceSlide": 9,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "냉감 소파패드",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s09-02-cool-sofa-pad",
+      "name": "냉감 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa",
+        "cooling"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "냉감 소파패드입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-03",
+      "sourceSlide": 9,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "장모극세사 소파패드",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s09-03-long-pile-sofa-pad",
+      "name": "장모극세사 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "장모극세사 소파패드입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "similar-long-pile-sofa"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-04",
+      "sourceSlide": 9,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "코튼 와플 소파패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s09-04-cotton-waffle-sofa-pad",
+      "name": "코튼 와플 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "코튼 와플 소파패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-05",
+      "sourceSlide": 9,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고밀도 워싱 순면 소파패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s09-05-dense-washed-cotton-sofa-pad",
+      "name": "고밀도 워싱 순면 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고밀도 워싱 순면 소파패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s09-06",
+      "sourceSlide": 9,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "목화솜 소파패드",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s09-06-cotton-filled-sofa-pad",
+      "name": "목화솜 소파패드",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "목화솜 소파패드입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [
+        {
+          "id": "sofa-cotton",
+          "reason": "기존 브랜드 소개서 10장 카드는 소파패드 & 카페트 상품군으로 카탈로그의 개별 항목과 정확히 일치하지 않음"
+        }
+      ],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-01",
+      "sourceSlide": 10,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "워싱 카페트",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s10-01-washed-carpet",
+      "name": "워싱 카페트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "워싱 카페트입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-02",
+      "sourceSlide": 10,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "극세사 카페트",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s10-02-microfiber-carpet",
+      "name": "극세사 카페트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "극세사 카페트입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-03",
+      "sourceSlide": 10,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "워싱 발매트",
+      "sourceDetail": "홈쇼핑 판매",
+      "suggestedId": "cat-s10-03-washed-footmat",
+      "name": "워싱 발매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "워싱 발매트입니다.",
+      "channel": "홈쇼핑 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "sofa-footmat-vs-footmat"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-04",
+      "sourceSlide": 10,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "규조토 발매트",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s10-04-diatomite-footmat",
+      "name": "규조토 발매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "규조토 발매트입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-05",
+      "sourceSlide": 10,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "터프팅 발매트",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s10-05-tufted-footmat",
+      "name": "터프팅 발매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "터프팅 발매트입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s10-06",
+      "sourceSlide": 10,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고밀도 워싱 순면 다용도매트",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s10-06-dense-washed-cotton-multipurpose-mat",
+      "name": "고밀도 워싱 순면 다용도매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고밀도 워싱 순면 다용도매트입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-01",
+      "sourceSlide": 11,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "쿠션",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-01-cushion",
+      "name": "쿠션",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "쿠션입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-02",
+      "sourceSlide": 11,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "메시 방석",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-02-mesh-seat-cushion",
+      "name": "메시 방석",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "메시 방석입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "cool-mesh-vs-mesh"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-03",
+      "sourceSlide": 11,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "빵빵이 방석",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-03-ppangppang-seat-cushion",
+      "name": "빵빵이 방석",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "빵빵이 방석입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-04",
+      "sourceSlide": 11,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "동물 인형",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-04-animal-plush",
+      "name": "동물 인형",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "동물 인형입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-05",
+      "sourceSlide": 11,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "고양이 인형",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-05-cat-plush",
+      "name": "고양이 인형",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "고양이 인형입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s11-06",
+      "sourceSlide": 11,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "인형 롱쿠션",
+      "sourceDetail": "온라인 판매",
+      "suggestedId": "cat-s11-06-plush-long-cushion",
+      "name": "인형 롱쿠션",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "인형 롱쿠션입니다.",
+      "channel": "온라인 판매",
+      "referenceOnly": false,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    }
+  ],
+  "referenceOnlyEntries": [
+    {
+      "entryId": "cat-s12-01",
+      "sourceSlide": 12,
+      "sourcePosition": 1,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "담요·실내화",
+      "sourceDetail": "중국 현지 레퍼런스",
+      "suggestedId": "cat-s12-01-blanket-slippers-reference",
+      "name": "담요·실내화",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "담요·실내화: 중국 현지 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s12-02",
+      "sourceSlide": 12,
+      "sourcePosition": 2,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "패턴 발매트",
+      "sourceDetail": "중국 현지 레퍼런스",
+      "suggestedId": "cat-s12-02-patterned-footmat-reference",
+      "name": "패턴 발매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "패턴 발매트: 중국 현지 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s12-03",
+      "sourceSlide": 12,
+      "sourcePosition": 3,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "스트라이프 타월",
+      "sourceDetail": "디자인 참고  / 타월 레퍼런스",
+      "suggestedId": "cat-s12-03-striped-towel-reference",
+      "name": "스트라이프 타월",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "스트라이프 타월: 디자인 참고  / 타월 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "reference-striped-towels"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s12-04",
+      "sourceSlide": 12,
+      "sourcePosition": 4,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "겨울 실내화",
+      "sourceDetail": "중국 현지 레퍼런스",
+      "suggestedId": "cat-s12-04-winter-slippers-reference",
+      "name": "겨울 실내화",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "겨울 실내화: 중국 현지 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s12-05",
+      "sourceSlide": 12,
+      "sourcePosition": 5,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "체크 발매트",
+      "sourceDetail": "중국 현지 레퍼런스",
+      "suggestedId": "cat-s12-05-checked-footmat-reference",
+      "name": "체크 발매트",
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "체크 발매트: 중국 현지 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    },
+    {
+      "entryId": "cat-s12-06",
+      "sourceSlide": 12,
+      "sourcePosition": 6,
+      "sourcePositionConvention": "위행 왼쪽부터 1~3, 아래행 왼쪽부터 4~6",
+      "sourceLabel": "스트라이프 타월",
+      "sourceDetail": "디자인 참고  / 타월 레퍼런스",
+      "suggestedId": "cat-s12-06-striped-towel-reference",
+      "name": "스트라이프 타월",
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "brand": null,
+      "brandEvidence": "이 카탈로그 항목에 브랜드 미표기",
+      "description": "스트라이프 타월: 디자인 참고  / 타월 레퍼런스용 자료입니다.",
+      "channel": null,
+      "referenceOnly": true,
+      "legacyId": null,
+      "legacyCandidates": [],
+      "duplicateGroupIds": [
+        "reference-striped-towels"
+      ],
+      "price": null,
+      "options": null,
+      "reviewCount": null,
+      "stock": null
+    }
+  ],
+  "duplicateGroups": [
+    {
+      "id": "same-label-cool-pad",
+      "entryIds": [
+        "cat-s04-01",
+        "cat-s07-01"
+      ],
+      "relation": "exact_same_source_label",
+      "decision": "사진까지 동일하면 화면에서 한 카드로 합칠 수 있으나 sourceEntries 2개 유지. 동일 SKU 확정 아님."
+    },
+    {
+      "id": "same-label-cool-comforter",
+      "entryIds": [
+        "cat-s04-02",
+        "cat-s05-03"
+      ],
+      "relation": "exact_same_source_label",
+      "decision": "사진까지 동일하면 화면에서 한 카드로 합칠 수 있으나 sourceEntries 2개 유지. 동일 SKU 확정 아님."
+    },
+    {
+      "id": "same-name-microfiber-comforter",
+      "entryIds": [
+        "cat-s03-03",
+        "cat-s05-04"
+      ],
+      "relation": "same_name_but_brand_not_repeated",
+      "decision": "26FW 항목만 애끌리아 명시. 사진·구성 확인 전 병합하거나 다른 항목 브랜드를 자동 대입하지 않음."
+    },
+    {
+      "id": "similar-long-pile-sofa",
+      "entryIds": [
+        "cat-s03-05",
+        "cat-s09-03"
+      ],
+      "relation": "similar_label_spacing",
+      "decision": "26FW 항목만 루나앤슬립과 목화솜·자수퀼팅 명시. 사진·구성 확인 전 병합하지 않음."
+    },
+    {
+      "id": "similar-mink-blanket",
+      "entryIds": [
+        "cat-s03-06",
+        "cat-s06-01"
+      ],
+      "relation": "similar_name_different_wording",
+      "decision": "담요·블랭킷 유사명이나 별도 소스 항목으로 유지. 26FW 항목의 애끌리아 브랜드를 미표기 항목으로 전파하지 않음."
+    },
+    {
+      "id": "spread-configuration",
+      "entryIds": [
+        "cat-s05-01",
+        "cat-s05-02"
+      ],
+      "relation": "different_configuration",
+      "decision": "3장 구성이 별도 명시되어 있으므로 병합하지 않음."
+    },
+    {
+      "id": "pad-cover-vs-cover",
+      "entryIds": [
+        "cat-s04-01",
+        "cat-s07-01",
+        "cat-s08-05"
+      ],
+      "relation": "collection_vs_component",
+      "decision": "패드 및 베개커버 항목과 베개커버 항목은 구성이 다르므로 병합하지 않음."
+    },
+    {
+      "id": "sofa-footmat-vs-footmat",
+      "entryIds": [
+        "cat-s09-01",
+        "cat-s10-03"
+      ],
+      "relation": "bundle_label_vs_component",
+      "decision": "소파패드 + 발매트와 워싱 발매트는 별도 항목으로 유지."
+    },
+    {
+      "id": "cool-mesh-vs-mesh",
+      "entryIds": [
+        "cat-s04-06",
+        "cat-s11-02"
+      ],
+      "relation": "similar_related_product",
+      "decision": "냉감 메시 방석과 메시 방석은 동일 상품이라는 근거가 없어 병합하지 않음."
+    },
+    {
+      "id": "reference-striped-towels",
+      "entryIds": [
+        "cat-s12-03",
+        "cat-s12-06"
+      ],
+      "relation": "same_label_separate_source_positions",
+      "decision": "동일 명칭이지만 서로 다른 소싱 참고 이미지이므로 두 항목 모두 유지. 판매목록 제외."
+    }
+  ]
+}

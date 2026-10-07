@@ -1,0 +1,333 @@
+{
+  "preparedDate": "2026-10-07",
+  "processing": "원본 전체 구도와 종횡비 유지. 색상·질감·배경·내용 변경 없음. WebP 변환 및 필요한 경우 축소만 수행. 새 픽셀 확대 없음.",
+  "notes": [
+    "리빙룸 제품 카탈로그 12장 소싱 참고 상품 제외.",
+    "모든 사진은 PPT에 삽입된 독립 래스터 자산이며 슬라이드 전체를 캡처한 이미지가 아님.",
+    "26FW 에어슬립 매트리스 사진만 이미지 안에 단면 도해가 합성되어 있음.",
+    "자료에 없는 가격·할인율·평점·판매수량·인증·성능 수치는 생성하지 않음.",
+    "소스 사진 표시색과 구성만으로 판매 옵션·세트 수량을 확정하지 않음."
+  ],
+  "assets": [
+    {
+      "file": "hero-goose.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image9.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image9.jpeg",
+      "sourceSha256": "923d0bba547cd9c0f9c8fbc4cdb820ad5cd63a84cec757c9c7aad355f84179cd",
+      "productName": "[루나앤슬립] 시그니처 구스 차렵이불",
+      "heroSuitable": true,
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1539,
+        866
+      ],
+      "bytes": 132828,
+      "notes": "26FW 구스 제품의 전체 침실 연출. 원본 비율 1539×866 유지."
+    },
+    {
+      "file": "blanket-dual.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image10.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image10.jpeg",
+      "sourceSha256": "8539d714dd471200fc842fef2db67ffaf6f47cbb5031f82e25eaef537436444e",
+      "productName": "[루나앤슬립] 듀얼터치 극세사 블랭킷",
+      "heroSuitable": false,
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 152444,
+      "notes": "세 가지 패턴이 접혀 있는 독립 사진."
+    },
+    {
+      "file": "sofa-winter.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image11.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image11.jpeg",
+      "sourceSha256": "6dd1c9db8384c6524de22372673d52ce44ab549f012503b5c3e53fe62716b075",
+      "productName": "[루나앤슬립] 장모 극세사 소파패드",
+      "heroSuitable": false,
+      "originalSize": [
+        2064,
+        1377
+      ],
+      "outputSize": [
+        1200,
+        801
+      ],
+      "bytes": 53346,
+      "notes": "접힌 소파패드 사진. 제품명은 카탈로그 3장 내 사진 아래 라벨로 대응 확인."
+    },
+    {
+      "file": "blanket-mink.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image12.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image12.jpeg",
+      "sourceSha256": "a3bcc0ae18efce4eb26193ac7f34c266105b45cc714c4f6c64657d754638f661",
+      "productName": "[애끌리아] 양면 밍크 극세사 담요",
+      "heroSuitable": true,
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 161868,
+      "notes": "카탈로그에는 애끌리아로 명시되어 있음. 루나앤슬립 제품으로 이름을 바꾸지 말 것."
+    },
+    {
+      "file": "comforter-microfiber.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image13.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image13.jpeg",
+      "sourceSha256": "37f97e0669e636107196378697436107bd68a3d6e2ce383b2eba3bc32111dcf6",
+      "productName": "[애끌리아] 극세사 차렵이불",
+      "heroSuitable": true,
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 133244,
+      "notes": "카탈로그에는 애끌리아로 명시되어 있음. 루나앤슬립 제품으로 이름을 바꾸지 말 것."
+    },
+    {
+      "file": "cooling-pad.webp",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 12,
+      "sourceImage": "ppt/media/image35.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image35.jpeg",
+      "sourceSha256": "cffb82bb5328c7631d13a26acea2fbc794a425babf60731a8c42a55f46ce988e",
+      "productName": "냉감패드 + 냉감베개커버",
+      "heroSuitable": false,
+      "originalSize": [
+        2622,
+        2366
+      ],
+      "outputSize": [
+        1400,
+        1263
+      ],
+      "bytes": 90758,
+      "notes": "푸른 벽의 침실 전체 연출. 브랜드덱 12장 제품 대응."
+    },
+    {
+      "file": "spread-washed.webp",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 9,
+      "sourceImage": "ppt/media/image20.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image20.jpeg",
+      "sourceSha256": "222174488ca491f0fb5cb16124b4cd9eb9976f1f6f1aa9327584a046e7d6d4a2",
+      "productName": "고주파 워싱 스프레드 3종",
+      "heroSuitable": false,
+      "originalSize": [
+        2625,
+        2614
+      ],
+      "outputSize": [
+        1200,
+        1195
+      ],
+      "bytes": 134408,
+      "notes": "꽃무늬 스프레드 침실 전체 연출. 세트 수량은 사진만으로 추가 추론하지 않음."
+    },
+    {
+      "file": "pillow-memory.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourceImage": "ppt/media/image43.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image43.jpeg",
+      "sourceSha256": "5f254535ffde321fdff4c577785b4d2835f0301696225527a43ea6e02c7cb402",
+      "productName": "숨쉬는 메모리폼 칩베개",
+      "heroSuitable": false,
+      "originalSize": [
+        1538,
+        1310
+      ],
+      "outputSize": [
+        1200,
+        1022
+      ],
+      "bytes": 52102,
+      "notes": "흰색·회색 베개가 쌓인 사진. 딥퍼 베개인 image39와 다름."
+    },
+    {
+      "file": "sofa-cotton.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourceImage": "ppt/media/image45.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image45.jpeg",
+      "sourceSha256": "235bb7d24232f4c07697ff8f4312d8da8a0e199130fe3073b682e22e71cdaae2",
+      "productName": "워싱 소파패드 + 발매트",
+      "heroSuitable": false,
+      "originalSize": [
+        1539,
+        1138
+      ],
+      "outputSize": [
+        1200,
+        887
+      ],
+      "bytes": 126132,
+      "notes": "카탈로그 9장 왼쪽 상단 제품. 파일명 cotton은 내부 식별명이며 소비자용 소재 보증으로 사용하지 않음."
+    },
+    {
+      "file": "sofa-cooling.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourceImage": "ppt/media/image48.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image48.jpeg",
+      "sourceSha256": "43dd30b1261acf844106e08639c29441aee93a99d59ffebb4d7f7eef78c17948",
+      "productName": "냉감 소파패드",
+      "heroSuitable": false,
+      "originalSize": [
+        1541,
+        1868
+      ],
+      "outputSize": [
+        990,
+        1200
+      ],
+      "bytes": 148124,
+      "notes": "푸른 소파패드와 찻잔 연출. 카탈로그 9장 가운데 상단 대응."
+    },
+    {
+      "file": "mattress-air.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourceImage": "ppt/media/image8.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image8.jpeg",
+      "sourceSha256": "d9bb9f20e6d98000c0acd6394bcf02b2035d69136a43e330e33b668423d02bd7",
+      "productName": "[루나앤슬립] 에어슬립 매트리스",
+      "heroSuitable": false,
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 108352,
+      "notes": "사진 안에 오른쪽 위 단면 소재 도해가 합성되어 있음. 원본 그대로 유지."
+    },
+    {
+      "file": "brand-bedroom.webp",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 8,
+      "sourceImage": "ppt/media/image15.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image15.jpeg",
+      "sourceSha256": "d8413f36056b8ce4d4aa2ea351e8427c00b8888d90c32af2e7154a73cd2c5d00",
+      "productName": "기능성 숨쉬는 메모리폼 칩베개 침실 연출",
+      "heroSuitable": true,
+      "originalSize": [
+        2621,
+        1992
+      ],
+      "outputSize": [
+        1800,
+        1368
+      ],
+      "bytes": 92422,
+      "notes": "밝고 차분한 침실. 상단 벽 여백이 넓어 브랜드 소개 영역에 적합. 구스 사진으로 표기하지 않음."
+    },
+    {
+      "file": "brand-living.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 1,
+      "sourceImage": "ppt/media/image2.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media1\\image2.jpeg",
+      "sourceSha256": "d8f701a85f8d27fe249d1c6f836d8a6c694bcbeeffb628476c880b58ac649cf5",
+      "productName": "소파패드 거실 연출",
+      "heroSuitable": true,
+      "originalSize": [
+        3066,
+        2044
+      ],
+      "outputSize": [
+        1800,
+        1200
+      ],
+      "bytes": 149918,
+      "notes": "카탈로그 표지의 넓은 거실 사진. 상품명·정확한 옵션 특정 대신 브랜드 분위기 영역 권장."
+    },
+    {
+      "file": "blanket-lifestyle.webp",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 13,
+      "sourceImage": "ppt/media/image40.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image40.jpeg",
+      "sourceSha256": "c7b4b8ffb258faa4399886c02efe31cbd3ca65a857f1fc88fc2c6385a9737ec5",
+      "productName": "양면 밍크극세사 블랭킷",
+      "heroSuitable": false,
+      "originalSize": [
+        2621,
+        2481
+      ],
+      "outputSize": [
+        1400,
+        1325
+      ],
+      "bytes": 135134,
+      "notes": "브랜드덱 13장 기존 패턴 담요. 26FW 펭귄 패턴 애끌리아 담요와 동일 품번으로 묶지 않음."
+    },
+    {
+      "file": "cooling-detail.webp",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 12,
+      "sourceImage": "ppt/media/image39.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image39.jpeg",
+      "sourceSha256": "18a613f7faa73a36e3bc4323c9f0849189d0be65427df83c11b0b6e0e4ee88b7",
+      "productName": "냉감패드 + 냉감베개커버 연출 상세",
+      "heroSuitable": false,
+      "originalSize": [
+        1326,
+        979
+      ],
+      "outputSize": [
+        1200,
+        886
+      ],
+      "bytes": 91584,
+      "notes": "냉감 침구의 가까운 연출 컷. 품질 수치나 냉감 성능을 사진으로 추정하지 않음."
+    },
+    {
+      "file": "logo-original.jpeg",
+      "sourceDeck": "루나앤슬립 브랜드 소개서.pptx",
+      "sourceSlide": 1,
+      "sourceImage": "ppt/media/image2.jpeg",
+      "extractedSource": "C:\\Users\\hwmic\\Documents\\Codex\\2026-10-06\\3-59-3-59-3-59\\work\\source-decks\\media0\\image2.jpeg",
+      "sourceSha256": "d1fb9bfd8e1cd0e3ec46b39e0383545594f315a54fa4f7d243ca0fcbe1c92751",
+      "productName": "루나앤슬립 로고",
+      "heroSuitable": false,
+      "originalSize": [
+        596,
+        383
+      ],
+      "outputSize": [
+        596,
+        383
+      ],
+      "bytes": 39869,
+      "notes": "PPT 삽입 JPEG 원본 바이트 그대로 복사. 흰색 배경 포함. 투명화·트레이싱·색상변경 없음."
+    }
+  ]
+}

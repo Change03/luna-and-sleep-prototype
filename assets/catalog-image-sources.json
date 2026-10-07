@@ -1,0 +1,1415 @@
+{
+  "preparedDate": "2026-10-07",
+  "count": 60,
+  "totalBytes": 6626460,
+  "source": "리빙룸 제품 카탈로그.pptx / 슬라이드 3–12",
+  "mappingMethod": "PPT XML 내 제품 라벨과 사진의 행/열 위치 및 표시 순서를 대응. 슬라이드별 위행 왼쪽부터 01–03, 아래행 왼쪽부터 04–06.",
+  "processing": "전체 원본 내용·종횡비·방향 보존. 색상·질감·배경 변경 없이 최대1200px로 축소 및 WebP 변환.",
+  "excludedHiddenImages": [
+    {
+      "sourceSlide": 6,
+      "sourceImage": "../media/image27.jpeg",
+      "reason": "같은 제품 위치에 나중 이미지가 겹쳐 있어 최종 표시 사진을 사용",
+      "replacement": "../media/image30.jpeg"
+    }
+  ],
+  "assets": [
+    {
+      "file": "cat-s03-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 1,
+      "sourceLabel": "[루나앤슬립] 에어슬립 매트리스",
+      "sourceDescription": "POE 소재 신소재 매트리스",
+      "sourceText": "[루나앤슬립] 에어슬립 매트리스\nPOE 소재 신소재 매트리스",
+      "sourceImage": "ppt/media/image8.jpeg",
+      "originalImage": "image8.jpeg",
+      "sourceSha256": "d9bb9f20e6d98000c0acd6394bcf02b2035d69136a43e330e33b668423d02bd7",
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 102976,
+      "referenceOnly": false,
+      "notes": [
+        "원본 사진 오른쪽 위에 매트리스 단면 도해가 합성되어 있음."
+      ]
+    },
+    {
+      "file": "cat-s03-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 2,
+      "sourceLabel": "[루나앤슬립] 시그니처 구스 차렵이불",
+      "sourceDescription": "거위털 충전재 사용, 양면 사용 가능",
+      "sourceText": "[루나앤슬립] 시그니처 구스 차렵이불\n거위털 충전재 사용, 양면 사용 가능",
+      "sourceImage": "ppt/media/image9.jpeg",
+      "originalImage": "image9.jpeg",
+      "sourceSha256": "923d0bba547cd9c0f9c8fbc4cdb820ad5cd63a84cec757c9c7aad355f84179cd",
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 89932,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s03-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 3,
+      "sourceLabel": "[애끌리아] 극세사 차렵이불",
+      "sourceDescription": "스트라이프 패턴, 극세사 원단",
+      "sourceText": "[애끌리아] 극세사 차렵이불\n스트라이프 패턴, 극세사 원단",
+      "sourceImage": "ppt/media/image13.jpeg",
+      "originalImage": "image13.jpeg",
+      "sourceSha256": "37f97e0669e636107196378697436107bd68a3d6e2ce383b2eba3bc32111dcf6",
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 127928,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s03-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 4,
+      "sourceLabel": "[루나앤슬립] 듀얼터치 극세사 블랭킷",
+      "sourceDescription": "극세사, 쉐르파 플리스 원단 양면 사용",
+      "sourceText": "[루나앤슬립] 듀얼터치 극세사 블랭킷\n극세사, 쉐르파 플리스 원단 양면 사용",
+      "sourceImage": "ppt/media/image10.jpeg",
+      "originalImage": "image10.jpeg",
+      "sourceSha256": "8539d714dd471200fc842fef2db67ffaf6f47cbb5031f82e25eaef537436444e",
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 142424,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s03-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 5,
+      "sourceLabel": "[루나앤슬립] 장모 극세사 소파패드",
+      "sourceDescription": "목화솜 충전재, 자수 퀼팅",
+      "sourceText": "[루나앤슬립] 장모 극세사 소파패드\n목화솜 충전재, 자수 퀼팅",
+      "sourceImage": "ppt/media/image11.jpeg",
+      "originalImage": "image11.jpeg",
+      "sourceSha256": "6dd1c9db8384c6524de22372673d52ce44ab549f012503b5c3e53fe62716b075",
+      "originalSize": [
+        2064,
+        1377
+      ],
+      "outputSize": [
+        1200,
+        801
+      ],
+      "bytes": 50976,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s03-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 3,
+      "sourcePosition": 6,
+      "sourceLabel": "[애끌리아] 양면 밍크 극세사 담요",
+      "sourceDescription": "극세사 원단 양면 사용",
+      "sourceText": "[애끌리아] 양면 밍크 극세사 담요\n극세사 원단 양면 사용",
+      "sourceImage": "ppt/media/image12.jpeg",
+      "originalImage": "image12.jpeg",
+      "sourceSha256": "a3bcc0ae18efce4eb26193ac7f34c266105b45cc714c4f6c64657d754638f661",
+      "originalSize": [
+        1539,
+        866
+      ],
+      "outputSize": [
+        1200,
+        675
+      ],
+      "bytes": 155744,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 1,
+      "sourceLabel": "냉감 패드 및 베개커버",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "냉감 패드 및 베개커버\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image16.jpeg",
+      "originalImage": "image16.jpeg",
+      "sourceSha256": "8b6a901498c95e027c70cd6e97a560e9f7180211f7ef5ebabf26b32040e5be92",
+      "originalSize": [
+        1980,
+        1775
+      ],
+      "outputSize": [
+        1200,
+        1076
+      ],
+      "bytes": 53168,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 2,
+      "sourceLabel": "냉감 차렵이불",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 차렵이불\n온라인 판매",
+      "sourceImage": "ppt/media/image15.jpeg",
+      "originalImage": "image15.jpeg",
+      "sourceSha256": "d913a216de5a8c22320a7daddb7a5727b23e0783a2f38b856024b75a09ee7ce4",
+      "originalSize": [
+        1541,
+        2141
+      ],
+      "outputSize": [
+        864,
+        1200
+      ],
+      "bytes": 166994,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 3,
+      "sourceLabel": "냉감 바디필로우",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 바디필로우\n온라인 판매",
+      "sourceImage": "ppt/media/image14.jpeg",
+      "originalImage": "image14.jpeg",
+      "sourceSha256": "a832eea93334ab1c0647bc34da109f5d82d2aff015ad4509e8be89326b71122a",
+      "originalSize": [
+        1540,
+        1499
+      ],
+      "outputSize": [
+        1200,
+        1168
+      ],
+      "bytes": 47422,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 4,
+      "sourceLabel": "냉감 베개",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 베개\n온라인 판매",
+      "sourceImage": "ppt/media/image19.jpeg",
+      "originalImage": "image19.jpeg",
+      "sourceSha256": "78f81b79e0e34f8d8f188d2422a88998318bb1517194050630e4525530f85704",
+      "originalSize": [
+        1539,
+        2308
+      ],
+      "outputSize": [
+        800,
+        1200
+      ],
+      "bytes": 46988,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 5,
+      "sourceLabel": "냉감 목침베개",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 목침베개\n온라인 판매",
+      "sourceImage": "ppt/media/image18.jpeg",
+      "originalImage": "image18.jpeg",
+      "sourceSha256": "516b62415be92160b6013f9c2856ee7a59a8b762bbf709e7fd27ca15fe33bebc",
+      "originalSize": [
+        1539,
+        1937
+      ],
+      "outputSize": [
+        953,
+        1200
+      ],
+      "bytes": 93268,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s04-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 4,
+      "sourcePosition": 6,
+      "sourceLabel": "냉감 메시 방석",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 메시 방석\n온라인 판매",
+      "sourceImage": "ppt/media/image17.jpeg",
+      "originalImage": "image17.jpeg",
+      "sourceSha256": "1edc4504496c0258bd67839482e50630bdce745a063a4374d738f20e5dc22ff9",
+      "originalSize": [
+        1539,
+        1903
+      ],
+      "outputSize": [
+        970,
+        1200
+      ],
+      "bytes": 86494,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 1,
+      "sourceLabel": "고주파 워싱 스프레드",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "고주파 워싱 스프레드\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image20.jpeg",
+      "originalImage": "image20.jpeg",
+      "sourceSha256": "5a737e54dcf613927025ddff383100b11d7ef77cfae7b4e16b66ebc11993a977",
+      "originalSize": [
+        1539,
+        1517
+      ],
+      "outputSize": [
+        1200,
+        1183
+      ],
+      "bytes": 113272,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 2,
+      "sourceLabel": "고주파 워싱 스프레드 3장 구성",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "고주파 워싱 스프레드 3장 구성\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image25.jpg",
+      "originalImage": "image25.jpg",
+      "sourceSha256": "97c931689b425a413877fd0d7f15b0601838505d3b529b1755fb2dc550599c3c",
+      "originalSize": [
+        1000,
+        1000
+      ],
+      "outputSize": [
+        1000,
+        1000
+      ],
+      "bytes": 88296,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 3,
+      "sourceLabel": "냉감 차렵이불",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 차렵이불\n온라인 판매",
+      "sourceImage": "ppt/media/image22.jpeg",
+      "originalImage": "image22.jpeg",
+      "sourceSha256": "9ee9cf464c9a8dfcfb9d312cd1d1ed8a12983acd9d46f6a4e9ba0555c735de4e",
+      "originalSize": [
+        1727,
+        1666
+      ],
+      "outputSize": [
+        1200,
+        1158
+      ],
+      "bytes": 86238,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 4,
+      "sourceLabel": "극세사 차렵이불",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "극세사 차렵이불\n온라인 판매",
+      "sourceImage": "ppt/media/image21.jpeg",
+      "originalImage": "image21.jpeg",
+      "sourceSha256": "f58d177bd388185dba6c7d861d78e5ce5332551aabd1d1fc0044bc8a9924d2c2",
+      "originalSize": [
+        1539,
+        1829
+      ],
+      "outputSize": [
+        1010,
+        1200
+      ],
+      "bytes": 119104,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 5,
+      "sourceLabel": "와플 극세사 차렵이불",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "와플 극세사 차렵이불\n온라인 판매",
+      "sourceImage": "ppt/media/image23.jpeg",
+      "originalImage": "image23.jpeg",
+      "sourceSha256": "9845d3a05955d4db49c29fd908dfc00a2bdc54be4585b6320e32aa9558d080ca",
+      "originalSize": [
+        1541,
+        1854
+      ],
+      "outputSize": [
+        997,
+        1200
+      ],
+      "bytes": 292402,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s05-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 5,
+      "sourcePosition": 6,
+      "sourceLabel": "니트 극세사 차렵이불",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "니트 극세사 차렵이불\n온라인 판매",
+      "sourceImage": "ppt/media/image24.jpeg",
+      "originalImage": "image24.jpeg",
+      "sourceSha256": "96482190ee031143dcf7836344523399d802d72136a3b068d00934236a44f245",
+      "originalSize": [
+        1539,
+        1761
+      ],
+      "outputSize": [
+        1049,
+        1200
+      ],
+      "bytes": 179642,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s06-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 1,
+      "sourceLabel": "양면 밍크 극세사 블랭킷",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "양면 밍크 극세사 블랭킷\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image31.jpeg",
+      "originalImage": "image31.jpeg",
+      "sourceSha256": "b0943223ef56292f5184098f9ba44fdfd0067c0932252bbb54a215f5bac2acff",
+      "originalSize": [
+        1646,
+        1558
+      ],
+      "outputSize": [
+        1200,
+        1136
+      ],
+      "bytes": 103500,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s06-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 2,
+      "sourceLabel": "캐롯레빗 아동용 극세사 담요",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "캐롯레빗 아동용 극세사 담요\n온라인 판매",
+      "sourceImage": "ppt/media/image30.jpeg",
+      "originalImage": "image30.jpeg",
+      "sourceSha256": "7b75858f8774f344f59a4b6b37635aeed23af2e44fae8879473fb6f219ce0e6e",
+      "originalSize": [
+        2518,
+        2539
+      ],
+      "outputSize": [
+        1190,
+        1200
+      ],
+      "bytes": 71474,
+      "referenceOnly": false,
+      "notes": [
+        "동일 위치의 image27.jpeg 위에 배치된 image30.jpeg가 최종 표시 사진임."
+      ]
+    },
+    {
+      "file": "cat-s06-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 3,
+      "sourceLabel": "극세사 담요 4종",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "극세사 담요 4종\n온라인 판매",
+      "sourceImage": "ppt/media/image26.jpeg",
+      "originalImage": "image26.jpeg",
+      "sourceSha256": "7e7785d43d30d00a47690ec9290e397fc6591584733095ff61c89f0698db8c1a",
+      "originalSize": [
+        2617,
+        2034
+      ],
+      "outputSize": [
+        1200,
+        933
+      ],
+      "bytes": 79338,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s06-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 4,
+      "sourceLabel": "킹덤 극세사 담요",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "킹덤 극세사 담요\n온라인 판매",
+      "sourceImage": "ppt/media/image28.jpeg",
+      "originalImage": "image28.jpeg",
+      "sourceSha256": "fee5b3b88502e9dd2cb7814adfaaafc648519830cde4e3bdf12f143dc18ee80e",
+      "originalSize": [
+        1562,
+        2011
+      ],
+      "outputSize": [
+        932,
+        1200
+      ],
+      "bytes": 102428,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s06-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 5,
+      "sourceLabel": "인디안 극세사 담요",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "인디안 극세사 담요\n온라인 판매",
+      "sourceImage": "ppt/media/image32.jpeg",
+      "originalImage": "image32.jpeg",
+      "sourceSha256": "506552bb86759f940adbee608c7b2a81f3cba64bdb0263703d7c1ee24916b5c9",
+      "originalSize": [
+        1541,
+        1911
+      ],
+      "outputSize": [
+        968,
+        1200
+      ],
+      "bytes": 123904,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s06-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 6,
+      "sourcePosition": 6,
+      "sourceLabel": "로즈부케 극세사 담요",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "로즈부케 극세사 담요\n온라인 판매",
+      "sourceImage": "ppt/media/image29.jpeg",
+      "originalImage": "image29.jpeg",
+      "sourceSha256": "6d12e628d6b05c4c0f418022cc2e0832bb2b0f95ed1f244abf31a0f71fdd1294",
+      "originalSize": [
+        1541,
+        1994
+      ],
+      "outputSize": [
+        927,
+        1200
+      ],
+      "bytes": 99378,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 1,
+      "sourceLabel": "냉감 패드 및 베개커버",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "냉감 패드 및 베개커버\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image38.jpeg",
+      "originalImage": "image38.jpeg",
+      "sourceSha256": "78574a5c81ee5600e41d767a96fb3fba05264cfeaa769929060e1d94d4762471",
+      "originalSize": [
+        1825,
+        1317
+      ],
+      "outputSize": [
+        1200,
+        866
+      ],
+      "bytes": 108804,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 2,
+      "sourceLabel": "볼륨 워싱 밴딩 패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "볼륨 워싱 밴딩 패드\n온라인 판매",
+      "sourceImage": "ppt/media/image33.jpeg",
+      "originalImage": "image33.jpeg",
+      "sourceSha256": "1aba1428a675a33e4c7a15c6e0aa92122ba1c60c98aa2ad27c5fa73c39140494",
+      "originalSize": [
+        1540,
+        1149
+      ],
+      "outputSize": [
+        1200,
+        895
+      ],
+      "bytes": 67604,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 3,
+      "sourceLabel": "텐셀 아동용 패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "텐셀 아동용 패드\n온라인 판매",
+      "sourceImage": "ppt/media/image35.jpeg",
+      "originalImage": "image35.jpeg",
+      "sourceSha256": "001360f7cc0713b883c412335b2dce8e9e3040d70f3500dd9a68e888276e32b4",
+      "originalSize": [
+        1541,
+        1852
+      ],
+      "outputSize": [
+        998,
+        1200
+      ],
+      "bytes": 68392,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 4,
+      "sourceLabel": "고밀도 워싱 순면 패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "고밀도 워싱 순면 패드\n온라인 판매",
+      "sourceImage": "ppt/media/image34.jpeg",
+      "originalImage": "image34.jpeg",
+      "sourceSha256": "09a41e03ccb195d92f1a69bb3161412806e85e6e3b8f7eba5048560531e69c91",
+      "originalSize": [
+        1539,
+        2308
+      ],
+      "outputSize": [
+        800,
+        1200
+      ],
+      "bytes": 68562,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 5,
+      "sourceLabel": "캐릭터 패드 및 베개커버",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "캐릭터 패드 및 베개커버\n온라인 판매",
+      "sourceImage": "ppt/media/image37.jpeg",
+      "originalImage": "image37.jpeg",
+      "sourceSha256": "a7d71e123f136b0956316db7812703a9293e0364c22bc23c3d4d511f5c5ac798",
+      "originalSize": [
+        1541,
+        1846
+      ],
+      "outputSize": [
+        1002,
+        1200
+      ],
+      "bytes": 156410,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s07-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 7,
+      "sourcePosition": 6,
+      "sourceLabel": "극세사 패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "극세사 패드\n온라인 판매",
+      "sourceImage": "ppt/media/image36.jpeg",
+      "originalImage": "image36.jpeg",
+      "sourceSha256": "49ea5b0aaef3ba153a0e67f33bca18bb303d684c75564941866b78dee19f269d",
+      "originalSize": [
+        1540,
+        1992
+      ],
+      "outputSize": [
+        928,
+        1200
+      ],
+      "bytes": 236154,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 1,
+      "sourceLabel": "숨쉬는 메모리폼 칩베개",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "숨쉬는 메모리폼 칩베개\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image43.jpeg",
+      "originalImage": "image43.jpeg",
+      "sourceSha256": "5f254535ffde321fdff4c577785b4d2835f0301696225527a43ea6e02c7cb402",
+      "originalSize": [
+        1538,
+        1310
+      ],
+      "outputSize": [
+        1200,
+        1022
+      ],
+      "bytes": 48186,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 2,
+      "sourceLabel": "딥퍼 베개",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "딥퍼 베개\n온라인 판매",
+      "sourceImage": "ppt/media/image39.jpeg",
+      "originalImage": "image39.jpeg",
+      "sourceSha256": "8bf7aceeafdd1617f9b17b5d4b0b92bb974b25ab7299c5ef098871d7a8d2d2c1",
+      "originalSize": [
+        1757,
+        1305
+      ],
+      "outputSize": [
+        1200,
+        891
+      ],
+      "bytes": 108498,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 3,
+      "sourceLabel": "메모리폼 베개",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "메모리폼 베개\n온라인 판매",
+      "sourceImage": "ppt/media/image40.jpeg",
+      "originalImage": "image40.jpeg",
+      "sourceSha256": "fddddd10533f1bbb84a2380c2b917623004b80ca1a84a97bc04b02546527900c",
+      "originalSize": [
+        1540,
+        1509
+      ],
+      "outputSize": [
+        1200,
+        1176
+      ],
+      "bytes": 91494,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 4,
+      "sourceLabel": "볼륨 워싱 밴딩 베개커버",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "볼륨 워싱 밴딩 베개커버\n온라인 판매",
+      "sourceImage": "ppt/media/image42.jpeg",
+      "originalImage": "image42.jpeg",
+      "sourceSha256": "78c2153e39ad77a625eb66b942671717159dccaa0d3b71139b802ac9cf24d9bd",
+      "originalSize": [
+        1541,
+        1379
+      ],
+      "outputSize": [
+        1200,
+        1074
+      ],
+      "bytes": 137804,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 5,
+      "sourceLabel": "냉감 베개커버",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "냉감 베개커버\n온라인 판매",
+      "sourceImage": "ppt/media/image41.jpeg",
+      "originalImage": "image41.jpeg",
+      "sourceSha256": "b66f191a7d2be57edd556109b858a2ea3296eb984f8766c1fbb08941007983dd",
+      "originalSize": [
+        1541,
+        1901
+      ],
+      "outputSize": [
+        973,
+        1200
+      ],
+      "bytes": 117842,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s08-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 8,
+      "sourcePosition": 6,
+      "sourceLabel": "베개솜",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "베개솜\n온라인 판매",
+      "sourceImage": "ppt/media/image44.jpeg",
+      "originalImage": "image44.jpeg",
+      "sourceSha256": "38fac72efc7ce3e52792a2885c52911a9906a1489697cbe36445f7998b167ad6",
+      "originalSize": [
+        1539,
+        1875
+      ],
+      "outputSize": [
+        985,
+        1200
+      ],
+      "bytes": 31350,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 1,
+      "sourceLabel": "워싱 소파패드 + 발매트",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "워싱 소파패드 + 발매트\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image45.jpeg",
+      "originalImage": "image45.jpeg",
+      "sourceSha256": "235bb7d24232f4c07697ff8f4312d8da8a0e199130fe3073b682e22e71cdaae2",
+      "originalSize": [
+        1539,
+        1138
+      ],
+      "outputSize": [
+        1200,
+        887
+      ],
+      "bytes": 119426,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 2,
+      "sourceLabel": "냉감 소파패드",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "냉감 소파패드\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image48.jpeg",
+      "originalImage": "image48.jpeg",
+      "sourceSha256": "43dd30b1261acf844106e08639c29441aee93a99d59ffebb4d7f7eef78c17948",
+      "originalSize": [
+        1541,
+        1868
+      ],
+      "outputSize": [
+        990,
+        1200
+      ],
+      "bytes": 138768,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 3,
+      "sourceLabel": "장모극세사 소파패드",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "장모극세사 소파패드\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image46.jpeg",
+      "originalImage": "image46.jpeg",
+      "sourceSha256": "409144b3fd6f753a0fc31ba400e53152714e4ccaeb8a20ac7f8e6e9f4e08de1c",
+      "originalSize": [
+        1541,
+        1156
+      ],
+      "outputSize": [
+        1200,
+        900
+      ],
+      "bytes": 131342,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 4,
+      "sourceLabel": "코튼 와플 소파패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "코튼 와플 소파패드\n온라인 판매",
+      "sourceImage": "ppt/media/image47.jpeg",
+      "originalImage": "image47.jpeg",
+      "sourceSha256": "2f8ddd80945f0fb76e29b6dd105c55e106d032fb2efb23b24e9bc07436c5c49c",
+      "originalSize": [
+        1749,
+        1725
+      ],
+      "outputSize": [
+        1200,
+        1184
+      ],
+      "bytes": 142282,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 5,
+      "sourceLabel": "고밀도 워싱 순면 소파패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "고밀도 워싱 순면 소파패드\n온라인 판매",
+      "sourceImage": "ppt/media/image49.jpeg",
+      "originalImage": "image49.jpeg",
+      "sourceSha256": "94c26226bfd5d15b6e89bf439ee362fe7a035053c694e34d22412b956873ac6d",
+      "originalSize": [
+        1666,
+        1606
+      ],
+      "outputSize": [
+        1200,
+        1157
+      ],
+      "bytes": 47582,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s09-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 9,
+      "sourcePosition": 6,
+      "sourceLabel": "목화솜 소파패드",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "목화솜 소파패드\n온라인 판매",
+      "sourceImage": "ppt/media/image50.jpeg",
+      "originalImage": "image50.jpeg",
+      "sourceSha256": "e3953969c5854f7047f0dccebcbb919e8a42871c2abfb3646989ee74f08ca735",
+      "originalSize": [
+        1741,
+        1692
+      ],
+      "outputSize": [
+        1200,
+        1166
+      ],
+      "bytes": 87602,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 1,
+      "sourceLabel": "워싱 카페트",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "워싱 카페트\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image55.jpeg",
+      "originalImage": "image55.jpeg",
+      "sourceSha256": "28022d61c35b23f26cf8bc1884d36a8309e02f893b3d875ff1c6be325d2af6eb",
+      "originalSize": [
+        1539,
+        1339
+      ],
+      "outputSize": [
+        1200,
+        1044
+      ],
+      "bytes": 97306,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 2,
+      "sourceLabel": "극세사 카페트",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "극세사 카페트\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image56.jpeg",
+      "originalImage": "image56.jpeg",
+      "sourceSha256": "8c96c9aa5686a904367ad1c00e0430b63d64e4933ed1bc232e3fe5aaa202c1ac",
+      "originalSize": [
+        1541,
+        1457
+      ],
+      "outputSize": [
+        1200,
+        1135
+      ],
+      "bytes": 103982,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 3,
+      "sourceLabel": "워싱 발매트",
+      "sourceDescription": "홈쇼핑 판매",
+      "sourceText": "워싱 발매트\n홈쇼핑 판매",
+      "sourceImage": "ppt/media/image54.jpeg",
+      "originalImage": "image54.jpeg",
+      "sourceSha256": "3e6364ca4083bad36556fd751c4b4324fd2aa1df638fea223c478cbd701ddfbf",
+      "originalSize": [
+        1862,
+        1706
+      ],
+      "outputSize": [
+        1200,
+        1099
+      ],
+      "bytes": 58070,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 4,
+      "sourceLabel": "규조토 발매트",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "규조토 발매트\n온라인 판매",
+      "sourceImage": "ppt/media/image51.jpeg",
+      "originalImage": "image51.jpeg",
+      "sourceSha256": "72dcfa07b519a19e94d887232b38a89798e40281e378773b3fcaecfc7582c419",
+      "originalSize": [
+        1715,
+        1143
+      ],
+      "outputSize": [
+        1200,
+        800
+      ],
+      "bytes": 130036,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 5,
+      "sourceLabel": "터프팅 발매트",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "터프팅 발매트\n온라인 판매",
+      "sourceImage": "ppt/media/image52.jpg",
+      "originalImage": "image52.jpg",
+      "sourceSha256": "272da1c3840eec349b3cf016349776e8184cd14bb0a3fad19bcc22db7a13820a",
+      "originalSize": [
+        1050,
+        1400
+      ],
+      "outputSize": [
+        900,
+        1200
+      ],
+      "bytes": 265068,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s10-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 10,
+      "sourcePosition": 6,
+      "sourceLabel": "고밀도 워싱 순면 다용도매트",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "고밀도 워싱 순면 다용도매트\n온라인 판매",
+      "sourceImage": "ppt/media/image53.jpeg",
+      "originalImage": "image53.jpeg",
+      "sourceSha256": "20c2b164fea55b11a8edd657fa4a1fe83917fb99918e86c0063c18d7795327a4",
+      "originalSize": [
+        1540,
+        2001
+      ],
+      "outputSize": [
+        924,
+        1200
+      ],
+      "bytes": 127740,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 1,
+      "sourceLabel": "쿠션",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "쿠션\n온라인 판매",
+      "sourceImage": "ppt/media/image57.jpeg",
+      "originalImage": "image57.jpeg",
+      "sourceSha256": "385ad7287aaec36208cbd0d5efb652d307b9720c6b8af713bcd4a087ee6be231",
+      "originalSize": [
+        1858,
+        1402
+      ],
+      "outputSize": [
+        1200,
+        905
+      ],
+      "bytes": 78166,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 2,
+      "sourceLabel": "메시 방석",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "메시 방석\n온라인 판매",
+      "sourceImage": "ppt/media/image60.jpeg",
+      "originalImage": "image60.jpeg",
+      "sourceSha256": "cc7fe677fdfcecc55b4e79007f2d03544dca9629d8ed420934f408befaaafcf6",
+      "originalSize": [
+        1688,
+        2401
+      ],
+      "outputSize": [
+        844,
+        1200
+      ],
+      "bytes": 87948,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 3,
+      "sourceLabel": "빵빵이 방석",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "빵빵이 방석\n온라인 판매",
+      "sourceImage": "ppt/media/image59.jpeg",
+      "originalImage": "image59.jpeg",
+      "sourceSha256": "46275a1f736618afdd0bcf3a792533fd26f0e87454a8af7c9d07015c4d63cf1d",
+      "originalSize": [
+        1540,
+        1230
+      ],
+      "outputSize": [
+        1200,
+        958
+      ],
+      "bytes": 81844,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 4,
+      "sourceLabel": "동물 인형",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "동물 인형\n온라인 판매",
+      "sourceImage": "ppt/media/image58.jpeg",
+      "originalImage": "image58.jpeg",
+      "sourceSha256": "e408ef86f01aa56d22577f61aed8518fdcdc6fb89b676763616c60853e1fd4aa",
+      "originalSize": [
+        1541,
+        1259
+      ],
+      "outputSize": [
+        1200,
+        980
+      ],
+      "bytes": 62818,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 5,
+      "sourceLabel": "고양이 인형",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "고양이 인형\n온라인 판매",
+      "sourceImage": "ppt/media/image62.jpeg",
+      "originalImage": "image62.jpeg",
+      "sourceSha256": "17409ee12f963fb3501a6e20106e51ab3a6ca9912060a7268445fcdca76070df",
+      "originalSize": [
+        1738,
+        1643
+      ],
+      "outputSize": [
+        1200,
+        1134
+      ],
+      "bytes": 48126,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s11-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 11,
+      "sourcePosition": 6,
+      "sourceLabel": "인형 롱쿠션",
+      "sourceDescription": "온라인 판매",
+      "sourceText": "인형 롱쿠션\n온라인 판매",
+      "sourceImage": "ppt/media/image61.jpeg",
+      "originalImage": "image61.jpeg",
+      "sourceSha256": "fc108e24241cca9463e0f9076e84f0dc577f84137d904768a3cab81f0ed5bdd0",
+      "originalSize": [
+        1539,
+        1937
+      ],
+      "outputSize": [
+        953,
+        1200
+      ],
+      "bytes": 81658,
+      "referenceOnly": false,
+      "notes": []
+    },
+    {
+      "file": "cat-s12-01.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 1,
+      "sourceLabel": "담요·실내화",
+      "sourceDescription": "중국 현지 레퍼런스",
+      "sourceText": "담요·실내화\n중국 현지 레퍼런스",
+      "sourceImage": "ppt/media/image64.jpeg",
+      "originalImage": "image64.jpeg",
+      "sourceSha256": "ae8893cb1cea2ebd03778360046998be781805de6aba56a39d476623114c9682",
+      "originalSize": [
+        2943,
+        1539
+      ],
+      "outputSize": [
+        1200,
+        628
+      ],
+      "bytes": 163368,
+      "referenceOnly": true,
+      "notes": [
+        "원본 image64.jpeg는 옆으로 기운 현장 사진. 원본 픽셀 방향 유지. PPT 배치에서는 회전 사용.",
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    },
+    {
+      "file": "cat-s12-02.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 2,
+      "sourceLabel": "패턴 발매트",
+      "sourceDescription": "중국 현지 레퍼런스",
+      "sourceText": "패턴 발매트\n중국 현지 레퍼런스",
+      "sourceImage": "ppt/media/image63.jpeg",
+      "originalImage": "image63.jpeg",
+      "sourceSha256": "b3dbc061a885596a1949b6eaf6fb6b20e4070de28b1920194023ddb738a1a2a8",
+      "originalSize": [
+        1857,
+        867
+      ],
+      "outputSize": [
+        1200,
+        560
+      ],
+      "bytes": 295536,
+      "referenceOnly": true,
+      "notes": [
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    },
+    {
+      "file": "cat-s12-03.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 3,
+      "sourceLabel": "스트라이프 타월",
+      "sourceDescription": "디자인 참고  / 타월 레퍼런스",
+      "sourceText": "스트라이프 타월\n디자인 참고  / 타월 레퍼런스",
+      "sourceImage": "ppt/media/image67.png",
+      "originalImage": "image67.png",
+      "sourceSha256": "2b3e69189f74c27c35c5533aa0e671893ebdae37c01811c4a923e048a141918c",
+      "originalSize": [
+        1227,
+        607
+      ],
+      "outputSize": [
+        1200,
+        594
+      ],
+      "bytes": 67108,
+      "referenceOnly": true,
+      "notes": [
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    },
+    {
+      "file": "cat-s12-04.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 4,
+      "sourceLabel": "겨울 실내화",
+      "sourceDescription": "중국 현지 레퍼런스",
+      "sourceText": "겨울 실내화\n중국 현지 레퍼런스",
+      "sourceImage": "ppt/media/image65.jpeg",
+      "originalImage": "image65.jpeg",
+      "sourceSha256": "9c524d96202ed0ebcb9c7cabe9c5005bf222ea0191a641e8de717e9bfbf36841",
+      "originalSize": [
+        1857,
+        867
+      ],
+      "outputSize": [
+        1200,
+        560
+      ],
+      "bytes": 99504,
+      "referenceOnly": true,
+      "notes": [
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    },
+    {
+      "file": "cat-s12-05.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 5,
+      "sourceLabel": "체크 발매트",
+      "sourceDescription": "중국 현지 레퍼런스",
+      "sourceText": "체크 발매트\n중국 현지 레퍼런스",
+      "sourceImage": "ppt/media/image66.jpeg",
+      "originalImage": "image66.jpeg",
+      "sourceSha256": "72f3ce9b991cc7dc38b2768455aa3a8394c74c6c26d952f234cf3a32a2e88a5e",
+      "originalSize": [
+        2217,
+        1035
+      ],
+      "outputSize": [
+        1200,
+        560
+      ],
+      "bytes": 204296,
+      "referenceOnly": true,
+      "notes": [
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    },
+    {
+      "file": "cat-s12-06.webp",
+      "sourceDeck": "리빙룸 제품 카탈로그.pptx",
+      "sourceSlide": 12,
+      "sourcePosition": 6,
+      "sourceLabel": "스트라이프 타월",
+      "sourceDescription": "디자인 참고  / 타월 레퍼런스",
+      "sourceText": "스트라이프 타월\n디자인 참고  / 타월 레퍼런스",
+      "sourceImage": "ppt/media/image68.png",
+      "originalImage": "image68.png",
+      "sourceSha256": "0048d1c5fccaf1b68048c778c4605a95a3bd4ec49cf6573da30a1657d3c5d972",
+      "originalSize": [
+        1232,
+        611
+      ],
+      "outputSize": [
+        1200,
+        595
+      ],
+      "bytes": 42494,
+      "referenceOnly": true,
+      "notes": [
+        "카탈로그 소싱 참고 상품. 판매 상품으로 확정된 자료가 아님."
+      ]
+    }
+  ]
+}
