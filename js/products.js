@@ -1268,7 +1268,7 @@ window.LUNA_REFERENCES = [
 
 window.LUNA_SECTIONS = {
   best: window.LUNA_SITE.bestProductIds,
-  season: ["goose", "dual", "sofa-winter", "microfiber", "mink", "cat-s03-01"],
+  season: ["goose", "dual", "sofa-winter", "mink", "microfiber", "cat-s03-01"],
   md: [
     "cat-s05-05",
     "cat-s05-06",

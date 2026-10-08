@@ -1,301 +1,319 @@
 window.LUNA_SITE = {
-  version: "feedback-v2",
-  brand: {
-    name: "루나앤슬립",
-    logo: {
-      src: "assets/logo-horizontal.jpg",
-      alt: "LUNA AND SLEEP",
-      width: 2327,
-      height: 405,
+  "version": "content-26fw",
+  "brand": {
+    "name": "루나앤슬립",
+    "logo": {
+      "src": "assets/logo-horizontal.jpg",
+      "alt": "LUNA AND SLEEP",
+      "width": 2327,
+      "height": 405
+    }
+  },
+  "hero": {
+    "intervalMs": 6000,
+    "transitionMs": 550,
+    "slides": [
+      {
+        "id": "goose",
+        "title": "시그니처 구스\n차렵이불 2장세트",
+        "eyebrow": "26FW · GOOSE BEDDING",
+        "description": "차콜그레이에 좋아하는 컬러 한 장을 더하세요.",
+        "linkLabel": "구스 이불 세트 보기",
+        "image": "assets/fw26/goose/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "시그니처 구스 차렵이불 2장세트",
+        "position": "center",
+        "href": "product.html?id=goose",
+        "layout": "split",
+        "imageWidth": 1022,
+        "imageHeight": 458
+      },
+      {
+        "id": "dual",
+        "title": "프리미엄 듀얼터치\n극세사 블랭킷 3종",
+        "eyebrow": "26FW · DUAL TOUCH",
+        "description": "아즈텍·폴라베어·스트라이프, 세 가지 디자인의 포근함.",
+        "linkLabel": "듀얼터치 블랭킷 보기",
+        "image": "assets/fw26/dual/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+        "position": "center",
+        "href": "product.html?id=dual",
+        "layout": "split",
+        "imageWidth": 1022,
+        "imageHeight": 458
+      },
+      {
+        "id": "sofa-winter",
+        "title": "장모극세사\n소파패드 1+1",
+        "eyebrow": "26FW · SOFA PAD",
+        "description": "목화솜과 자수 퀼팅으로 거실의 계절을 바꿔보세요.",
+        "linkLabel": "소파패드 세트 보기",
+        "image": "assets/fw26/sofa-winter/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "장모극세사 소파패드 1+1",
+        "position": "center",
+        "href": "product.html?id=sofa-winter",
+        "layout": "split",
+        "imageWidth": 1022,
+        "imageHeight": 458
+      },
+      {
+        "id": "mink",
+        "title": "양면 밍크극세사\n블랭킷 3장세트",
+        "eyebrow": "26FW · MINK BLANKET",
+        "description": "플라워·스칸디나비아·뜨왈 디자인을 한 세트로.",
+        "linkLabel": "밍크 블랭킷 보기",
+        "image": "assets/fw26/mink/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "양면 밍크극세사 블랭킷 3장세트",
+        "position": "center",
+        "href": "product.html?id=mink",
+        "layout": "split",
+        "imageWidth": 1022,
+        "imageHeight": 458
+      }
+    ]
+  },
+  "productRail": {
+    "intervalMs": 0
+  },
+  "shoppingLinks": [
+    {
+      "title": "전체상품",
+      "href": "products.html"
     },
-  },
-  hero: {
-    intervalMs: 6000,
-    transitionMs: 550,
-    slides: [
-      {
-        title: "구스 차렵이불로\n준비하는 포근한 밤",
-        eyebrow: "26FW · GOOSE BEDDING",
-        description:
-          "침실의 계절을 바꾸는 구스 침구를 만나보세요.",
-        image: "assets/hero-goose.webp",
-        mobileImage: null,
-        alt: "가을과 겨울을 위한 구스 침구",
-        position: "center 55%",
-        id: "goose",
-        href: "product.html?id=goose",
-        linkLabel: "구스 차렵이불 보기",
-      },
-      {
-        title: "포근하게 덮는\n극세사 담요",
-        eyebrow: "BLANKET COLLECTION",
-        description:
-          "양면 담요부터 밍크 담요까지, 취향에 맞게 골라보세요.",
-        image: "assets/blanket-dual.webp",
-        mobileImage: null,
-        alt: "소파에 놓인 극세사 블랭킷",
-        position: "center 55%",
-        id: "blanket",
-        href: "products.html?category=blanket",
-        linkLabel: "담요 만나보기",
-      },
-      {
-        title: "거실에도 겨울 준비\n극세사 소파패드",
-        eyebrow: "SOFA PAD COLLECTION",
-        description: "매일 머무는 소파에 부드러운 한 겹을 더하세요.",
-        image: "assets/sofa-winter.webp",
-        mobileImage: null,
-        alt: "접어 놓은 장모 극세사 소파패드",
-        position: "center 62%",
-        id: "sofa",
-        href: "products.html?category=sofa",
-        linkLabel: "소파패드 만나보기",
-      },
-    ],
-  },
-  productRail: {
-    intervalMs: 0,
-  },
-  shoppingLinks: [
-    { title: "전체상품", href: "products.html" },
-    { title: "이불·침구", href: "products.html?group=bedding" },
-    { title: "담요", href: "products.html?category=blanket" },
-    { title: "소파패드", href: "products.html?category=sofa" },
-    { title: "겨울 극세사", href: "products.html?category=winter" },
-    { title: "홈쇼핑 상품", href: "products.html?collection=homeshopping" },
+    {
+      "title": "이불·침구",
+      "href": "products.html?group=bedding"
+    },
+    {
+      "title": "담요",
+      "href": "products.html?category=blanket"
+    },
+    {
+      "title": "소파패드",
+      "href": "products.html?category=sofa"
+    },
+    {
+      "title": "겨울 극세사",
+      "href": "products.html?category=winter"
+    },
+    {
+      "title": "홈쇼핑 상품",
+      "href": "products.html?collection=homeshopping"
+    }
   ],
-  categoryHeroes: {
-    all: {
-      title: "전체상품",
-      eyebrow: "ALL COLLECTIONS",
-      description: "침실에서 거실까지, 일상의 편안함을 채우는 선택.",
-      image: "assets/brand-living.webp",
-      mobileImage: null,
-      alt: "햇살이 드는 편안한 거실",
-      position: "center 55%",
+  "categoryHeroes": {
+    "all": {
+      "title": "전체상품",
+      "eyebrow": "ALL COLLECTIONS",
+      "description": "침실에서 거실까지, 일상의 편안함을 채우는 선택.",
+      "image": "assets/brand-living.webp",
+      "mobileImage": null,
+      "alt": "햇살이 드는 편안한 거실",
+      "position": "center 55%"
     },
-    sleep: {
-      title: "Sleep",
-      eyebrow: "A GOOD NIGHT",
-      description: "이불부터 베개까지, 하루의 끝을 포근하게.",
-      image: "assets/hero-goose.webp",
-      mobileImage: null,
-      alt: "구스 차렵이불로 꾸민 침실",
-      position: "center 55%",
+    "sleep": {
+      "title": "Sleep",
+      "eyebrow": "A GOOD NIGHT",
+      "description": "이불부터 베개까지, 하루의 끝을 포근하게.",
+      "image": "assets/fw26/goose/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "시그니처 구스 차렵이불 2장세트",
+      "position": "center",
+      "fit": "contain"
     },
-    bedding: {
-      title: "이불·침구",
-      eyebrow: "FOR YOUR BEDROOM",
-      description: "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
-      image: "assets/hero-goose.webp",
-      mobileImage: null,
-      alt: "회색 구스 침구가 놓인 침실",
-      position: "center 55%",
+    "bedding": {
+      "title": "이불·침구",
+      "eyebrow": "FOR YOUR BEDROOM",
+      "description": "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
+      "image": "assets/fw26/goose/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "시그니처 구스 차렵이불 2장세트",
+      "position": "center",
+      "fit": "contain"
     },
-    pillow: {
-      title: "베개",
-      eyebrow: "REST YOUR HEAD",
-      description: "편안한 밤을 위한 베개와 베개커버.",
-      image: "assets/pillow-memory.webp",
-      mobileImage: null,
-      alt: "밝은 침실에 놓인 베개",
-      position: "center 55%",
+    "pillow": {
+      "title": "베개",
+      "eyebrow": "REST YOUR HEAD",
+      "description": "편안한 밤을 위한 베개와 베개커버.",
+      "image": "assets/pillow-memory.webp",
+      "mobileImage": null,
+      "alt": "밝은 침실에 놓인 베개",
+      "position": "center 55%"
     },
-    pad: {
-      title: "침대패드",
-      eyebrow: "LAYER YOUR COMFORT",
-      description: "잠자리에 부드럽게 더하는 한 겹.",
-      image: "assets/catalog/cat-s07-02.webp",
-      mobileImage: null,
-      alt: "차곡차곡 쌓인 워싱 침대패드",
-      position: "center 55%",
+    "pad": {
+      "title": "침대패드",
+      "eyebrow": "LAYER YOUR COMFORT",
+      "description": "잠자리에 부드럽게 더하는 한 겹.",
+      "image": "assets/catalog/cat-s07-02.webp",
+      "mobileImage": null,
+      "alt": "차곡차곡 쌓인 워싱 침대패드",
+      "position": "center 55%"
     },
-    mattress: {
-      title: "매트리스",
-      eyebrow: "A PLACE TO REST",
-      description: "휴식이 시작되는 자리.",
-      image: "assets/mattress-air.webp",
-      mobileImage: null,
-      alt: "밝은 침실의 매트리스",
-      position: "center 55%",
+    "mattress": {
+      "title": "매트리스",
+      "eyebrow": "A PLACE TO REST",
+      "description": "휴식이 시작되는 자리.",
+      "image": "assets/mattress-air.webp",
+      "mobileImage": null,
+      "alt": "밝은 침실의 매트리스",
+      "position": "center 55%"
     },
-    living: {
-      title: "Living",
-      eyebrow: "EVERYDAY LIVING",
-      description: "함께 머무는 공간에 편안함을 더하세요.",
-      image: "assets/brand-living.webp",
-      mobileImage: null,
-      alt: "포근한 소품과 소파가 놓인 거실",
-      position: "center 55%",
+    "living": {
+      "title": "Living",
+      "eyebrow": "EVERYDAY LIVING",
+      "description": "함께 머무는 공간에 편안함을 더하세요.",
+      "image": "assets/brand-living.webp",
+      "mobileImage": null,
+      "alt": "포근한 소품과 소파가 놓인 거실",
+      "position": "center 55%"
     },
-    sofa: {
-      title: "소파패드",
-      eyebrow: "A SOFTER LIVING ROOM",
-      description: "머무는 자리를 포근하게 감싸는 한 겹.",
-      image: "assets/sofa-winter.webp",
-      mobileImage: null,
-      alt: "접어 놓은 장모 극세사 소파패드",
-      position: "center 62%",
+    "sofa": {
+      "title": "소파패드",
+      "eyebrow": "A SOFTER LIVING ROOM",
+      "description": "머무는 자리를 포근하게 감싸는 한 겹.",
+      "image": "assets/fw26/sofa-winter/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "장모극세사 소파패드 1+1",
+      "position": "center",
+      "fit": "contain"
     },
-    blanket: {
-      title: "담요",
-      eyebrow: "WRAP YOUR EVERYDAY",
-      description: "가볍게 덮고, 오래 머무는 포근함.",
-      image: "assets/blanket-dual.webp",
-      mobileImage: null,
-      alt: "소파에 놓인 극세사 블랭킷",
-      position: "center 55%",
+    "blanket": {
+      "title": "담요",
+      "eyebrow": "WRAP YOUR EVERYDAY",
+      "description": "가볍게 덮고, 오래 머무는 포근함.",
+      "image": "assets/fw26/dual/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+      "position": "center",
+      "fit": "contain"
     },
-    rug: {
-      title: "카페트·매트",
-      eyebrow: "COMFORT UNDERFOOT",
-      description: "발끝부터 달라지는 우리 집의 온기.",
-      image: "assets/catalog/cat-s10-01.webp",
-      mobileImage: null,
-      alt: "소파 앞에 놓인 워싱 카페트",
-      position: "center 72%",
+    "rug": {
+      "title": "카페트·매트",
+      "eyebrow": "COMFORT UNDERFOOT",
+      "description": "발끝부터 달라지는 우리 집의 온기.",
+      "image": "assets/catalog/cat-s10-01.webp",
+      "mobileImage": null,
+      "alt": "소파 앞에 놓인 워싱 카페트",
+      "position": "center 72%"
     },
-    lifestyle: {
-      title: "생활소품",
-      eyebrow: "LITTLE THINGS, EVERY DAY",
-      description: "일상에 자연스럽게 스며드는 작은 편안함.",
-      image: "assets/catalog/cat-s11-01.webp",
-      mobileImage: null,
-      alt: "쿠션을 더한 거실",
-      position: "center 55%",
+    "lifestyle": {
+      "title": "생활소품",
+      "eyebrow": "LITTLE THINGS, EVERY DAY",
+      "description": "일상에 자연스럽게 스며드는 작은 편안함.",
+      "image": "assets/catalog/cat-s11-01.webp",
+      "mobileImage": null,
+      "alt": "쿠션을 더한 거실",
+      "position": "center 55%"
     },
-    cooling: {
-      title: "여름 냉감",
-      eyebrow: "SUMMER COMFORT",
-      description: "산뜻한 여름의 쉼을 위한 냉감 컬렉션.",
-      image: "assets/cooling-detail.webp",
-      mobileImage: null,
-      alt: "푸른 냉감 침구",
-      position: "center 55%",
+    "cooling": {
+      "title": "여름 냉감",
+      "eyebrow": "SUMMER COMFORT",
+      "description": "산뜻한 여름의 쉼을 위한 냉감 컬렉션.",
+      "image": "assets/cooling-detail.webp",
+      "mobileImage": null,
+      "alt": "푸른 냉감 침구",
+      "position": "center 55%"
     },
-    winter: {
-      title: "겨울 극세사",
-      eyebrow: "WINTER TEXTURES",
-      description: "부드러운 감촉으로 채우는 포근한 계절.",
-      image: "assets/blanket-mink.webp",
-      mobileImage: null,
-      alt: "양면 밍크 극세사 담요",
-      position: "center 55%",
+    "winter": {
+      "title": "겨울 극세사",
+      "eyebrow": "WINTER TEXTURES",
+      "description": "부드러운 감촉으로 채우는 포근한 계절.",
+      "image": "assets/fw26/mink/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "양면 밍크극세사 블랭킷 3장세트",
+      "position": "center",
+      "fit": "contain"
     },
-    fw: {
-      title: "26FW",
-      eyebrow: "A WARMER SEASON",
-      description: "침실부터 거실까지, 새 계절의 포근함을 만나보세요.",
-      image: "assets/hero-goose.webp",
-      mobileImage: null,
-      alt: "가을과 겨울을 위한 구스 침구",
-      position: "center 55%",
+    "fw": {
+      "title": "26FW",
+      "eyebrow": "A WARMER SEASON",
+      "description": "침실부터 거실까지, 새 계절의 포근함을 만나보세요.",
+      "image": "assets/fw26/goose/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "시그니처 구스 차렵이불 2장세트",
+      "position": "center",
+      "fit": "contain"
     },
-    best: {
-      title: "BEST",
-      eyebrow: "SEASONAL PICKS",
-      description: "포근한 계절을 위한 추천 상품.",
-      image: "assets/blanket-dual.webp",
-      mobileImage: null,
-      alt: "패턴 극세사 블랭킷",
-      position: "center 55%",
-      note: "판매 순위가 아닌 시즌 추천 상품입니다.",
+    "best": {
+      "title": "BEST",
+      "eyebrow": "SEASONAL PICKS",
+      "description": "포근한 계절을 위한 추천 상품.",
+      "image": "assets/fw26/dual/banner-wide.jpg",
+      "mobileImage": null,
+      "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+      "position": "center",
+      "note": "판매 순위가 아닌 시즌 추천 상품입니다.",
+      "fit": "contain"
     },
-    homeshopping: {
-      title: "홈쇼핑",
-      eyebrow: "ON AIR COLLECTION",
-      description: "홈쇼핑으로 소개한 침구와 리빙 컬렉션.",
-      image: "assets/sofa-cotton.webp",
-      mobileImage: null,
-      alt: "거실 소파 위에 놓인 패드",
-      position: "center 55%",
-      note: "카탈로그의 홈쇼핑 판매 표기 상품을 모았습니다. 방송 일정과 판매 구성은 별도 안내 예정입니다.",
-    },
+    "homeshopping": {
+      "title": "홈쇼핑",
+      "eyebrow": "ON AIR COLLECTION",
+      "description": "홈쇼핑으로 소개한 침구와 리빙 컬렉션.",
+      "image": "assets/sofa-cotton.webp",
+      "mobileImage": null,
+      "alt": "거실 소파 위에 놓인 패드",
+      "position": "center 55%",
+      "note": "카탈로그의 홈쇼핑 판매 표기 상품을 모았습니다. 방송 일정과 판매 구성은 별도 안내 예정입니다."
+    }
   },
-  categoryTiles: [
+  "categoryTiles": [
     {
-      key: "bedding",
-      title: "이불·침구",
-      eyebrow: "FOR YOUR BEDROOM",
-      description: "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
-      image: "assets/hero-goose.webp",
-      mobileImage: null,
-      alt: "회색 구스 침구가 놓인 침실",
-      position: "center 55%",
-      href: "products.html?group=bedding",
+      "key": "bedding",
+      "title": "이불·침구",
+      "eyebrow": "FOR YOUR BEDROOM",
+      "description": "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
+      "image": "assets/fw26/goose/gallery-01.jpg",
+      "mobileImage": null,
+      "alt": "시그니처 구스 차렵이불 2장세트",
+      "position": "center 55%",
+      "href": "products.html?group=bedding"
     },
     {
-      key: "sofa",
-      title: "소파패드",
-      eyebrow: "A SOFTER LIVING ROOM",
-      description: "머무는 자리를 포근하게 감싸는 한 겹.",
-      image: "assets/sofa-winter.webp",
-      mobileImage: null,
-      alt: "접어 놓은 장모 극세사 소파패드",
-      position: "center 62%",
-      href: "products.html?category=sofa",
+      "key": "sofa",
+      "title": "소파패드",
+      "eyebrow": "A SOFTER LIVING ROOM",
+      "description": "머무는 자리를 포근하게 감싸는 한 겹.",
+      "image": "assets/fw26/sofa-winter/gallery-01.jpg",
+      "mobileImage": null,
+      "alt": "장모극세사 소파패드 1+1",
+      "position": "center 62%",
+      "href": "products.html?category=sofa"
     },
     {
-      key: "blanket",
-      title: "담요",
-      eyebrow: "WRAP YOUR EVERYDAY",
-      description: "가볍게 덮고, 오래 머무는 포근함.",
-      image: "assets/blanket-dual.webp",
-      mobileImage: null,
-      alt: "소파에 놓인 극세사 블랭킷",
-      position: "center 55%",
-      href: "products.html?category=blanket",
+      "key": "blanket",
+      "title": "담요",
+      "eyebrow": "WRAP YOUR EVERYDAY",
+      "description": "가볍게 덮고, 오래 머무는 포근함.",
+      "image": "assets/fw26/dual/gallery-01.jpg",
+      "mobileImage": null,
+      "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+      "position": "center 55%",
+      "href": "products.html?category=blanket"
     },
     {
-      key: "rug",
-      title: "카페트·매트",
-      eyebrow: "COMFORT UNDERFOOT",
-      description: "발끝부터 달라지는 우리 집의 온기.",
-      image: "assets/catalog/cat-s10-01.webp",
-      mobileImage: null,
-      alt: "소파 앞에 놓인 워싱 카페트",
-      position: "center 72%",
-      href: "products.html?category=rug",
-    },
+      "key": "rug",
+      "title": "카페트·매트",
+      "eyebrow": "COMFORT UNDERFOOT",
+      "description": "발끝부터 달라지는 우리 집의 온기.",
+      "image": "assets/catalog/cat-s10-01.webp",
+      "mobileImage": null,
+      "alt": "소파 앞에 놓인 워싱 카페트",
+      "position": "center 72%",
+      "href": "products.html?category=rug"
+    }
   ],
-  bestProductIds: [
+  "bestProductIds": [
     "goose",
     "dual",
     "sofa-winter",
-    "microfiber",
     "mink",
+    "microfiber",
     "cat-s05-05",
     "cat-s09-03",
-    "cat-s10-02",
+    "cat-s10-02"
   ],
-  colorPreviews: {
-    goose: [
-      {
-        name: "예시 아이보리",
-        hex: "#e7e2d8",
-      },
-      {
-        name: "예시 그레이",
-        hex: "#8a8b88",
-      },
-      {
-        name: "예시 차콜",
-        hex: "#51514f",
-      },
-    ],
-    dual: [
-      {
-        name: "예시 베이지",
-        hex: "#c9b59f",
-      },
-      {
-        name: "예시 올리브",
-        hex: "#848a72",
-      },
-      {
-        name: "예시 브라운",
-        hex: "#806b5b",
-      },
-    ],
-  },
+  "colorPreviews": {}
 };

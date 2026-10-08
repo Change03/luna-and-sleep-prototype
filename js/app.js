@@ -65,6 +65,8 @@
   }
   function colorSwatches(product) {
     if (product.referenceOnly) return "";
+    if (product.variantNames?.length)
+      return `<span class="product-variants"><span class="variant-caption">${escapeHtml(product.variantLabel)}</span><span class="variant-list">${product.variantNames.map((name) => `<span class="variant-name">${escapeHtml(name)}</span>`).join("")}</span></span>`;
     const confirmed =
       product.colors?.status === "confirmed" && product.colors.items.length;
     const values = confirmed
@@ -77,7 +79,7 @@
   }
   function productCard(product) {
     const name = escapeHtml(product.name);
-    return `<article class="product-card">
+    return `<article class="product-card ${product.assetsConfirmed ? "product-card-supplied" : ""}">
       <a class="product-open" href="product.html?id=${encodeURIComponent(product.id)}" aria-label="${name} 상세 보기">
         <span class="product-image-wrap"><img class="product-image" src="${escapeHtml(product.image)}" alt="${name}" width="600" height="600" loading="lazy">${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ""}</span>
         <span class="product-info"><span class="product-brand">${escapeHtml(categoryNames[product.category] || "리빙 컬렉션")}</span><span class="product-name">${name}</span><span class="product-price">${priceLabel(product)}</span>${colorSwatches(product)}</span>
@@ -492,8 +494,8 @@
         (
           slide,
           index,
-        ) => `<article class="hero-slide ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-label="${escapeHtml(slide.eyebrow)}" aria-hidden="${index !== 0}" ${index ? "inert" : ""} style="--hero-position:${escapeHtml(slide.position)};--hero-mobile-position:${escapeHtml(slide.mobilePosition || slide.position)}">
-      <picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img class="hero-image" src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="1539" height="866" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'}></picture><div class="hero-shade"></div>
+        ) => `<article class="hero-slide ${slide.layout === "split" ? "hero-split" : ""} ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-label="${escapeHtml(slide.eyebrow)}" aria-hidden="${index !== 0}" ${index ? "inert" : ""} style="--hero-position:${escapeHtml(slide.position)};--hero-mobile-position:${escapeHtml(slide.mobilePosition || slide.position)}">
+      <a class="hero-visual-link" href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}"><picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img class="hero-image" src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth || 1539}" height="${slide.imageHeight || 866}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'}></picture></a><div class="hero-shade"></div>
       <div class="hero-content"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><${index ? "h2" : "h1"}>${lines(slide.title)}</${index ? "h2" : "h1"}><p class="hero-description">${lines(slide.description)}</p><a class="hero-link" href="${escapeHtml(slide.href)}">${escapeHtml(slide.linkLabel)} ${icon("arrow")}</a></div></article>`,
       )
       .join("");

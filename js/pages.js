@@ -110,7 +110,7 @@
     main.innerHTML = `<div class="container catalog-page">
       <nav class="breadcrumb catalog-breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">/</span>${group !== "all" || category !== "all" || (collection && collection !== "all") ? `<a href="products.html">전체상품</a><span aria-hidden="true">/</span>` : ""}<span aria-current="page">${escapeHtml(hero.title)}</span></nav>
       <section class="catalog-hero" aria-labelledby="catalog-title">
-        <picture class="catalog-hero-image">${hero.mobileImage ? `<source media="(max-width: 760px)" srcset="${escapeHtml(hero.mobileImage)}">` : ""}<img src="${escapeHtml(hero.image)}" alt="${escapeHtml(hero.alt || "")}" style="object-position:${escapeHtml(hero.position || "center")}" width="1600" height="600" fetchpriority="high"></picture>
+        <picture class="catalog-hero-image">${hero.mobileImage ? `<source media="(max-width: 760px)" srcset="${escapeHtml(hero.mobileImage)}">` : ""}<img src="${escapeHtml(hero.image)}" alt="${escapeHtml(hero.alt || "")}" style="object-position:${escapeHtml(hero.position || "center")};object-fit:${hero.fit === "contain" ? "contain" : "cover"}" width="1600" height="600" fetchpriority="high"></picture>
         <div class="catalog-hero-copy"><p class="eyebrow">${escapeHtml(hero.eyebrow)}</p><h1 id="catalog-title">${escapeHtml(hero.title)}</h1><p class="catalog-description">${escapeHtml(hero.description)}</p>${hero.note ? `<p class="catalog-editorial-note">${escapeHtml(hero.note)}</p>` : ""}</div>
       </section>
       <div class="catalog-toolbar" id="product-results"><p><strong>${selected.length}</strong>개의 상품</p>
@@ -147,6 +147,10 @@
           item.id !== product.id && matchesCategory(item, product.category),
       )
       .slice(0, 4);
+    const gallery = product.gallery?.length
+      ? product.gallery
+      : [{ src: product.image, alt: product.name }];
+    const galleryMarkup = `<div class="product-gallery"><div class="product-page-photo"><img id="product-main-photo" src="${escapeHtml(gallery[0].src)}" alt="${escapeHtml(gallery[0].alt || product.name)}" width="1000" height="1000" fetchpriority="high"></div>${gallery.length > 1 ? `<div class="product-thumbnails" role="group" aria-label="상품 사진 선택">${gallery.map((photo, index) => `<button type="button" data-gallery-index="${index}" aria-label="상품 사진 ${index + 1} 보기" aria-pressed="${index === 0}"><img src="${escapeHtml(photo.src)}" alt="" width="100" height="100" loading="lazy"></button>`).join("")}</div><p id="gallery-status" class="sr-only" role="status"></p>` : ""}</div>`;
     const detailImages = (
       Array.isArray(product.detailImages) ? product.detailImages : []
     )
@@ -159,22 +163,50 @@
     )
       .map(
         (image, index) =>
-          `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || `${product.name} 상세 이미지 ${index + 1}`)}" loading="lazy" decoding="async" class="product-full-image">`,
+          `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || `${product.name} 상세 이미지 ${index + 1}`)}" ${Number.isFinite(image.width) && Number.isFinite(image.height) ? `width="${image.width}" height="${image.height}"` : ""} loading="lazy" decoding="async" class="product-full-image">`,
       )
       .join("");
     main.innerHTML = `<div class="container product-page">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="${returnUrl}">${product.referenceOnly ? "소싱 참고 컬렉션" : category}</a><span>/</span><span>${escapeHtml(product.name)}</span></nav>
-      <div class="product-page-layout"><div class="product-page-photo"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" width="1000" height="1000" fetchpriority="high"></div>
+      <div class="product-page-layout">${galleryMarkup}
       <section class="product-page-copy"><p class="eyebrow">${escapeHtml(category)}${product.collection === "26FW" ? " / 26FW" : ""}</p><h1>${escapeHtml(product.name)}</h1>${colorSwatches(product)}<p class="product-page-description">${escapeHtml(product.description)}</p>
       <div class="detail-price"><span>${product.referenceOnly ? "구분" : "판매가"}</span><strong>${priceLabel(product)}</strong></div>
-      <p class="availability-note">${product.referenceOnly ? "상품 소싱과 디자인 검토를 위한 참고 이미지입니다. 현재 판매 상품이 아닙니다." : "상품의 색상·사이즈·판매 구성과 가격은 준비 중입니다. 주문은 정식 판매 시작 후 이용할 수 있어요."}</p>
+      <p class="availability-note">${product.referenceOnly ? "상품 소싱과 디자인 검토를 위한 참고 이미지입니다. 현재 판매 상품이 아닙니다." : product.assetsConfirmed ? "구성과 규격은 아래 상세정보에서 확인하세요. 자사몰 판매가와 재고는 준비 중이며, 주문은 정식 판매 시작 후 이용할 수 있어요." : "상품의 색상·사이즈·판매 구성과 가격은 준비 중입니다. 주문은 정식 판매 시작 후 이용할 수 있어요."}</p>
       <div class="purchase-actions">${product.referenceOnly ? `<a class="solid-button" href="references.html">참고 목록으로</a>` : `<button class="solid-button purchase-pending" type="button" disabled>판매 준비 중</button><button class="outline-button" type="button" data-save="${product.id}" data-detail-save aria-pressed="${favorites.has(product.id)}">${icon("heart")}<span>${favorites.has(product.id) ? "관심상품 저장됨" : "관심상품 저장"}</span></button>`}</div>
       <p id="detail-status" class="detail-note" role="status"></p><a class="product-care-link" href="customer.html">상품 및 이용 안내</a></section></div>
-      <div class="product-information"><section><h2>상품 이야기</h2><p>${escapeHtml(product.description)}</p><div class="product-detail-gallery">${detailGallery}</div></section>
-      <section class="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>판매 구성</dt><dd>${product.referenceOnly ? "소싱 참고용" : "상세 옵션 확정 후 안내"}</dd></div></dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
+      ${product.assetsConfirmed ? '<nav class="detail-section-links" aria-label="상세 안내 바로가기"><a href="#product-details">상품 상세</a><a href="#product-facts">상품 정보·배송 안내</a></nav>' : ""}
+      <div class="product-information ${product.assetsConfirmed ? "has-official-details" : ""}"><section class="product-detail-section" id="product-details"><h2>${product.assetsConfirmed ? "상품 상세" : "상품 이야기"}</h2><p>${escapeHtml(product.description)}</p><div class="product-detail-gallery">${detailGallery}</div></section>
+      <section class="product-facts" id="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>상품 구성</dt><dd>${product.referenceOnly ? "소싱 참고용" : escapeHtml(product.providedSet || "상세 옵션 확정 후 안내")}</dd></div>${product.variantNames?.length ? `<div><dt>${escapeHtml(product.variantLabel)}</dt><dd>${product.variantNames.map(escapeHtml).join(" / ")}</dd></div>` : ""}${(product.facts || []).map((fact) => `<div><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}</dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
       ${similar.length && !product.referenceOnly ? `<section class="related-products"><div class="section-heading"><div><p class="eyebrow">ALSO FOR YOUR SPACE</p><h2>함께 둘러보세요</h2></div><a class="text-link" href="${returnUrl}">컬렉션 더 보기</a></div><div class="product-grid">${similar.map(productCard).join("")}</div></section>` : ""}
     </div>`;
     document.title = `${product.name} | 루나앤슬립`;
+    let galleryRequest = 0;
+    document.querySelectorAll("[data-gallery-index]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const request = ++galleryRequest;
+        const photo = gallery[Number(button.dataset.galleryIndex)];
+        const mainPhoto = document.querySelector("#product-main-photo");
+        const status = document.querySelector("#gallery-status");
+        mainPhoto.setAttribute("aria-busy", "true");
+        const image = new Image();
+        image.src = photo.src;
+        try {
+          await image.decode();
+          if (request !== galleryRequest) return;
+          mainPhoto.src = photo.src;
+          mainPhoto.alt = photo.alt || product.name;
+          document.querySelectorAll("[data-gallery-index]").forEach((item) =>
+            item.setAttribute("aria-pressed", String(item === button)),
+          );
+          status.textContent = `${Number(button.dataset.galleryIndex) + 1}번째 상품 사진`;
+        } catch {
+          if (request === galleryRequest)
+            status.textContent = "사진을 불러오지 못했어요. 다시 선택해주세요.";
+        } finally {
+          if (request === galleryRequest) mainPhoto.removeAttribute("aria-busy");
+        }
+      });
+    });
   }
 
   function renderSearch() {

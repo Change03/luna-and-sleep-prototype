@@ -1,0 +1,191 @@
+{
+  "sourceRoot": "26FW/26FW",
+  "method": "Original image bytes downloaded from the provided HTML image URLs using HTTPS; no image edits.",
+  "products": [
+    {
+      "id": "sofa-winter",
+      "nameAsProvided": "[루나앤슬립] 목화솜 자수퀼팅 장모극세사 소파패드 1+1",
+      "sourceHtml": "[루나앤슬립] 목화솜 자수퀼팅 장모극세사 소파패드 1+1/las_26fwgsssfdmt.html",
+      "archivedHtml": "docs/sources/26fw/sofa-winter.html",
+      "images": [
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/top.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/top.jpg",
+          "localPath": "assets/fw26/common/top.jpg",
+          "width": 750,
+          "height": 12,
+          "bytes": 1260,
+          "sha256": "6e798a7724f2b8bf72edc2819447dccf67065bdd7c0d389c4c2cd5de072c1284"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_26fwgsssfdmt.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_26fwgsssfdmt.jpg",
+          "localPath": "assets/fw26/sofa-winter/detail-01.jpg",
+          "width": 770,
+          "height": 21003,
+          "bytes": 3095099,
+          "sha256": "f221904d34c7c61d2be89e6c0205439600c257098e147a73ed9d199299c0d52b"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_26fwgsssfdmt_detail.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_26fwgsssfdmt_detail.jpg",
+          "localPath": "assets/fw26/sofa-winter/detail-02.jpg",
+          "width": 770,
+          "height": 17050,
+          "bytes": 3061110,
+          "sha256": "47324b126b6dfe19ef2fe72ee06b8995cdaef2ff8e60f8f310de1e00415ea406"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/info.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/info.jpg",
+          "localPath": "assets/fw26/common/info.jpg",
+          "width": 770,
+          "height": 2270,
+          "bytes": 452545,
+          "sha256": "428dbb9071f797967176e6844e4d90db3d6a85832983bee4392ef1d2b69574be"
+        }
+      ]
+    },
+    {
+      "id": "goose",
+      "nameAsProvided": "[루나앤슬립] 시그니처 구스 차렵이불 2장세트",
+      "sourceHtml": "[루나앤슬립] 시그니처 구스 차렵이불 2장세트/las_26fwsgntgoseeb2j.html",
+      "archivedHtml": "docs/sources/26fw/goose.html",
+      "images": [
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/top.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/top.jpg",
+          "localPath": "assets/fw26/common/top.jpg",
+          "width": 750,
+          "height": 12,
+          "bytes": 1260,
+          "sha256": "6e798a7724f2b8bf72edc2819447dccf67065bdd7c0d389c4c2cd5de072c1284"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_26fwsgntgoseeb2j_1.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_26fwsgntgoseeb2j_1.jpg",
+          "localPath": "assets/fw26/goose/detail-01.jpg",
+          "width": 770,
+          "height": 13656,
+          "bytes": 1783742,
+          "sha256": "cb200906e6a0a826ad9f041ed045edad5743fe2cdbed7931de4f20668e9d90e3"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_26fwsgntgoseeb2j_2.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_26fwsgntgoseeb2j_2.jpg",
+          "localPath": "assets/fw26/goose/detail-02.jpg",
+          "width": 770,
+          "height": 14618,
+          "bytes": 1616944,
+          "sha256": "89e5846cc020092052613a3a5785f18c3104f33b8530731e47d9b784283a29c1"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_26fwsgntgoseeb2j_3.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_26fwsgntgoseeb2j_3.jpg",
+          "localPath": "assets/fw26/goose/detail-03.jpg",
+          "width": 770,
+          "height": 19795,
+          "bytes": 2827429,
+          "sha256": "4edc919b4538d6b7359b22363d445c8534d7b9adf31c705b4faa1af51226aed4"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/info.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/info.jpg",
+          "localPath": "assets/fw26/common/info.jpg",
+          "width": 770,
+          "height": 2270,
+          "bytes": 452545,
+          "sha256": "428dbb9071f797967176e6844e4d90db3d6a85832983bee4392ef1d2b69574be"
+        }
+      ]
+    },
+    {
+      "id": "mink",
+      "nameAsProvided": "[루나앤슬립] 양면 밍크극세사 블랭킷 1+1+1 3장세트",
+      "sourceHtml": "[루나앤슬립] 양면 밍크극세사 블랭킷 1+1+1 3장세트/las_mkgssbk3j.html",
+      "archivedHtml": "docs/sources/26fw/mink.html",
+      "images": [
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/top.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/top.jpg",
+          "localPath": "assets/fw26/common/top.jpg",
+          "width": 750,
+          "height": 12,
+          "bytes": 1260,
+          "sha256": "6e798a7724f2b8bf72edc2819447dccf67065bdd7c0d389c4c2cd5de072c1284"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_mkgssbk3j.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_mkgssbk3j.jpg",
+          "localPath": "assets/fw26/mink/detail-01.jpg",
+          "width": 770,
+          "height": 16117,
+          "bytes": 2985869,
+          "sha256": "4616f85d497ac965603a8d98887c5af6d50ac1a859e71b58ce048655f44e5e2a"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_mkgssbk3j_detail.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_mkgssbk3j_detail.jpg",
+          "localPath": "assets/fw26/mink/detail-02.jpg",
+          "width": 770,
+          "height": 16925,
+          "bytes": 3883074,
+          "sha256": "37db8d20f2b3b089822cdabe569fdfe1bf9dc1fd8d28981f68555a7fde3ee633"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/info.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/info.jpg",
+          "localPath": "assets/fw26/common/info.jpg",
+          "width": 770,
+          "height": 2270,
+          "bytes": 452545,
+          "sha256": "428dbb9071f797967176e6844e4d90db3d6a85832983bee4392ef1d2b69574be"
+        }
+      ]
+    },
+    {
+      "id": "dual",
+      "nameAsProvided": "[루나앤슬립] 프리미엄 듀얼터치 극세사 블랭킷 3종",
+      "sourceHtml": "[루나앤슬립] 프리미엄 듀얼터치 극세사 블랭킷 3종/las_pmdtgssblk3j.html",
+      "archivedHtml": "docs/sources/26fw/dual.html",
+      "images": [
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/top.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/top.jpg",
+          "localPath": "assets/fw26/common/top.jpg",
+          "width": 750,
+          "height": 12,
+          "bytes": 1260,
+          "sha256": "6e798a7724f2b8bf72edc2819447dccf67065bdd7c0d389c4c2cd5de072c1284"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_pmdtgssblk3j.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_pmdtgssblk3j.jpg",
+          "localPath": "assets/fw26/dual/detail-01.jpg",
+          "width": 770,
+          "height": 19792,
+          "bytes": 3276659,
+          "sha256": "87400a452cc9776b8d8588e507181d8868570e515b16441d5fda44c1f1d9b3bd"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/luna and sleep/las_pmdtgssblk3j_detail.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/luna%20and%20sleep/las_pmdtgssblk3j_detail.jpg",
+          "localPath": "assets/fw26/dual/detail-02.jpg",
+          "width": 770,
+          "height": 20035,
+          "bytes": 3619204,
+          "sha256": "da1fda58f74008f282e951b1969e65614a344bd2ef1075e884daf90516e7b1ad"
+        },
+        {
+          "originalUrl": "http://livingroom0414.cafe24.com/product/info.jpg",
+          "downloadUrl": "https://livingroom0414.cafe24.com/product/info.jpg",
+          "localPath": "assets/fw26/common/info.jpg",
+          "width": 770,
+          "height": 2270,
+          "bytes": 452545,
+          "sha256": "428dbb9071f797967176e6844e4d90db3d6a85832983bee4392ef1d2b69574be"
+        }
+      ]
+    }
+  ]
+}
