@@ -178,3 +178,6 @@
     transition: none;
   }
 }
+
+.season-menu .category-menu-inner { grid-template-columns: 1.25fr 2fr; }
+@media (max-width: 760px) { .season-menu .category-menu-inner { grid-template-columns: 1fr; } }

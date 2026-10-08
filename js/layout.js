@@ -59,12 +59,11 @@
     </div>
     <div class="navigation-border"><nav class="main-nav container" aria-label="상품 카테고리">
       <div class="category-links">
-        <a data-collection="best" href="products.html?collection=best">BEST</a>
-        <a class="season-link" data-collection="fw" href="products.html?collection=fw">26FW</a>
-        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu">카테고리 ${icon("chevron")}</button>
-        <a data-category="cooling" href="products.html?category=cooling">여름 냉감</a>
-        <a data-category="winter" href="products.html?category=winter">겨울 극세사</a>
-        <a data-collection="homeshopping" href="products.html?collection=homeshopping">홈쇼핑</a>
+        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu">전체상품 ${icon("chevron")}</button>
+        <a data-collection="fw" href="products.html?collection=fw">신상품</a>
+        <a data-collection="best" href="products.html?collection=best">베스트</a>
+        <button class="category-menu-toggle" type="button" data-nav-seasons aria-expanded="false" aria-controls="season-menu">시즌 컬렉션 ${icon("chevron")}</button>
+        <a data-collection="homeshopping" href="products.html?collection=homeshopping">홈쇼핑 상품</a>
         <a href="brand.html">브랜드 스토리</a>
       </div>
     </nav>
@@ -74,6 +73,13 @@
         <nav class="category-menu-group" aria-label="Sleep 상품"><h3>Sleep</h3><a href="products.html?group=bedding">이불·침구</a><a href="products.html?category=pillow">베개</a><a href="products.html?category=pad">침대패드</a><a href="products.html?category=mattress">매트리스</a></nav>
         <nav class="category-menu-group" aria-label="Living 상품"><h3>Living</h3><a href="products.html?category=sofa">소파패드</a><a href="products.html?category=blanket">담요</a><a href="products.html?category=rug">카페트·매트</a><a href="products.html?category=lifestyle">생활소품</a></nav>
         <button class="category-menu-close icon-button" type="button" aria-label="카테고리 닫기">${icon("close")}</button>
+      </div>
+    </section>
+    <section class="category-menu season-menu" id="season-menu" aria-label="시즌 컬렉션 둘러보기" hidden>
+      <div class="category-menu-inner container">
+        <div class="category-menu-intro"><p class="eyebrow">SEASON COLLECTION</p><h2>계절에 맞는 편안함</h2></div>
+        <nav class="category-menu-group" aria-label="시즌별 상품"><a href="products.html?collection=fw">가을·겨울 26FW</a><a href="products.html?category=winter">겨울 극세사</a><a href="products.html?category=cooling">여름 냉감</a></nav>
+        <button class="category-menu-close icon-button" type="button" aria-label="시즌 컬렉션 닫기">${icon("close")}</button>
       </div>
     </section></div>
     <dialog id="site-search" class="search-dialog" aria-labelledby="site-search-title">
@@ -97,95 +103,71 @@
     <div class="footer-bottom"><span>© 2026 LUNA AND SLEEP.</span><span>화면 검토용 초안 · 상품 구성과 판매가는 확정 전입니다.</span></div>
   </div>`;
 
-  const categoryToggle = document.querySelector("[data-nav-categories]");
-  const categoryMenu = document.querySelector("#category-menu");
   const hoverInput = matchMedia("(hover: hover) and (pointer: fine)");
-  let menuCloseTimer;
-  let openedByHover = false;
-  // 카테고리 메뉴를 열고 닫으면서 보조기기 안내와 키보드 초점도 갱신합니다.
-  const setCategoryMenu = (open, restoreFocus = false) => {
-    clearTimeout(menuCloseTimer);
-    categoryMenu.hidden = !open;
-    categoryToggle.setAttribute("aria-expanded", String(open));
-    if (!open) openedByHover = false;
-    if (restoreFocus) categoryToggle.focus({ preventScroll: true });
-  };
-  categoryToggle.addEventListener("click", () => {
-    if (!categoryMenu.hidden && openedByHover) {
-      openedByHover = false;
-      return;
-    }
-    setCategoryMenu(categoryMenu.hidden);
-  });
-  categoryToggle.addEventListener("keydown", (event) => {
-    if (
-      event.key !== "ArrowDown" &&
-      !(event.key === "Tab" && !event.shiftKey && !categoryMenu.hidden)
-    )
-      return;
-    event.preventDefault();
-    openedByHover = false;
-    setCategoryMenu(true);
-    categoryMenu.querySelector("a").focus();
-  });
-  categoryMenu.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Tab" &&
-      event.shiftKey &&
-      event.target === categoryMenu.querySelector("a")
-    ) {
-      event.preventDefault();
-      categoryToggle.focus();
-    }
-  });
-  categoryToggle.addEventListener("pointerenter", () => {
-    if (!hoverInput.matches) return;
-    if (categoryMenu.hidden) openedByHover = true;
-    setCategoryMenu(true);
-  });
-  [categoryToggle, categoryMenu].forEach((element) => {
-    element.addEventListener("pointerenter", () =>
-      clearTimeout(menuCloseTimer),
-    );
-    element.addEventListener("pointerleave", () => {
-      if (!hoverInput.matches || !openedByHover) return;
-      menuCloseTimer = setTimeout(() => {
-        if (
-          !categoryToggle.matches(":hover, :focus-visible") &&
-          !categoryMenu.matches(":hover") &&
-          !categoryMenu.querySelector(":focus-visible")
-        )
-          setCategoryMenu(false);
-      }, 160);
+  const navMenus = [...document.querySelectorAll(".category-menu-toggle")].map((toggle) => ({
+    toggle, panel: document.getElementById(toggle.getAttribute("aria-controls")), timer: null, hover: false,
+  }));
+  function setMenu(menu, open, restoreFocus = false) {
+    clearTimeout(menu.timer);
+    menu.panel.hidden = !open;
+    menu.toggle.setAttribute("aria-expanded", String(open));
+    if (!open) menu.hover = false;
+    if (restoreFocus) menu.toggle.focus({ preventScroll: true });
+  }
+  function closeMenus(except) {
+    navMenus.forEach((menu) => { if (menu !== except) setMenu(menu, false); });
+  }
+  navMenus.forEach((menu) => {
+    const open = () => { closeMenus(menu); setMenu(menu, true); };
+    menu.toggle.addEventListener("click", () => {
+      if (!menu.panel.hidden && menu.hover) { menu.hover = false; return; }
+      if (menu.panel.hidden) open(); else setMenu(menu, false);
     });
-    element.addEventListener("focusout", (event) => {
-      const next = event.relatedTarget;
-      if (next && next !== categoryToggle && !categoryMenu.contains(next))
-        setCategoryMenu(false);
+    menu.toggle.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && !(event.key === "Tab" && !event.shiftKey && !menu.panel.hidden)) return;
+      event.preventDefault(); open(); menu.hover = false; menu.panel.querySelector("a").focus();
     });
+    menu.panel.addEventListener("keydown", (event) => {
+      if (event.key === "Tab" && event.shiftKey && event.target === menu.panel.querySelector("a")) {
+        event.preventDefault(); menu.toggle.focus();
+      }
+    });
+    menu.toggle.addEventListener("pointerenter", () => {
+      if (!hoverInput.matches) return;
+      if (menu.panel.hidden) menu.hover = true;
+      open();
+    });
+    [menu.toggle, menu.panel].forEach((element) => {
+      element.addEventListener("pointerenter", () => clearTimeout(menu.timer));
+      element.addEventListener("pointerleave", () => {
+        if (!hoverInput.matches || !menu.hover) return;
+        menu.timer = setTimeout(() => {
+          if (!menu.toggle.matches(":hover, :focus-visible") && !menu.panel.matches(":hover") && !menu.panel.contains(document.activeElement)) setMenu(menu, false);
+        }, 160);
+      });
+      element.addEventListener("focusout", (event) => {
+        const next = event.relatedTarget;
+        if (next && next !== menu.toggle && !menu.panel.contains(next)) setMenu(menu, false);
+      });
+    });
+    menu.panel.querySelector(".category-menu-close").addEventListener("click", () => setMenu(menu, false, true));
   });
-  document
-    .querySelector(".category-menu-close")
-    .addEventListener("click", () => setCategoryMenu(false, true));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !categoryMenu.hidden) {
-      event.preventDefault();
-      setCategoryMenu(false, true);
-    }
+    if (event.key !== "Escape") return;
+    const open = navMenus.find((menu) => !menu.panel.hidden);
+    if (open) { event.preventDefault(); setMenu(open, false, true); }
   });
   document.addEventListener("click", (event) => {
-    if (
-      !categoryToggle.contains(event.target) &&
-      !categoryMenu.contains(event.target)
-    )
-      setCategoryMenu(false);
+    navMenus.forEach((menu) => {
+      if (!menu.toggle.contains(event.target) && !menu.panel.contains(event.target)) setMenu(menu, false);
+    });
   });
 
   // 검색은 브라우저의 dialog를 사용해 배경을 막고 닫힌 뒤 초점을 되돌립니다.
   const searchToggle = document.querySelector(".search-toggle");
   const searchDialog = document.querySelector("#site-search");
   searchToggle.addEventListener("click", () => {
-    setCategoryMenu(false);
+    closeMenus();
     searchDialog.showModal();
     searchToggle.setAttribute("aria-expanded", "true");
     document.body.classList.add("search-is-open");
