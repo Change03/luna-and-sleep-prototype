@@ -1,6 +1,13 @@
 // 홈 배너와 카테고리 배너, 문구와 상품 순서를 관리합니다.
 window.LUNA_SITE = {
   "version": "content-26fw",
+  "promotions": {
+    "enabled": true,
+    "couponAmountLabel": "0000",
+    "productName": "시그니처 구스 차렵이불 2장세트",
+    "productImage": "assets/fw26/goose/gallery-01.jpg",
+    "productHref": "product.html?id=goose"
+  },
   // 공통 로고 파일과 원본 픽셀 크기입니다.
   "brand": {
     "name": "루나앤슬립",

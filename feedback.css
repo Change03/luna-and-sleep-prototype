@@ -399,3 +399,5 @@ body[data-page="home"] .category-section { margin-top: 90px; }
 }
 
 @media (min-width: 761px) { #md-products { grid-auto-columns: calc((100% - 2 * var(--rail-gap)) / 3); } #md-products .product-name { font-size: 16px; } }
+
+@media (max-width: 760px) { .home-featured .section-heading > div { width: 100%; } .home-featured .section-heading > .text-link { white-space: nowrap; flex-shrink: 0; width: auto; align-self: flex-start; } }
