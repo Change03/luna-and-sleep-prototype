@@ -1,3 +1,4 @@
+// 26FW 공식 자료가 확인된 상품의 상세 정보를 기존 상품 ID와 연결합니다.
 window.LUNA_FW26_PRODUCTS = {
   "goose": {
     "name": "시그니처 구스 차렵이불 2장세트",
@@ -327,6 +328,7 @@ window.LUNA_FW26_PRODUCTS = {
   }
 };
 
+// 공식 자료가 있으면 기본 카탈로그 값 위에 최신 내용을 적용합니다.
 window.LUNA_CATALOG.forEach((product) => {
   const supplied = window.LUNA_FW26_PRODUCTS[product.id];
   if (supplied) Object.assign(product, supplied);

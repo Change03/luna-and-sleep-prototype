@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- body의 data-page 값으로 페이지를 구분하고, 공통 JavaScript가 화면 동작을 연결합니다. -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -26,7 +27,7 @@
   <body data-page="references" id="top">
     <a class="skip-link" href="#main">본문 바로가기</a>
     <header class="site-header" id="site-header"></header>
-    <main id="main"></main>
+    <main id="main"><!-- pages.js가 body의 data-page에 따라 이 영역의 내용을 생성합니다. --></main>
     <footer class="site-footer" id="site-footer"></footer>
     <a class="back-top" href="#top" aria-label="맨 위로"
       ><svg class="icon" aria-hidden="true"><use href="#i-up" /></svg

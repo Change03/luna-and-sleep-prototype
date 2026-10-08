@@ -1,3 +1,4 @@
+/* 공통 색상, 글꼴, 콘텐츠 폭을 변수로 두어 사이트 전체에서 재사용합니다. */
 :root {
   --ink: #262822;
   --muted: #7c7d76;
@@ -10,6 +11,7 @@
     "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
     sans-serif;
 }
+/* 브라우저 기본 여백과 크기 계산 방식을 먼저 통일합니다. */
 * {
   box-sizing: border-box;
 }
@@ -223,6 +225,7 @@ button:disabled {
   width: 18px;
   height: 18px;
 }
+/* 홈 메인 배너와 그 안의 이미지·문구·전환 컨트롤입니다. */
 .hero {
   position: relative;
   margin: 24px auto 0;
@@ -1128,6 +1131,7 @@ dialog::backdrop {
   padding: 20px;
   z-index: 10;
 }
+/* 넓은 화면에서는 고정 콘텐츠 폭에 맞춰 정렬합니다. */
 @media (min-width: 1600px) {
   .hero-content {
     left: calc((100% - 1280px) / 2);
@@ -1137,6 +1141,7 @@ dialog::backdrop {
     right: calc((100% - 1280px) / 2);
   }
 }
+/* 태블릿과 작은 노트북에서 열 수와 간격을 줄입니다. */
 @media (max-width: 1100px) {
   .container {
     width: calc(100% - 64px);
@@ -1186,6 +1191,7 @@ dialog::backdrop {
     gap: 28px 14px;
   }
 }
+/* 휴대폰에서는 메뉴, 글자 크기, 카드 배치를 한 열 또는 두 열로 바꿉니다. */
 @media (max-width: 760px) {
   html {
     scroll-padding-top: 16px;

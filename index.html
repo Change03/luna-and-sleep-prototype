@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- body의 data-page 값으로 페이지를 구분하고, 공통 JavaScript가 화면 동작을 연결합니다. -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -11,11 +12,13 @@
     <meta name="theme-color" content="#ffffff" />
     <title>편안함을 누구나 일상으로 | 루나앤슬립</title>
     <link rel="icon" href="assets/logo-original.jpeg" type="image/jpeg" />
+    <!-- 기본 스타일 다음에 화면별 스타일을 읽어 더 구체적인 디자인을 덧씌웁니다. -->
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="pages.css" />
     <link rel="stylesheet" href="navigation.css" />
     <link rel="stylesheet" href="catalog.css" />
     <link rel="stylesheet" href="feedback.css" />
+    <!-- 콘텐츠와 상품 데이터를 먼저 읽고, 그 데이터를 쓰는 화면 기능을 뒤에서 불러옵니다. -->
     <script src="js/site-content.js" defer></script>
     <script src="js/products.js" defer></script>
     <script src="js/fw26-products.js" defer></script>
@@ -27,6 +30,7 @@
     <a class="skip-link" href="#main">본문 바로가기</a>
     <header class="site-header" id="site-header"></header>
     <main id="main">
+      <!-- 홈은 구역 순서를 HTML에서 정하고, 배너와 상품 카드는 JavaScript가 채웁니다. -->
       <section
         class="hero"
         aria-label="추천 컬렉션"
@@ -38,6 +42,7 @@
         </div>
       </section>
 
+      <!-- data-product-section 값이 js/products.js의 상품 ID 목록과 연결됩니다. -->
       <section class="product-section container home-best" aria-labelledby="best-title">
         <div class="section-heading">
           <div>
@@ -55,6 +60,7 @@
           >26FW 컬렉션 <svg class="icon"><use href="#i-arrow" /></svg></span
       ></a>
 
+      <!-- 홈 상품 구역은 data-product-section 값에 따라 app.js가 상품 카드를 만듭니다. -->
       <section
         class="product-section container"
         id="season"
@@ -78,6 +84,7 @@
         ></div>
       </section>
 
+      <!-- category-tiles는 site-content.js의 품목 링크 목록으로 생성됩니다. -->
       <section
         class="category-section container"
         aria-labelledby="category-title"

@@ -1,5 +1,7 @@
+// 홈 배너와 카테고리 배너, 문구와 상품 순서를 관리합니다.
 window.LUNA_SITE = {
   "version": "content-26fw",
+  // 공통 로고 파일과 원본 픽셀 크기입니다.
   "brand": {
     "name": "루나앤슬립",
     "logo": {
@@ -9,6 +11,7 @@ window.LUNA_SITE = {
       "height": 405
     }
   },
+  // 홈 상단 캐러셀입니다. 배너마다 이미지, 설명, 이동 주소를 가집니다.
   "hero": {
     "intervalMs": 6000,
     "transitionMs": 550,
@@ -93,6 +96,7 @@ window.LUNA_SITE = {
   "productRail": {
     "intervalMs": 0
   },
+  // 상품 목록의 종류에 따라 상단에 보여줄 배너와 제목입니다.
   "categoryHeroes": {
     "all": {
       "title": "전체상품",
@@ -294,6 +298,7 @@ window.LUNA_SITE = {
       "href": "products.html?category=rug"
     }
   ],
+  // 상품 ID를 이 순서대로 홈 추천 목록에 표시합니다.
   "bestProductIds": [
     "goose",
     "dual",

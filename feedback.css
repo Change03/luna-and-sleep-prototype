@@ -1,3 +1,4 @@
+/* 최근 화면 피드백으로 추가한 전환 효과, 카드 표현, 홈 배너 레이아웃입니다. */
 .hero-slides {
   position: relative;
 }
@@ -121,6 +122,7 @@
   }
 }
 
+/* 홈 화면에만 적용하는 추가 간격과 배너·상품 카드 조정입니다. */
 body[data-page="home"] .hero {
   margin-top: 18px;
 }
@@ -255,6 +257,7 @@ body[data-page="home"] .brand-photo img {
   font-size: 10px;
   line-height: 1.55;
 }
+/* 기존 배너는 왼쪽 설명과 오른쪽 이미지를 분리해 겹침을 줄입니다. */
 .hero-visual-link {
   display: block;
   position: absolute;

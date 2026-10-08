@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// tools 폴더의 한 단계 위를 미리보기 사이트의 루트로 사용합니다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.LUNA_PORT || 4178);
 const types = {
@@ -15,12 +16,14 @@ const types = {
   ".png": "image/png",
 };
 
+// 허용한 HTML, CSS, JavaScript, 이미지 파일만 읽어 브라우저에 전달합니다.
 const server = http.createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
     const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
+    // 요청 가능한 경로를 목록으로 제한해 프로젝트 밖 파일 접근을 막습니다.
     const allowed =
       /^[a-z-]+\.html$/.test(relativePath) ||
       [

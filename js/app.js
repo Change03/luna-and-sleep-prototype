@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  // 상품 데이터와 공통 기능을 준비합니다. 페이지별 본문 생성은 pages.js가 담당합니다.
   const site = window.LUNA_SITE;
   const products = window.LUNA_CATALOG;
   const references = window.LUNA_REFERENCES || [];
@@ -22,6 +23,7 @@
   };
   const page = document.body.dataset.page;
 
+  // HTML에 들어가는 특수 문자를 이스케이프해 텍스트가 태그로 해석되지 않게 합니다.
   function escapeHtml(value) {
     return String(value ?? "").replace(
       /[&<>"']/g,
@@ -35,6 +37,7 @@
         })[character],
     );
   }
+  // 관심상품과 최근 본 상품의 ID 목록을 브라우저 저장소에서 읽습니다.
   function readIds(key) {
     try {
       const values = JSON.parse(localStorage.getItem(key) || "[]");
@@ -57,6 +60,7 @@
   function icon(name) {
     return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   }
+  // 가격이 미정이거나 판매용이 아닌 상품에 알맞은 안내를 표시합니다.
   function priceLabel(product) {
     if (product.referenceOnly) return "소싱 참고 · 판매 상품 아님";
     return Number.isFinite(product.price)
@@ -77,6 +81,7 @@
     const label = confirmed ? "색상 옵션" : "색상 예시 · 실제 옵션 확정 전";
     return `<span class="product-colors" ${confirmed ? "" : 'data-color-preview="true"'}><span class="color-swatches" role="list" aria-label="${label}">${values.map((value) => `<span role="listitem" class="color-swatch" style="--swatch:${/^#[0-9a-f]{6}$/i.test(value.hex) ? value.hex : "#dddddd"}" title="${escapeHtml(value.name)}"><span class="sr-only">${escapeHtml(value.name)}</span></span>`).join("")}</span><span class="color-caption">${label}</span></span>`;
   }
+  // 상품 데이터 한 건을 목록에서 쓰는 카드 HTML로 변환합니다.
   function productCard(product) {
     const name = escapeHtml(product.name);
     return `<article class="product-card ${product.assetsConfirmed ? "product-card-supplied" : ""}">
@@ -87,6 +92,7 @@
       ${product.referenceOnly ? "" : `<button class="product-save" type="button" data-save="${product.id}" aria-label="${name} 관심상품" aria-pressed="${favorites.has(product.id)}">${icon("heart")}</button>`}
     </article>`;
   }
+  // 상품의 기본 품목뿐 아니라 보조 분류와 겨울용 소재 태그도 검색합니다.
   function matchesCategory(product, category) {
     const categories = product.categories || [product.category];
     if (category === "all") return true;
@@ -98,6 +104,7 @@
       );
     return categories.includes(category);
   }
+  // 목록 URL에서 쓰는 그룹 이름과 포함될 품목을 연결합니다.
   const productGroups = {
     all: { name: "전체상품", types: [] },
     sleep: { name: "Sleep", types: ["bedding", "pad", "pillow", "mattress"] },
@@ -107,6 +114,7 @@
     blanket: { name: "담요", types: ["blanket"] },
     winter: { name: "겨울 극세사", types: ["winter"] },
   };
+  // URL의 group, category, collection 값을 목록의 필터 조건으로 정리합니다.
   function catalogContext(params) {
     let group = Object.hasOwn(productGroups, params.get("group"))
       ? params.get("group")
@@ -138,6 +146,7 @@
       return product.channels.includes("homeshopping");
     return true;
   }
+  // 현재 필터에 맞는 카테고리 배너를 고르고 없으면 전체상품 배너를 사용합니다.
   function catalogHero(context) {
     const key =
       context.collection ||
@@ -183,6 +192,7 @@
   ) {
     return `<div class="empty-state">${icon("bag")}<h2>${title}</h2><p>${text}</p><a class="solid-button" href="${link}">${label}</a></div>`;
   }
+  // 잠시 보여주는 상태 안내 문구입니다. 여러 번 호출되면 닫힘 시간을 다시 셉니다.
   function showToast(message) {
     const toast = document.querySelector("#toast");
     toast.textContent = message;
@@ -193,6 +203,7 @@
       2600,
     );
   }
+  // 관심상품 상태를 브라우저에 저장하고 다른 화면에 변경 사실을 알립니다.
   function toggleFavorite(id) {
     if (!byId.has(id)) return;
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
@@ -240,6 +251,7 @@
     emptyState,
   };
 
+  // 캐러셀 자동 재생은 화면이 보이고 사용자가 조작하지 않을 때만 진행합니다.
   function setupAutoplay(
     surface,
     controls,
@@ -296,6 +308,7 @@
     };
   }
 
+  // 마우스나 터치로 끄는 동작을 캐러셀의 좌우 이동으로 바꿉니다.
   function setupDrag(surface, { onStart, onMove, onEnd, nativeTouch = false }) {
     let gesture;
     let suppressClickUntil = 0;
@@ -376,6 +389,7 @@
     );
   }
 
+  // 상품 가로 목록의 드래그, 키보드, 이동 버튼과 진행 표시를 연결합니다.
   function setupProductRail(track) {
     const title = document.getElementById(
       track.getAttribute("aria-labelledby"),
@@ -483,6 +497,7 @@
     update();
   }
 
+  // site-content.js의 배너와 카테고리 데이터를 홈 화면에 그립니다.
   function renderHomeContent() {
     document.querySelector(".hero").style.setProperty("--hero-transition", `${site.hero.transitionMs}ms`);
     const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
@@ -510,6 +525,7 @@
       .join("");
   }
 
+  // 홈 상품 구역은 ID 목록을 실제 상품 데이터로 바꿔 카드로 표시합니다.
   if (page === "home") {
     renderHomeContent();
     document.querySelectorAll("[data-product-section]").forEach((grid) => {
@@ -521,9 +537,11 @@
       if (grid.children.length) setupProductRail(grid);
     });
   }
+  // 캐러셀의 현재 위치와 전환 도중 들어온 추가 입력을 보관합니다.
   let currentSlide = 0;
   let switchingSlide = false;
   let queuedSlide = null;
+  // 다음 이미지가 준비된 뒤 두 슬라이드를 겹쳐 페이드 전환합니다.
   async function showSlide(index) {
     const slides = [...document.querySelectorAll("[data-slide]")];
     if (!slides.length) return;
@@ -596,6 +614,7 @@
       },
     });
   }
+  // 동적으로 생성되는 카드와 배너 버튼을 문서 한 곳에서 처리합니다.
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;

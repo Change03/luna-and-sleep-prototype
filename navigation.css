@@ -1,3 +1,4 @@
+/* 공통 로고와 펼침형 카테고리 메뉴의 배치를 담당합니다. */
 .brand-logo {
   display: flex;
   align-items: center;

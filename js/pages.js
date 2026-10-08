@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  // URL과 data-page 값을 읽어 상품 목록·상세·검색 같은 본문을 생성합니다.
   const {
     products,
     references,
@@ -25,6 +26,7 @@
   const main = document.querySelector("#main");
   const params = new URLSearchParams(location.search);
 
+  // 목록 페이지마다 보일 상품 수입니다. 실제 페이지 번호는 주소에 저장합니다.
   const PAGE_SIZE = 12;
   function paginate(items, requestedPage = params.get("page")) {
     const total = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -63,6 +65,7 @@
     return `<nav class="pagination" aria-label="상품 목록 페이지">${paging.current > 1 ? `<a class="pagination-direction" href="${href(paging.current - 1)}" aria-label="이전 페이지">${icon("chevron")}</a>` : `<span class="pagination-direction is-disabled" aria-hidden="true">${icon("chevron")}</span>`}${numbers}${paging.current < paging.total ? `<a class="pagination-direction" href="${href(paging.current + 1)}" aria-label="다음 페이지">${icon("chevron")}</a>` : `<span class="pagination-direction is-disabled" aria-hidden="true">${icon("chevron")}</span>`}</nav>`;
   }
 
+  // 품목·시즌·정렬 조건으로 상품을 추린 뒤 필터와 페이지 이동을 함께 그립니다.
   function renderCatalog() {
     const context = catalogContext(params);
     const { group, category: requestedCategory, collection } = context;
@@ -122,6 +125,7 @@
     document.title = `${hero.title} | 루나앤슬립`;
   }
 
+  // product.html?id=...의 ID를 기준으로 사진, 옵션, 상세 정보를 표시합니다.
   function renderProduct() {
     const product = byId.get(params.get("id"));
     if (!product) {
@@ -209,6 +213,7 @@
     });
   }
 
+  // 검색어를 URL에 유지해 새로고침이나 페이지 이동 후에도 결과를 복원합니다.
   function renderSearch() {
     const initial = params.get("q") || "";
     main.innerHTML = `<div class="container search-page">${pageHeading("당신의 편안함을 찾아보세요", "상품명 또는 카테고리로 검색할 수 있어요.", "FIND YOUR COMFORT")}<form class="page-search-form" action="search.html" method="get"><label class="sr-only" for="search-query">검색어</label><input id="search-query" name="q" type="search" value="${escapeHtml(initial)}" placeholder="구스, 극세사, 담요, 소파패드" autocomplete="off"><button type="submit" aria-label="검색">${icon("search")}</button></form><div id="product-results"><p class="search-summary" id="search-summary" aria-live="polite"></p><div class="product-grid" id="search-products"></div><div id="search-pagination"></div></div></div>`;
@@ -241,6 +246,7 @@
     update();
   }
 
+  // 저장된 상품 ID를 실제 상품 데이터와 연결해 관심상품 또는 최근 본 목록을 표시합니다.
   function renderSaved() {
     const isFavorites = page === "favorites";
     const selected = (isFavorites ? [...favorites] : readIds("luna-recent"))
@@ -250,6 +256,7 @@
     main.innerHTML = `<div class="container saved-page">${pageHeading(isFavorites ? "관심상품" : "최근 본 상품", isFavorites ? "마음에 담아둔 편안함. 이 브라우저에 저장한 상품이에요." : "최근에 살펴본 상품을 다시 만나보세요.", "YOUR COLLECTION")}<div class="catalog-toolbar" id="product-results"><p>${selected.length}개의 상품</p><a href="products.html" class="text-link">계속 둘러보기</a></div>${selected.length ? `<div class="product-grid">${paging.items.map(productCard).join("")}</div>${paginationLinks(paging)}` : emptyState(isFavorites ? "아직 저장한 상품이 없어요" : "아직 살펴본 상품이 없어요", isFavorites ? "상품의 하트 버튼을 눌러 취향을 모아보세요." : "컬렉션에서 마음에 드는 상품을 확인해보세요.")}</div>`;
   }
 
+  // 확정되지 않은 고객센터 운영 정책은 실제 약속처럼 보이지 않게 안내합니다.
   function renderCustomer() {
     const topic = params.get("topic") || "all";
     const faqs = [
@@ -287,6 +294,7 @@
     main.innerHTML = `<div class="container service-page">${pageHeading("고객센터", "루나앤슬립을 이용하며 궁금한 내용을 확인하세요.", "CUSTOMER CARE")}<div class="care-intro"><div><p class="eyebrow">WE ARE HERE FOR YOU</p><h2>편안한 쇼핑을 위한 안내</h2><p>고객센터 연락처와 운영시간은 정식 오픈 시 안내됩니다.</p></div><a class="outline-button" href="orders.html">주문조회</a></div><section class="faq-section"><h2>자주 묻는 질문</h2>${faqs.map((faq) => `<details class="faq-item" ${topic === faq.id ? "open" : ""}><summary>${faq.question}<span aria-hidden="true">+</span></summary><p>${faq.answer}</p></details>`).join("")}</section></div>`;
   }
 
+  // 회원·주문·장바구니 서버가 없는 상태를 준비 안내 화면으로 표시합니다.
   function renderAccount() {
     const title = {
       login: "로그인",
@@ -317,6 +325,7 @@
     main.innerHTML = `<div class="container account-page wide">${pageHeading(title, "", "YOUR LUNA AND SLEEP")}${emptyState(copy[0], copy[1])}<nav class="account-shortcuts" aria-label="나의 쇼핑 메뉴"><a href="favorites.html">관심상품</a><a href="recent.html">최근 본 상품</a><a href="customer.html">고객센터</a>${page === "account" ? '<a href="login.html">로그인</a>' : ""}</nav></div>`;
   }
 
+  // 약관과 개인정보 안내는 정식 운영 정책이 정해지기 전 준비 상태로 보여줍니다.
   function renderPolicy() {
     const privacy = params.get("type") === "privacy";
     const title = privacy ? "개인정보처리방침" : "이용약관";
@@ -324,10 +333,12 @@
     document.title = `${title} | 루나앤슬립`;
   }
 
+  // 소싱 참고 자료를 판매 상품과 구분해 별도 목록으로 표시합니다.
   function renderReferences() {
     main.innerHTML = `<div class="container references-page">${pageHeading("소싱 참고 컬렉션", "새로운 상품 구성을 검토하기 위한 참고 이미지입니다.", "SOURCING REFERENCES")}<p class="service-notice">아래 ${references.length}개 항목은 카탈로그의 소싱 참고 자료이며, 현재 판매 상품이 아닙니다.</p><div class="product-grid">${references.map(productCard).join("")}</div></div>`;
   }
 
+  // body의 data-page 값과 화면 생성 함수를 연결합니다.
   const renderers = {
     products: renderCatalog,
     product: renderProduct,

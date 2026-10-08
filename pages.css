@@ -1,3 +1,4 @@
+/* 공통 헤더, 상품 카드, 목록·상세 화면의 기본 레이아웃을 보정합니다. */
 :root {
   --header-height: 171px;
 }
@@ -178,6 +179,7 @@ body {
 .footer-service .underlined-link {
   font-size: 13px;
 }
+/* 여러 목록 페이지가 공유하는 제목과 경로 표시입니다. */
 .page-heading {
   padding: 35px 0 48px;
 }
@@ -219,6 +221,7 @@ body:not([data-page="home"]):not([data-page="brand"]) #main {
 body:not([data-page="home"]) .site-footer {
   border-top: 1px solid var(--line);
 }
+/* 결과 개수, 품목 필터, 정렬 선택을 한 줄로 배치합니다. */
 .catalog-toolbar {
   display: flex;
   gap: 18px;
@@ -295,6 +298,7 @@ body:not([data-page="home"]) .site-footer {
   justify-content: center;
   gap: 10px;
 }
+/* 상세 페이지는 사진·구매 안내·긴 공식 상세 이미지를 별도 영역으로 나눕니다. */
 .product-page > .breadcrumb {
   padding-top: 32px;
   margin-bottom: 30px;

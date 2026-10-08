@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  // SVG 아이콘 모양을 한 번 정의한 뒤 header와 footer에서 재사용합니다.
   const icons = `<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M4.5 21v-2.5a7.5 7.5 0 0 1 15 0V21"/></symbol>
@@ -30,6 +31,7 @@
           "'": "&#39;",
         })[character],
     );
+  // 기본 로고 설정을 사이트 콘텐츠에 지정된 값으로 덮어씁니다.
   const logo = {
     src: "assets/logo-original.jpeg",
     alt: "LUNA AND SLEEP",
@@ -39,6 +41,7 @@
   };
   const logoImage = `<img src="${escape(logo.src)}" alt="${escape(logo.alt)}" width="${Number(logo.width) || 596}" height="${Number(logo.height) || 383}">`;
 
+  // 모든 페이지에 공통으로 보이는 상단 메뉴, 검색창, 카테고리 메뉴를 생성합니다.
   document.querySelector("#site-header").innerHTML = `${icons}
     <div class="header-main container">
       <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈">${logoImage}</a>
@@ -83,6 +86,7 @@
       <div class="search-suggestions"><span>상품군 바로 찾기</span><a href="search.html?q=구스">구스</a><a href="search.html?q=극세사">극세사</a><a href="search.html?q=담요">담요</a><a href="search.html?q=소파패드">소파패드</a></div>
     </dialog>`;
 
+  // 하단 안내와 주요 링크도 한 곳에서 생성해 모든 페이지에서 동일하게 유지합니다.
   document.querySelector("#site-footer").innerHTML = `<div class="container">
     <div class="footer-top"><a href="brand.html">브랜드 소개</a><a href="policy.html?type=terms">이용약관</a><a href="policy.html?type=privacy">개인정보처리방침</a><a href="customer.html">이용안내</a></div>
     <div class="footer-main">
@@ -98,6 +102,7 @@
   const hoverInput = matchMedia("(hover: hover) and (pointer: fine)");
   let menuCloseTimer;
   let openedByHover = false;
+  // 카테고리 메뉴를 열고 닫으면서 보조기기 안내와 키보드 초점도 갱신합니다.
   const setCategoryMenu = (open, restoreFocus = false) => {
     clearTimeout(menuCloseTimer);
     categoryMenu.hidden = !open;
@@ -176,6 +181,7 @@
       setCategoryMenu(false);
   });
 
+  // 검색은 브라우저의 dialog를 사용해 배경을 막고 닫힌 뒤 초점을 되돌립니다.
   const searchToggle = document.querySelector(".search-toggle");
   const searchDialog = document.querySelector("#site-search");
   searchToggle.addEventListener("click", () => {
@@ -205,6 +211,7 @@
     searchToggle.focus({ preventScroll: true });
   });
 
+  // 현재 주소와 같은 메뉴에 활성 표시를 달고, 고정 헤더 높이를 CSS에 전달합니다.
   const currentFile = location.pathname.split("/").pop() || "index.html";
   const currentQuery = location.search;
   document.querySelectorAll("#site-header a").forEach((link) => {

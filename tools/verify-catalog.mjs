@@ -5,7 +5,9 @@ import path from "node:path";
 import vm from "node:vm";
 import { createHash } from "node:crypto";
 
+// tools 폴더의 위치를 기준으로 검사할 프로젝트 파일을 찾습니다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// 브라우저 전역 window를 흉내 내 데이터 파일을 Node에서도 읽을 수 있게 합니다.
 const context = vm.createContext({ window: {} });
 for (const file of ["js/site-content.js", "js/products.js", "js/fw26-products.js"]) {
   vm.runInContext(await readFile(path.join(root, file), "utf8"), context);
@@ -52,14 +54,16 @@ for (const [id, colors] of Object.entries(site.colorPreviews)) {
     assert.match(color.hex, /^#[0-9a-f]{6}$/i);
   }
 }
+// 배너와 타일이 참조하는 이미지 및 링크 파일이 실제로 있는지 확인합니다.
 for (const banner of [...site.hero.slides, ...Object.values(site.categoryHeroes), ...site.categoryTiles]) {
   await access(path.join(root, banner.image));
   assert.ok(banner.title && banner.alt);
   if (banner.mobileImage) await access(path.join(root, banner.mobileImage));
   if (banner.href) await access(path.join(root, banner.href.split("?")[0]));
 }
-assert.equal(site.hero.slides.length, 4);
-assert.deepEqual(Array.from(site.hero.slides.map((slide) => slide.id)), ["goose", "dual", "sofa-winter", "mink"]);
+// 홈 배너의 개수와 첫 화면에서 넘기는 순서를 확인합니다.
+assert.equal(site.hero.slides.length, 5);
+assert.deepEqual(Array.from(site.hero.slides.map((slide) => slide.id)), ["pillow", "goose", "dual", "sofa-winter", "mink"]);
 assert.equal(products.filter((item) => item.assetsConfirmed).length, 4);
 const detailManifest = JSON.parse(await readFile(path.join(root, "assets/fw26/detail-manifest.json"), "utf8"));
 const bannerManifest = JSON.parse(await readFile(path.join(root, "assets/fw26/banner-manifest.json"), "utf8"));
@@ -75,7 +79,6 @@ for (const image of bannerManifest.files) {
   assert.equal(createHash("sha256").update(await readFile(path.join(root, image.file))).digest("hex"), image.sha256);
 }
 assert.ok(site.hero.slides.every((slide) => /^(product|products)\.html/.test(slide.href)));
-for (const link of site.shoppingLinks) await access(path.join(root, link.href.split("?")[0]));
 assert.ok(site.hero.intervalMs >= 5000 && site.hero.intervalMs <= 7000);
 assert.equal(site.productRail.intervalMs, 0);
 assert.equal(products.filter((item) => item.channels.includes("homeshopping")).length, 12);

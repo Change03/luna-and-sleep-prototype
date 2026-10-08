@@ -1,3 +1,4 @@
+// 전체 상품 원본입니다. id는 상세 페이지와 홈 목록에서 상품을 찾는 키입니다.
 window.LUNA_CATALOG = [
   {
     id: "cat-s03-01",
@@ -1137,6 +1138,7 @@ window.LUNA_CATALOG = [
   },
 ];
 
+// 판매 상품이 아닌 소싱 참고 항목은 실제 상품 목록과 분리합니다.
 window.LUNA_REFERENCES = [
   {
     id: "cat-s12-01",
@@ -1266,6 +1268,7 @@ window.LUNA_REFERENCES = [
   },
 ];
 
+// 홈의 상품 구역마다 표시할 상품 ID를 지정합니다.
 window.LUNA_SECTIONS = {
   best: window.LUNA_SITE.bestProductIds,
   season: ["goose", "dual", "sofa-winter", "mink", "microfiber", "cat-s03-01"],
@@ -1281,6 +1284,7 @@ window.LUNA_SECTIONS = {
   ],
 };
 
+// 누락된 분류와 기본값을 채워 나머지 화면 코드를 간단하게 유지합니다.
 window.LUNA_CATALOG.forEach((product) => {
   product.storeBrand ??= "루나앤슬립";
   product.materialTags ??= /극세사/.test(
