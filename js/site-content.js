@@ -14,19 +14,34 @@ window.LUNA_SITE = {
     "transitionMs": 550,
     "slides": [
       {
+        "id": "pillow",
+        "title": "취향대로 골라 베는\n맞춤 베개 10종",
+        "eyebrow": "PILLOW COLLECTION",
+        "description": "메밀 베개부터 기능성 메모리폼, 냉감, POE까지",
+        "linkLabel": "베개 전체보기",
+        "image": "assets/fw26/pillow/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "취향대로 골라 베는 맞춤 베개 10종. 메밀 베개와 다양한 기능성 베개",
+        "position": "center",
+        "href": "products.html?category=pillow",
+        "layout": "artwork",
+        "imageWidth": 1920,
+        "imageHeight": 400
+      },
+      {
         "id": "goose",
         "title": "시그니처 구스\n차렵이불 2장세트",
         "eyebrow": "26FW · GOOSE BEDDING",
         "description": "차콜그레이에 좋아하는 컬러 한 장을 더하세요.",
         "linkLabel": "구스 이불 세트 보기",
-        "image": "assets/fw26/goose/banner-wide.jpg",
-        "mobileImage": null,
+        "image": "assets/fw26/goose/banner-desktop.jpg",
+        "mobileImage": "assets/fw26/goose/banner-wide.jpg",
         "alt": "시그니처 구스 차렵이불 2장세트",
         "position": "center",
         "href": "product.html?id=goose",
         "layout": "split",
-        "imageWidth": 1022,
-        "imageHeight": 458
+        "imageWidth": 1920,
+        "imageHeight": 400
       },
       {
         "id": "dual",
@@ -34,14 +49,14 @@ window.LUNA_SITE = {
         "eyebrow": "26FW · DUAL TOUCH",
         "description": "아즈텍·폴라베어·스트라이프, 세 가지 디자인의 포근함.",
         "linkLabel": "듀얼터치 블랭킷 보기",
-        "image": "assets/fw26/dual/banner-wide.jpg",
-        "mobileImage": null,
+        "image": "assets/fw26/dual/banner-desktop.jpg",
+        "mobileImage": "assets/fw26/dual/banner-wide.jpg",
         "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
         "position": "center",
         "href": "product.html?id=dual",
         "layout": "split",
-        "imageWidth": 1022,
-        "imageHeight": 458
+        "imageWidth": 1920,
+        "imageHeight": 400
       },
       {
         "id": "sofa-winter",
@@ -49,14 +64,14 @@ window.LUNA_SITE = {
         "eyebrow": "26FW · SOFA PAD",
         "description": "목화솜과 자수 퀼팅으로 거실의 계절을 바꿔보세요.",
         "linkLabel": "소파패드 세트 보기",
-        "image": "assets/fw26/sofa-winter/banner-wide.jpg",
-        "mobileImage": null,
+        "image": "assets/fw26/sofa-winter/banner-desktop.jpg",
+        "mobileImage": "assets/fw26/sofa-winter/banner-wide.jpg",
         "alt": "장모극세사 소파패드 1+1",
         "position": "center",
         "href": "product.html?id=sofa-winter",
         "layout": "split",
-        "imageWidth": 1022,
-        "imageHeight": 458
+        "imageWidth": 1920,
+        "imageHeight": 400
       },
       {
         "id": "mink",
@@ -64,46 +79,20 @@ window.LUNA_SITE = {
         "eyebrow": "26FW · MINK BLANKET",
         "description": "플라워·스칸디나비아·뜨왈 디자인을 한 세트로.",
         "linkLabel": "밍크 블랭킷 보기",
-        "image": "assets/fw26/mink/banner-wide.jpg",
-        "mobileImage": null,
+        "image": "assets/fw26/mink/banner-desktop.jpg",
+        "mobileImage": "assets/fw26/mink/banner-wide.jpg",
         "alt": "양면 밍크극세사 블랭킷 3장세트",
         "position": "center",
         "href": "product.html?id=mink",
         "layout": "split",
-        "imageWidth": 1022,
-        "imageHeight": 458
+        "imageWidth": 1920,
+        "imageHeight": 400
       }
     ]
   },
   "productRail": {
     "intervalMs": 0
   },
-  "shoppingLinks": [
-    {
-      "title": "전체상품",
-      "href": "products.html"
-    },
-    {
-      "title": "이불·침구",
-      "href": "products.html?group=bedding"
-    },
-    {
-      "title": "담요",
-      "href": "products.html?category=blanket"
-    },
-    {
-      "title": "소파패드",
-      "href": "products.html?category=sofa"
-    },
-    {
-      "title": "겨울 극세사",
-      "href": "products.html?category=winter"
-    },
-    {
-      "title": "홈쇼핑 상품",
-      "href": "products.html?collection=homeshopping"
-    }
-  ],
   "categoryHeroes": {
     "all": {
       "title": "전체상품",

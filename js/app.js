@@ -484,9 +484,6 @@
   }
 
   function renderHomeContent() {
-    document.querySelector(".shopping-shortcuts").innerHTML = site.shoppingLinks
-      .map((item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.title)} ${icon("arrow")}</a>`)
-      .join("");
     document.querySelector(".hero").style.setProperty("--hero-transition", `${site.hero.transitionMs}ms`);
     const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
     document.querySelector(".hero-slides").innerHTML = site.hero.slides
@@ -494,9 +491,9 @@
         (
           slide,
           index,
-        ) => `<article class="hero-slide ${slide.layout === "split" ? "hero-split" : ""} ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-label="${escapeHtml(slide.eyebrow)}" aria-hidden="${index !== 0}" ${index ? "inert" : ""} style="--hero-position:${escapeHtml(slide.position)};--hero-mobile-position:${escapeHtml(slide.mobilePosition || slide.position)}">
-      <a class="hero-visual-link" href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}"><picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img class="hero-image" src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth || 1539}" height="${slide.imageHeight || 866}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'}></picture></a><div class="hero-shade"></div>
-      <div class="hero-content"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><${index ? "h2" : "h1"}>${lines(slide.title)}</${index ? "h2" : "h1"}><p class="hero-description">${lines(slide.description)}</p><a class="hero-link" href="${escapeHtml(slide.href)}">${escapeHtml(slide.linkLabel)} ${icon("arrow")}</a></div></article>`,
+        ) => `<article class="hero-slide ${slide.layout === "split" ? "hero-split" : ""} ${slide.layout === "artwork" ? "hero-artwork-slide" : ""} ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-label="${escapeHtml(slide.eyebrow)}" aria-hidden="${index !== 0}" ${index ? "inert" : ""} style="--hero-position:${escapeHtml(slide.position)};--hero-mobile-position:${escapeHtml(slide.mobilePosition || slide.position)}">
+      <a class="hero-visual-link" href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}"><picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img class="hero-image" src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth || 1539}" height="${slide.imageHeight || 866}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'}></picture></a>${slide.layout === "artwork" ? "" : '<div class="hero-shade"></div>'}
+      ${slide.layout === "artwork" ? "" : `<div class="hero-content"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><${index ? "h2" : "h1"}>${lines(slide.title)}</${index ? "h2" : "h1"}><p class="hero-description">${lines(slide.description)}</p><a class="hero-link" href="${escapeHtml(slide.href)}">${escapeHtml(slide.linkLabel)} ${icon("arrow")}</a></div>`}</article>`,
       )
       .join("");
     document.querySelector(".slide-dots").innerHTML = site.hero.slides

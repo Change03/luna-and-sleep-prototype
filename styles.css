@@ -234,6 +234,18 @@ button:disabled {
 .hero-slides {
   height: clamp(480px, 40.5vw, 620px);
 }
+@media (min-width: 761px) {
+  body[data-page="home"] .hero-slides:has(.hero-artwork-slide) {
+    height: auto;
+    aspect-ratio: 1920 / 400;
+  }
+}
+@media (max-width: 760px) {
+  body[data-page="home"] .hero-slides:has(.hero-artwork-slide.is-active) {
+    height: auto;
+    aspect-ratio: 1920 / 400;
+  }
+}
 .hero-slide {
   position: relative;
   width: 100%;
@@ -248,6 +260,19 @@ button:disabled {
   object-fit: cover;
   object-position: center 52%;
   z-index: -2;
+}
+.hero-artwork-slide .hero-image {
+  object-fit: contain;
+  object-position: center;
+}
+.hero:has(.hero-artwork-slide.is-active) {
+  background: #f4f4f2;
+}
+.hero:has(.hero-artwork-slide.is-active) .slide-dots button:before {
+  background: #b8b8b4;
+}
+.hero:has(.hero-artwork-slide.is-active) .slide-dots button[aria-pressed="true"]:before {
+  background: #30302e;
 }
 .hero-shade {
   position: absolute;

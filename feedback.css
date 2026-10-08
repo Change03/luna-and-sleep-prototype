@@ -148,32 +148,6 @@ body[data-page="home"] .hero-link {
 body[data-page="home"] .hero-controls {
   bottom: 18px;
 }
-.shopping-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  padding-block: 18px;
-  border-bottom: 1px solid var(--line);
-}
-.shopping-shortcuts a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 10px;
-  font-size: 13px;
-  border-right: 1px solid var(--line);
-}
-.shopping-shortcuts a:last-child {
-  border-right: 0;
-}
-.shopping-shortcuts .icon {
-  width: 14px;
-  height: 14px;
-  color: var(--olive);
-}
-.shopping-shortcuts a:hover {
-  color: var(--olive);
-}
 body[data-page="home"] .product-section {
   padding-top: 64px;
 }
@@ -225,22 +199,6 @@ body[data-page="home"] .brand-photo img {
   }
   body[data-page="home"] .hero-link {
     font-size: 12px;
-  }
-  .shopping-shortcuts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-block: 12px;
-    row-gap: 4px;
-  }
-  .shopping-shortcuts a {
-    font-size: 12px;
-    gap: 9px;
-    padding: 10px 4px;
-  }
-  .shopping-shortcuts a:nth-child(3n) {
-    border-right: 0;
-  }
-  .shopping-shortcuts .icon {
-    width: 12px;
   }
   body[data-page="home"] .product-section {
     padding-top: 42px;
@@ -310,7 +268,7 @@ body[data-page="home"] .brand-photo img {
   display: none;
 }
 .hero-split .hero-visual-link {
-  inset: 0 0 0 36%;
+  inset: 0;
   background: #f2f0eb;
   z-index: 0;
 }
