@@ -18,6 +18,7 @@
     catalogContext,
     matchesGroup,
     matchesCollection,
+    matchesMaterial,
     catalogHero,
     colorSwatches,
     pageHeading,
@@ -68,11 +69,11 @@
   // 품목·시즌·정렬 조건으로 상품을 추린 뒤 필터와 페이지 이동을 함께 그립니다.
   function renderCatalog() {
     const context = catalogContext(params);
-    const { group, category: requestedCategory, collection } = context;
+    const { group, category: requestedCategory, collection, material } = context;
     const sort = params.get("sort") === "name" ? "name" : "catalog";
     const base = products.filter(
       (item) =>
-        matchesGroup(item, group) && matchesCollection(item, collection),
+        matchesGroup(item, group) && matchesCollection(item, collection) && matchesMaterial(item, material),
     );
     const typeKeys = [
       "pillow",
@@ -102,6 +103,7 @@
     const resetParams = new URLSearchParams({ group });
     if (collection && collection !== "all")
       resetParams.set("collection", collection);
+    if (material) resetParams.set("material", material);
     const resetUrl = `products.html?${escapeHtml(resetParams.toString())}`;
     const query = new URLSearchParams(resetParams);
     if (category !== "all") query.set("category", category);
@@ -117,7 +119,7 @@
         <div class="catalog-hero-copy"><p class="eyebrow">${escapeHtml(hero.eyebrow)}</p><h1 id="catalog-title">${escapeHtml(hero.title)}</h1><p class="catalog-description">${escapeHtml(hero.description)}</p>${hero.note ? `<p class="catalog-editorial-note">${escapeHtml(hero.note)}</p>` : ""}</div>
       </section>
       <div class="catalog-toolbar" id="product-results"><p><strong>${selected.length}</strong>개의 상품</p>
-      <form class="catalog-controls" action="products.html" method="get"><input type="hidden" name="group" value="${escapeHtml(group)}">${collection && collection !== "all" ? `<input type="hidden" name="collection" value="${escapeHtml(collection)}">` : ""}
+      <form class="catalog-controls" action="products.html" method="get"><input type="hidden" name="group" value="${escapeHtml(group)}">${material ? `<input type="hidden" name="material" value="${escapeHtml(material)}">` : ""}${collection && collection !== "all" ? `<input type="hidden" name="collection" value="${escapeHtml(collection)}">` : ""}
         <label class="type-filter"><span>상품 종류</span><select name="category"><option value="all">모든 종류</option>${filterTypes.map(([key, name]) => `<option value="${escapeHtml(key)}" ${category === key ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select></label>
         <label><span>정렬</span><select name="sort"><option value="catalog" ${sort === "catalog" ? "selected" : ""}>컬렉션 순</option><option value="name" ${sort === "name" ? "selected" : ""}>상품명 순</option></select></label>
         <div class="filter-actions"><button class="filter-apply" type="submit">적용</button>${category !== "all" || sort !== "catalog" ? `<a class="filter-reset" href="${resetUrl}">초기화</a>` : ""}</div>

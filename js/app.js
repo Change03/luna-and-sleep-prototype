@@ -131,13 +131,20 @@
     )
       ? params.get("collection")
       : "";
-    return { group, category, collection, fw: collection === "fw" };
+    const material = ["cotton", "microfiber", "cooling"].includes(params.get("material")) ? params.get("material") : "";
+    return { group, category, collection, material, fw: collection === "fw" };
   }
   function matchesGroup(product, group) {
     return (
       group === "all" ||
       productGroups[group].types.some((type) => matchesCategory(product, type))
     );
+  }
+  function matchesMaterial(product, material) {
+    if (material === "cotton") return /순면/.test(product.name);
+    if (material === "microfiber") return product.materialTags.includes("microfiber");
+    if (material === "cooling") return product.categories.includes("cooling");
+    return true;
   }
   function matchesCollection(product, collection) {
     if (collection === "fw") return product.collection === "26FW";
@@ -148,6 +155,8 @@
   }
   // 현재 필터에 맞는 카테고리 배너를 고르고 없으면 전체상품 배너를 사용합니다.
   function catalogHero(context) {
+    const material = site.materialTiles?.find((item) => item.id === context.material);
+    if (material) return { ...material, eyebrow: material.english, title: material.title + " 컬렉션", description: material.title + " 소재의 상품을 만나보세요.", fit: "contain" };
     const key =
       context.collection ||
       (["winter", "cooling"].includes(context.group)
@@ -245,6 +254,7 @@
     catalogContext,
     matchesGroup,
     matchesCollection,
+    matchesMaterial,
     catalogHero,
     colorSwatches,
     pageHeading,
@@ -499,6 +509,9 @@
 
   // site-content.js의 배너와 카테고리 데이터를 홈 화면에 그립니다.
   function renderHomeContent() {
+    document.querySelector(".material-tiles").innerHTML = site.materialTiles.map((item) =>
+      `<a href="${escapeHtml(item.href)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="600" height="400" loading="lazy"><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.english)}</small></span></a>`
+    ).join("");
     document.querySelector(".hero").style.setProperty("--hero-transition", `${site.hero.transitionMs}ms`);
     const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
     document.querySelector(".hero-slides").innerHTML = site.hero.slides
@@ -530,11 +543,12 @@
     renderHomeContent();
     document.querySelectorAll("[data-product-section]").forEach((grid) => {
       grid.innerHTML = (window.LUNA_SECTIONS[grid.dataset.productSection] || [])
+        .slice(0, grid.dataset.limit ? Number(grid.dataset.limit) : Infinity)
         .map((id) => byId.get(id))
         .filter(Boolean)
         .map(productCard)
         .join("");
-      if (grid.children.length) setupProductRail(grid);
+      if (grid.children.length && grid.classList.contains("product-rail")) setupProductRail(grid);
     });
   }
   // 캐러셀의 현재 위치와 전환 도중 들어온 추가 입력을 보관합니다.

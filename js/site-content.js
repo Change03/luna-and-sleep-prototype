@@ -299,6 +299,32 @@ window.LUNA_SITE = {
     }
   ],
   // 상품 ID를 이 순서대로 홈 추천 목록에 표시합니다.
+  "materialTiles": [
+    {
+      "id": "cotton",
+      "title": "순면",
+      "english": "COTTON",
+      "image": "assets/catalog/cat-s07-04.webp",
+      "alt": "고밀도 워싱 순면 패드",
+      "href": "products.html?material=cotton"
+    },
+    {
+      "id": "microfiber",
+      "title": "극세사",
+      "english": "MICROFIBER",
+      "image": "assets/fw26/dual/texture-detail.jpg",
+      "alt": "듀얼터치 담요의 부드러운 극세사 원단",
+      "href": "products.html?material=microfiber"
+    },
+    {
+      "id": "cooling",
+      "title": "냉감",
+      "english": "COOLING",
+      "image": "assets/catalog/cat-s04-01.webp",
+      "alt": "냉감 패드와 베개커버",
+      "href": "products.html?material=cooling"
+    }
+  ],
   "bestProductIds": [
     "goose",
     "dual",

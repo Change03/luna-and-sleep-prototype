@@ -30,6 +30,7 @@
     <a class="skip-link" href="#main">본문 바로가기</a>
     <header class="site-header" id="site-header"></header>
     <main id="main">
+      <h1 class="sr-only">루나앤슬립 공식 브랜드몰</h1>
       <!-- 홈은 구역 순서를 HTML에서 정하고, 배너와 상품 카드는 JavaScript가 채웁니다. -->
       <section
         class="hero"
@@ -42,46 +43,12 @@
         </div>
       </section>
 
-      <!-- data-product-section 값이 js/products.js의 상품 ID 목록과 연결됩니다. -->
-      <section class="product-section container home-best" aria-labelledby="best-title">
+      <section class="product-section container home-featured" id="season" aria-labelledby="season-title">
         <div class="section-heading">
-          <div>
-            <h2 id="best-title">지금 만나볼 가을·겨울 추천</h2>
-            <p>구스 이불부터 담요, 소파패드까지 한눈에.</p>
-          </div>
-          <a class="text-link" href="products.html?collection=best">추천 상품 전체 보기 <svg class="icon"><use href="#i-plus" /></svg></a>
+          <div><p class="eyebrow">26FW COLLECTION</p><h2 id="season-title">가을·겨울, 더 포근한 일상</h2><p>구스 이불부터 담요와 소파패드까지.</p></div>
+          <a class="text-link" href="products.html?collection=fw">가을·겨울 전체 보기 <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></a>
         </div>
-        <div class="product-grid product-rail" id="best-products" data-product-section="best" aria-labelledby="best-title"></div>
-      </section>
-      <a class="announcement container" href="products.html?collection=fw"
-        ><span class="announcement-label">NEW SEASON</span
-        ><span>우리 집에 먼저 찾아온, <strong>포근한 계절</strong></span
-        ><span class="announcement-end"
-          >26FW 컬렉션 <svg class="icon"><use href="#i-arrow" /></svg></span
-      ></a>
-
-      <!-- 홈 상품 구역은 data-product-section 값에 따라 app.js가 상품 카드를 만듭니다. -->
-      <section
-        class="product-section container"
-        id="season"
-        aria-labelledby="season-title"
-      >
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">NEW · 26FW</p>
-            <h2 id="season-title">새 계절을 위한 26FW</h2>
-            <p>새로 준비한 침구와 리빙 상품을 만나보세요.</p>
-          </div>
-          <a class="text-link" href="products.html?collection=fw"
-            >26FW 더 보기 <svg class="icon"><use href="#i-plus" /></svg
-          ></a>
-        </div>
-        <div
-          class="product-grid product-rail"
-          id="season-products"
-          data-product-section="season"
-          aria-labelledby="season-title"
-        ></div>
+        <div class="product-grid featured-grid" id="season-products" data-product-section="season" data-limit="4" aria-labelledby="season-title"></div>
       </section>
 
       <!-- category-tiles는 site-content.js의 품목 링크 목록으로 생성됩니다. -->
@@ -98,7 +65,16 @@
           <a class="text-link" href="products.html">전체상품 보기</a>
         </div>
         <div class="category-tiles"></div>
+        <div class="material-discovery" aria-labelledby="material-title">
+          <h3 id="material-title">소재별 침구 찾기</h3>
+          <div class="material-tiles"></div>
+        </div>
       </section>
+
+      <a class="texture-banner container" href="products.html?material=microfiber" aria-label="부드러움을 가까이, 극세사 상품 보기">
+        <img src="assets/fw26/dual/texture-detail.jpg" alt="듀얼터치 극세사 담요의 회색과 아이보리 원단을 가까이 본 모습" width="800" height="800" loading="lazy">
+        <span class="texture-copy"><span class="eyebrow">A SOFTER EVERYDAY</span><strong>부드러움을<br>더 가까이</strong><span>손끝에서 느껴지는 포근한 극세사.</span><span class="texture-link">극세사 상품 보기 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
+      </a>
 
       <section
         class="product-section container"
