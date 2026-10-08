@@ -1267,15 +1267,40 @@ window.LUNA_REFERENCES = [
 ];
 
 window.LUNA_SECTIONS = {
-  season: ["goose", "dual", "sofa-winter", "cat-s03-01", "microfiber", "mink"],
+  best: window.LUNA_SITE.bestProductIds,
+  season: ["goose", "dual", "sofa-winter", "microfiber", "mink", "cat-s03-01"],
   md: [
-    "cat-s04-01",
-    "cat-s05-01",
+    "cat-s05-05",
+    "cat-s05-06",
     "cat-s06-01",
-    "cat-s07-02",
-    "cat-s08-01",
-    "cat-s09-01",
-    "cat-s10-01",
-    "cat-s11-01",
+    "cat-s09-03",
+    "cat-s10-02",
+    "cat-s07-06",
+    "cat-s06-04",
+    "cat-s05-04",
   ],
 };
+
+window.LUNA_CATALOG.forEach((product) => {
+  product.storeBrand ??= "루나앤슬립";
+  product.materialTags ??= /극세사/.test(
+    `${product.name} ${product.description}`,
+  )
+    ? ["microfiber"]
+    : [];
+  product.seasons ??=
+    product.collection === "26FW" || product.materialTags.includes("microfiber")
+      ? ["autumn", "winter"]
+      : product.categories.includes("cooling")
+        ? ["summer"]
+        : ["all"];
+  product.channels ??=
+    product.channelAsListed === "홈쇼핑 판매"
+      ? ["homeshopping"]
+      : product.channelAsListed === "온라인 판매"
+        ? ["online"]
+        : [];
+  product.colors ??= { status: "pending", items: [] };
+  product.detailImages ??= [];
+  product.bestRank ??= null;
+});

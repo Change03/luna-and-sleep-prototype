@@ -14,9 +14,11 @@
     priceLabel,
     productCard,
     matchesCategory,
-    productGroups,
     catalogContext,
     matchesGroup,
+    matchesCollection,
+    catalogHero,
+    colorSwatches,
     pageHeading,
     emptyState,
   } = window.Luna;
@@ -62,43 +64,62 @@
   }
 
   function renderCatalog() {
-    const { group, category: requestedCategory, fw } = catalogContext(params);
-    const selectedBrand = params.get("brand") || "";
+    const context = catalogContext(params);
+    const { group, category: requestedCategory, collection } = context;
     const sort = params.get("sort") === "name" ? "name" : "catalog";
-    const title = fw ? "26FW 컬렉션" : productGroups[group].name;
     const base = products.filter(
       (item) =>
-        matchesGroup(item, group) && (!fw || item.collection === "26FW"),
+        matchesGroup(item, group) && matchesCollection(item, collection),
     );
+    const typeKeys = [
+      "pillow",
+      "bedding",
+      "pad",
+      "mattress",
+      "sofa",
+      "blanket",
+      "rug",
+      "lifestyle",
+    ];
     const types = Object.entries(categoryNames).filter(
       ([key]) =>
-        !["all", "cooling", "living"].includes(key) &&
+        typeKeys.includes(key) &&
         base.some((item) => matchesCategory(item, key)),
     );
-    const category = types.some(([key]) => key === requestedCategory)
+    const category = Object.hasOwn(categoryNames, requestedCategory)
       ? requestedCategory
       : "all";
-    let selected = base.filter(
-      (item) =>
-        matchesCategory(item, category) &&
-        (!selectedBrand || item.brand === selectedBrand),
-    );
+    let selected = base.filter((item) => matchesCategory(item, category));
     if (sort === "name")
       selected = [...selected].sort((a, b) =>
         a.name.localeCompare(b.name, "ko"),
       );
     const paging = paginate(selected);
-    const brands = [...new Set(base.map((item) => item.brand).filter(Boolean))];
-    const resetUrl = `products.html?group=${group}${fw ? "&collection=fw" : ""}`;
-    main.innerHTML = `<div class="container catalog-page">${pageHeading(title, "당신의 공간과 계절에 어울리는 편안함을 만나보세요.", "COLLECTION")}
+    const hero = catalogHero({ ...context, category });
+    const resetParams = new URLSearchParams({ group });
+    if (collection && collection !== "all")
+      resetParams.set("collection", collection);
+    const resetUrl = `products.html?${escapeHtml(resetParams.toString())}`;
+    const query = new URLSearchParams(resetParams);
+    if (category !== "all") query.set("category", category);
+    if (sort !== "catalog") query.set("sort", sort);
+    const filterTypes =
+      types.some(([key]) => key === category) || category === "all"
+        ? types
+        : [[category, categoryNames[category]], ...types];
+    main.innerHTML = `<div class="container catalog-page">
+      <nav class="breadcrumb catalog-breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">/</span>${group !== "all" || category !== "all" || (collection && collection !== "all") ? `<a href="products.html">전체상품</a><span aria-hidden="true">/</span>` : ""}<span aria-current="page">${escapeHtml(hero.title)}</span></nav>
+      <section class="catalog-hero" aria-labelledby="catalog-title">
+        <picture class="catalog-hero-image">${hero.mobileImage ? `<source media="(max-width: 760px)" srcset="${escapeHtml(hero.mobileImage)}">` : ""}<img src="${escapeHtml(hero.image)}" alt="${escapeHtml(hero.alt || "")}" style="object-position:${escapeHtml(hero.position || "center")}" width="1600" height="600" fetchpriority="high"></picture>
+        <div class="catalog-hero-copy"><p class="eyebrow">${escapeHtml(hero.eyebrow)}</p><h1 id="catalog-title">${escapeHtml(hero.title)}</h1><p class="catalog-description">${escapeHtml(hero.description)}</p>${hero.note ? `<p class="catalog-editorial-note">${escapeHtml(hero.note)}</p>` : ""}</div>
+      </section>
       <div class="catalog-toolbar" id="product-results"><p><strong>${selected.length}</strong>개의 상품</p>
-      <form class="catalog-controls" action="products.html" method="get"><input type="hidden" name="group" value="${group}">${fw ? '<input type="hidden" name="collection" value="fw">' : ""}
-        <label class="type-filter"><span>상품 종류</span><select name="category"><option value="all">모든 종류</option>${types.map(([key, name]) => `<option value="${key}" ${category === key ? "selected" : ""}>${name}</option>`).join("")}</select></label>
-        <label><span>브랜드</span><select name="brand"><option value="">브랜드 전체</option>${brands.map((brand) => `<option value="${escapeHtml(brand)}" ${selectedBrand === brand ? "selected" : ""}>${escapeHtml(brand)}</option>`).join("")}</select></label>
+      <form class="catalog-controls" action="products.html" method="get"><input type="hidden" name="group" value="${escapeHtml(group)}">${collection && collection !== "all" ? `<input type="hidden" name="collection" value="${escapeHtml(collection)}">` : ""}
+        <label class="type-filter"><span>상품 종류</span><select name="category"><option value="all">모든 종류</option>${filterTypes.map(([key, name]) => `<option value="${escapeHtml(key)}" ${category === key ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select></label>
         <label><span>정렬</span><select name="sort"><option value="catalog" ${sort === "catalog" ? "selected" : ""}>컬렉션 순</option><option value="name" ${sort === "name" ? "selected" : ""}>상품명 순</option></select></label>
-        <div class="filter-actions"><button class="filter-apply" type="submit">적용</button>${category !== "all" || selectedBrand || sort !== "catalog" ? `<a class="filter-reset" href="${resetUrl}">초기화</a>` : ""}</div>
-      </form></div><div class="product-grid catalog-grid">${paging.items.map(productCard).join("")}</div>${paginationLinks(paging)}${selected.length ? "" : emptyState("조건에 맞는 상품이 없어요", "다른 상품 종류나 브랜드로 확인해보세요.", resetUrl, "필터 초기화")}</div>`;
-    document.title = `${title} | 루나앤슬립`;
+        <div class="filter-actions"><button class="filter-apply" type="submit">적용</button>${category !== "all" || sort !== "catalog" ? `<a class="filter-reset" href="${resetUrl}">초기화</a>` : ""}</div>
+      </form></div><div class="product-grid catalog-grid">${paging.items.map(productCard).join("")}</div>${paginationLinks(paging, query)}${selected.length ? "" : emptyState("조건에 맞는 상품이 없어요", "다른 상품 종류로 확인해보세요.", resetUrl, "필터 초기화")}</div>`;
+    document.title = `${hero.title} | 루나앤슬립`;
   }
 
   function renderProduct() {
@@ -126,16 +147,31 @@
           item.id !== product.id && matchesCategory(item, product.category),
       )
       .slice(0, 4);
+    const detailImages = (
+      Array.isArray(product.detailImages) ? product.detailImages : []
+    )
+      .map((image) => (typeof image === "string" ? { src: image } : image))
+      .filter((image) => image && typeof image.src === "string" && image.src);
+    const detailGallery = (
+      detailImages.length
+        ? detailImages
+        : [{ src: product.image, alt: `${product.name} 전체 이미지` }]
+    )
+      .map(
+        (image, index) =>
+          `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || `${product.name} 상세 이미지 ${index + 1}`)}" loading="lazy" decoding="async" class="product-full-image">`,
+      )
+      .join("");
     main.innerHTML = `<div class="container product-page">
       <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="${returnUrl}">${product.referenceOnly ? "소싱 참고 컬렉션" : category}</a><span>/</span><span>${escapeHtml(product.name)}</span></nav>
-      <div class="product-page-layout"><div class="product-page-photo"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" width="1000" height="850" fetchpriority="high"></div>
-      <section class="product-page-copy"><p class="eyebrow">${escapeHtml(product.brand || category)}${product.collection === "26FW" ? " / 26FW" : ""}</p><h1>${escapeHtml(product.name)}</h1><p class="product-page-description">${escapeHtml(product.description)}</p>
+      <div class="product-page-layout"><div class="product-page-photo"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" width="1000" height="1000" fetchpriority="high"></div>
+      <section class="product-page-copy"><p class="eyebrow">${escapeHtml(category)}${product.collection === "26FW" ? " / 26FW" : ""}</p><h1>${escapeHtml(product.name)}</h1>${colorSwatches(product)}<p class="product-page-description">${escapeHtml(product.description)}</p>
       <div class="detail-price"><span>${product.referenceOnly ? "구분" : "판매가"}</span><strong>${priceLabel(product)}</strong></div>
       <p class="availability-note">${product.referenceOnly ? "상품 소싱과 디자인 검토를 위한 참고 이미지입니다. 현재 판매 상품이 아닙니다." : "상품의 색상·사이즈·판매 구성과 가격은 준비 중입니다. 주문은 정식 판매 시작 후 이용할 수 있어요."}</p>
       <div class="purchase-actions">${product.referenceOnly ? `<a class="solid-button" href="references.html">참고 목록으로</a>` : `<button class="solid-button purchase-pending" type="button" disabled>판매 준비 중</button><button class="outline-button" type="button" data-save="${product.id}" data-detail-save aria-pressed="${favorites.has(product.id)}">${icon("heart")}<span>${favorites.has(product.id) ? "관심상품 저장됨" : "관심상품 저장"}</span></button>`}</div>
       <p id="detail-status" class="detail-note" role="status"></p><a class="product-care-link" href="customer.html">상품 및 이용 안내</a></section></div>
-      <div class="product-information"><section><h2>상품 이야기</h2><p>${escapeHtml(product.description)}</p><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)} 전체 이미지" width="1000" height="750" loading="lazy" class="product-full-image"></section>
-      <section class="product-facts"><h2>상품 정보</h2><dl>${product.brand ? `<div><dt>브랜드</dt><dd>${escapeHtml(product.brand)}</dd></div>` : ""}<div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${category}</dd></div><div><dt>판매 구성</dt><dd>${product.referenceOnly ? "소싱 참고용" : "상세 옵션 확정 후 안내"}</dd></div></dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
+      <div class="product-information"><section><h2>상품 이야기</h2><p>${escapeHtml(product.description)}</p><div class="product-detail-gallery">${detailGallery}</div></section>
+      <section class="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>판매 구성</dt><dd>${product.referenceOnly ? "소싱 참고용" : "상세 옵션 확정 후 안내"}</dd></div></dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
       ${similar.length && !product.referenceOnly ? `<section class="related-products"><div class="section-heading"><div><p class="eyebrow">ALSO FOR YOUR SPACE</p><h2>함께 둘러보세요</h2></div><a class="text-link" href="${returnUrl}">컬렉션 더 보기</a></div><div class="product-grid">${similar.map(productCard).join("")}</div></section>` : ""}
     </div>`;
     document.title = `${product.name} | 루나앤슬립`;
@@ -143,12 +179,12 @@
 
   function renderSearch() {
     const initial = params.get("q") || "";
-    main.innerHTML = `<div class="container search-page">${pageHeading("당신의 편안함을 찾아보세요", "상품명, 브랜드 또는 카테고리로 검색할 수 있어요.", "FIND YOUR COMFORT")}<form class="page-search-form" action="search.html" method="get"><label class="sr-only" for="search-query">검색어</label><input id="search-query" name="q" type="search" value="${escapeHtml(initial)}" placeholder="구스, 냉감, 담요, 소파패드" autocomplete="off"><button type="submit" aria-label="검색">${icon("search")}</button></form><div id="product-results"><p class="search-summary" id="search-summary" aria-live="polite"></p><div class="product-grid" id="search-products"></div><div id="search-pagination"></div></div></div>`;
+    main.innerHTML = `<div class="container search-page">${pageHeading("당신의 편안함을 찾아보세요", "상품명 또는 카테고리로 검색할 수 있어요.", "FIND YOUR COMFORT")}<form class="page-search-form" action="search.html" method="get"><label class="sr-only" for="search-query">검색어</label><input id="search-query" name="q" type="search" value="${escapeHtml(initial)}" placeholder="구스, 극세사, 담요, 소파패드" autocomplete="off"><button type="submit" aria-label="검색">${icon("search")}</button></form><div id="product-results"><p class="search-summary" id="search-summary" aria-live="polite"></p><div class="product-grid" id="search-products"></div><div id="search-pagination"></div></div></div>`;
     const input = document.querySelector("#search-query");
     const update = (requestedPage = params.get("page")) => {
       const query = input.value.trim().toLocaleLowerCase("ko");
       const selected = products.filter((product) =>
-        `${product.name} ${product.brand || ""} ${categoryNames[product.category]} ${product.collection || ""}`
+        `루나앤슬립 ${product.name} ${(product.categories || [product.category]).map((key) => categoryNames[key] || "").join(" ")} ${product.collection || ""}`
           .toLocaleLowerCase("ko")
           .includes(query),
       );

@@ -23,7 +23,13 @@ const server = http.createServer(async (request, response) => {
     const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
     const allowed =
       /^[a-z-]+\.html$/.test(relativePath) ||
-      ["styles.css", "pages.css"].includes(relativePath) ||
+      [
+        "styles.css",
+        "pages.css",
+        "navigation.css",
+        "catalog.css",
+        "feedback.css",
+      ].includes(relativePath) ||
       relativePath.startsWith("assets/") ||
       relativePath.startsWith("js/");
     const target = path.resolve(root, relativePath);

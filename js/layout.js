@@ -18,9 +18,30 @@
   const icon = (id) =>
     `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
+  const escape = (value) =>
+    String(value ?? "").replace(
+      /[&<>"']/g,
+      (character) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[character],
+    );
+  const logo = {
+    src: "assets/logo-original.jpeg",
+    alt: "LUNA AND SLEEP",
+    width: 596,
+    height: 383,
+    ...window.LUNA_SITE?.brand?.logo,
+  };
+  const logoImage = `<img src="${escape(logo.src)}" alt="${escape(logo.alt)}" width="${Number(logo.width) || 596}" height="${Number(logo.height) || 383}">`;
+
   document.querySelector("#site-header").innerHTML = `${icons}
     <div class="header-main container">
-      <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈"><img src="assets/logo-original.jpeg" alt="LUNA AND SLEEP" width="596" height="383"></a>
+      <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈">${logoImage}</a>
       <div class="header-right">
         <nav class="utility-nav" aria-label="회원 및 고객 메뉴">
           <a href="signup.html">회원가입</a><a href="login.html">로그인</a><a href="orders.html">주문조회</a><a href="recent.html">최근 본 상품</a><a href="customer.html">고객센터</a>
@@ -35,32 +56,130 @@
     </div>
     <div class="navigation-border"><nav class="main-nav container" aria-label="상품 카테고리">
       <div class="category-links">
-        <a data-group="all" href="products.html">전체상품</a><a class="season-link" data-collection="fw" href="products.html?collection=fw">26FW</a><a data-group="cooling" href="products.html?category=cooling">일상냉감</a><a data-group="sleep" href="products.html?group=sleep">이불·침구</a><a data-group="blanket" href="products.html?category=blanket">담요</a><a data-group="living" href="products.html?group=living">리빙</a><a href="brand.html">브랜드 이야기</a>
+        <a data-collection="best" href="products.html?collection=best">BEST</a>
+        <a class="season-link" data-collection="fw" href="products.html?collection=fw">26FW</a>
+        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu">카테고리 ${icon("chevron")}</button>
+        <a data-category="cooling" href="products.html?category=cooling">여름 냉감</a>
+        <a data-category="winter" href="products.html?category=winter">겨울 극세사</a>
+        <a data-collection="homeshopping" href="products.html?collection=homeshopping">홈쇼핑</a>
+        <a href="brand.html">브랜드 스토리</a>
       </div>
-    </nav></div>
+    </nav>
+    <section class="category-menu" id="category-menu" aria-label="상품 카테고리 둘러보기" hidden>
+      <div class="category-menu-inner container">
+        <div class="category-menu-intro"><p class="eyebrow">SHOP BY CATEGORY</p><h2>일상의 편안함을<br>찾아보세요.</h2><a class="category-menu-all" href="products.html">전체상품 보기 ${icon("arrow")}</a></div>
+        <nav class="category-menu-group" aria-label="Sleep 상품"><h3>Sleep</h3><a href="products.html?group=bedding">이불·침구</a><a href="products.html?category=pillow">베개</a><a href="products.html?category=pad">침대패드</a><a href="products.html?category=mattress">매트리스</a></nav>
+        <nav class="category-menu-group" aria-label="Living 상품"><h3>Living</h3><a href="products.html?category=sofa">소파패드</a><a href="products.html?category=blanket">담요</a><a href="products.html?category=rug">카페트·매트</a><a href="products.html?category=lifestyle">생활소품</a></nav>
+        <button class="category-menu-close icon-button" type="button" aria-label="카테고리 닫기">${icon("close")}</button>
+      </div>
+    </section></div>
     <dialog id="site-search" class="search-dialog" aria-labelledby="site-search-title">
       <button type="button" class="search-close icon-button" aria-label="검색 닫기">${icon("close")}</button>
       <p class="eyebrow">FIND YOUR COMFORT</p><h2 id="site-search-title">어떤 상품을 찾으세요?</h2>
       <form class="header-search-form" action="search.html" method="get" role="search">
-        <label class="sr-only" for="header-search-query">검색어</label><input id="header-search-query" type="search" name="q" placeholder="상품명 또는 브랜드 검색" autocomplete="off" autofocus>
+        <label class="sr-only" for="header-search-query">검색어</label><input id="header-search-query" type="search" name="q" placeholder="상품명 또는 카테고리 검색" autocomplete="off" autofocus>
         <button type="submit" class="icon-button" aria-label="검색 실행">${icon("search")}</button>
       </form>
-      <div class="search-suggestions"><span>상품군 바로 찾기</span><a href="search.html?q=구스">구스</a><a href="search.html?q=냉감">냉감</a><a href="search.html?q=담요">담요</a><a href="search.html?q=소파패드">소파패드</a></div>
+      <div class="search-suggestions"><span>상품군 바로 찾기</span><a href="search.html?q=구스">구스</a><a href="search.html?q=극세사">극세사</a><a href="search.html?q=담요">담요</a><a href="search.html?q=소파패드">소파패드</a></div>
     </dialog>`;
 
   document.querySelector("#site-footer").innerHTML = `<div class="container">
     <div class="footer-top"><a href="brand.html">브랜드 소개</a><a href="policy.html?type=terms">이용약관</a><a href="policy.html?type=privacy">개인정보처리방침</a><a href="customer.html">이용안내</a></div>
     <div class="footer-main">
-      <div class="footer-brand"><a href="index.html"><img src="assets/logo-original.jpeg" alt="LUNA AND SLEEP" width="596" height="383"></a><p>침실에서 거실까지, 일상에 편안함을.</p><p class="company-name">유통 · 주식회사 리빙룸</p></div>
+      <div class="footer-brand"><a href="index.html">${logoImage}</a><p>침실에서 거실까지, 일상에 편안함을.</p><p class="company-name">유통 · 주식회사 리빙룸</p></div>
       <div class="footer-service"><h3>Customer Care</h3><p class="footer-service-title">궁금한 점이 있으신가요?</p><p>상품과 이용에 관한 안내를 확인하세요.</p><a class="underlined-link" href="customer.html">고객센터</a></div>
       <nav class="footer-links" aria-label="하단 메뉴"><h3>Explore</h3><a href="products.html">전체상품</a><a href="products.html?collection=fw">26FW 컬렉션</a><a href="recent.html">최근 본 상품</a><a href="references.html">소싱 참고 컬렉션</a></nav>
     </div>
     <div class="footer-bottom"><span>© 2026 LUNA AND SLEEP.</span><span>화면 검토용 초안 · 상품 구성과 판매가는 확정 전입니다.</span></div>
   </div>`;
 
+  const categoryToggle = document.querySelector("[data-nav-categories]");
+  const categoryMenu = document.querySelector("#category-menu");
+  const hoverInput = matchMedia("(hover: hover) and (pointer: fine)");
+  let menuCloseTimer;
+  let openedByHover = false;
+  const setCategoryMenu = (open, restoreFocus = false) => {
+    clearTimeout(menuCloseTimer);
+    categoryMenu.hidden = !open;
+    categoryToggle.setAttribute("aria-expanded", String(open));
+    if (!open) openedByHover = false;
+    if (restoreFocus) categoryToggle.focus({ preventScroll: true });
+  };
+  categoryToggle.addEventListener("click", () => {
+    if (!categoryMenu.hidden && openedByHover) {
+      openedByHover = false;
+      return;
+    }
+    setCategoryMenu(categoryMenu.hidden);
+  });
+  categoryToggle.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "ArrowDown" &&
+      !(event.key === "Tab" && !event.shiftKey && !categoryMenu.hidden)
+    )
+      return;
+    event.preventDefault();
+    openedByHover = false;
+    setCategoryMenu(true);
+    categoryMenu.querySelector("a").focus();
+  });
+  categoryMenu.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Tab" &&
+      event.shiftKey &&
+      event.target === categoryMenu.querySelector("a")
+    ) {
+      event.preventDefault();
+      categoryToggle.focus();
+    }
+  });
+  categoryToggle.addEventListener("pointerenter", () => {
+    if (!hoverInput.matches) return;
+    if (categoryMenu.hidden) openedByHover = true;
+    setCategoryMenu(true);
+  });
+  [categoryToggle, categoryMenu].forEach((element) => {
+    element.addEventListener("pointerenter", () =>
+      clearTimeout(menuCloseTimer),
+    );
+    element.addEventListener("pointerleave", () => {
+      if (!hoverInput.matches || !openedByHover) return;
+      menuCloseTimer = setTimeout(() => {
+        if (
+          !categoryToggle.matches(":hover, :focus-visible") &&
+          !categoryMenu.matches(":hover") &&
+          !categoryMenu.querySelector(":focus-visible")
+        )
+          setCategoryMenu(false);
+      }, 160);
+    });
+    element.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next && next !== categoryToggle && !categoryMenu.contains(next))
+        setCategoryMenu(false);
+    });
+  });
+  document
+    .querySelector(".category-menu-close")
+    .addEventListener("click", () => setCategoryMenu(false, true));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !categoryMenu.hidden) {
+      event.preventDefault();
+      setCategoryMenu(false, true);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (
+      !categoryToggle.contains(event.target) &&
+      !categoryMenu.contains(event.target)
+    )
+      setCategoryMenu(false);
+  });
+
   const searchToggle = document.querySelector(".search-toggle");
   const searchDialog = document.querySelector("#site-search");
   searchToggle.addEventListener("click", () => {
+    setCategoryMenu(false);
     searchDialog.showModal();
     searchToggle.setAttribute("aria-expanded", "true");
     document.body.classList.add("search-is-open");
