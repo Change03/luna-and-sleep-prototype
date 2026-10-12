@@ -63,8 +63,8 @@ for (const banner of [...site.hero.slides, ...Object.values(site.categoryHeroes)
   if (banner.href) await access(path.join(root, banner.href.split("?")[0]));
 }
 // 홈 배너의 개수와 첫 화면에서 넘기는 순서를 확인합니다.
-assert.equal(site.hero.slides.length, 5);
-assert.deepEqual(Array.from(site.hero.slides.map((slide) => slide.id)), ["pillow", "goose", "dual", "sofa-winter", "mink"]);
+assert.equal(site.hero.slides.length, 4);
+assert.deepEqual(Array.from(site.hero.slides.map((slide) => slide.id)), ["goose", "dual", "sofa-winter", "mink"]);
 assert.equal(products.filter((item) => item.assetsConfirmed).length, 4);
 const detailManifest = JSON.parse(await readFile(path.join(root, "assets/fw26/detail-manifest.json"), "utf8"));
 const bannerManifest = JSON.parse(await readFile(path.join(root, "assets/fw26/banner-manifest.json"), "utf8"));

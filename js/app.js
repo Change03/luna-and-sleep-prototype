@@ -278,6 +278,7 @@
       !controls.matches(":hover") &&
       !controls.querySelector(":focus-visible") &&
       !document.querySelector("dialog[open]") &&
+      !document.querySelector(".category-menu:not([hidden])") &&
       hasMore();
     const restart = () => {
       clearTimeout(timer);
@@ -516,24 +517,15 @@
     document.querySelector(".material-tiles").innerHTML = site.materialTiles.map((item) =>
       `<a href="${escapeHtml(item.href)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="600" height="400" loading="lazy"><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.english)}</small></span></a>`
     ).join("");
-    document.querySelector(".hero").style.setProperty("--hero-transition", `${site.hero.transitionMs}ms`);
     const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
-    document.querySelector(".hero-slides").innerHTML = site.hero.slides
-      .map(
-        (
-          slide,
-          index,
-        ) => `<article class="hero-slide ${slide.layout === "split" ? "hero-split" : ""} ${slide.layout === "artwork" ? "hero-artwork-slide" : ""} ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-label="${escapeHtml(slide.eyebrow)}" aria-hidden="${index !== 0}" ${index ? "inert" : ""} style="--hero-position:${escapeHtml(slide.position)};--hero-mobile-position:${escapeHtml(slide.mobilePosition || slide.position)}">
-      <a class="hero-visual-link" href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}"><picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img class="hero-image" src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth || 1539}" height="${slide.imageHeight || 866}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'}></picture></a>${slide.layout === "artwork" ? "" : '<div class="hero-shade"></div>'}
-      ${slide.layout === "artwork" ? "" : `<div class="hero-content"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><${index ? "h2" : "h1"}>${lines(slide.title)}</${index ? "h2" : "h1"}><p class="hero-description">${lines(slide.description)}</p><a class="hero-link" href="${escapeHtml(slide.href)}">${escapeHtml(slide.linkLabel)} ${icon("arrow")}</a></div>`}</article>`,
-      )
-      .join("");
-    document.querySelector(".slide-dots").innerHTML = site.hero.slides
-      .map(
-        (slide, index) =>
-          `<button type="button" data-slide-to="${index}" aria-label="${escapeHtml(slide.linkLabel)} 배너" aria-pressed="${index === 0}"></button>`,
-      )
-      .join("");
+    document.querySelector(".campaign-track").innerHTML = site.hero.slides.map((slide, index) =>
+      `<article class="campaign-card campaign-${escapeHtml(slide.tone || "neutral")} ${slide.layout === "artwork" ? "campaign-artwork" : ""}" data-campaign="${index}">
+        <a href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}">
+          <picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth}" height="${slide.imageHeight}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'} draggable="false"></picture>
+          ${slide.layout === "artwork" ? "" : `<div class="campaign-copy"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><h2>${lines(slide.title)}</h2><p class="campaign-description">${escapeHtml(slide.description)}</p><span class="campaign-open" aria-hidden="true">${icon("arrow")}</span></div>`}
+        </a>
+      </article>`
+    ).join("");
     document.querySelector(".category-tiles").innerHTML = site.categoryTiles
       .map(
         (item) =>
@@ -555,91 +547,121 @@
       if (grid.children.length && grid.classList.contains("product-rail")) setupProductRail(grid);
     });
   }
-  // 캐러셀의 현재 위치와 전환 도중 들어온 추가 입력을 보관합니다.
-  let currentSlide = 0;
-  let switchingSlide = false;
-  let queuedSlide = null;
-  // 다음 이미지가 준비된 뒤 두 슬라이드를 겹쳐 페이드 전환합니다.
-  async function showSlide(index) {
-    const slides = [...document.querySelectorAll("[data-slide]")];
-    if (!slides.length) return;
-    const nextIndex = (index + slides.length) % slides.length;
-    if (switchingSlide) {
-      queuedSlide = nextIndex;
-      return;
+  function setupCampaignRail() {
+    const hero = document.querySelector('.campaign-hero');
+    if (!hero) return;
+    const track = hero.querySelector('.campaign-track');
+    const controls = hero.querySelector('.campaign-controls');
+    const bar = controls.querySelector('input');
+    const originals = [...track.children];
+    const count = originals.length;
+    if (!count) return;
+    const duplicate = () => originals.map((card) => {
+      const copy = card.cloneNode(true);
+      copy.dataset.clone = 'true';
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('a').forEach((link) => { link.tabIndex = -1; });
+      return copy;
+    });
+    if (count > 1) {
+      track.prepend(...duplicate());
+      track.append(...duplicate());
     }
-    if (nextIndex === currentSlide) return;
-    switchingSlide = true;
-    const previous = slides[currentSlide];
-    const next = slides[nextIndex];
-    const picture = next.querySelector("img");
-    try {
-      await picture.decode();
-    } catch {}
-    if (!picture.complete || !picture.naturalWidth) {
-      switchingSlide = false;
-      return;
+    controls.hidden = count < 2;
+    const stride = () => originals[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const modulo = (value) => ((value % count) + count) % count;
+    let current = 0;
+    let dragging = false;
+    let origin = 0;
+    let settleTimer;
+    let playback;
+    bar.max = String(count - 1);
+    function update() {
+      current = modulo(Math.round(track.scrollLeft / stride()));
+      bar.value = String(current);
+      bar.setAttribute('aria-valuetext', site.hero.slides[current].linkLabel);
+      bar.style.setProperty('--campaign-progress', (count > 1 ? current / (count - 1) * 100 : 0) + '%');
     }
-    previous.classList.add("is-previous");
-    previous.classList.remove("is-active");
-    previous.inert = true;
-    previous.setAttribute("aria-hidden", "true");
-    next.classList.add("is-active");
-    next.inert = false;
-    next.setAttribute("aria-hidden", "false");
-    currentSlide = nextIndex;
-    document
-      .querySelectorAll("[data-slide-to]")
-      .forEach((button) =>
-        button.setAttribute(
-          "aria-pressed",
-          String(Number(button.dataset.slideTo) === currentSlide),
-        ),
-      );
-    await new Promise((resolve) =>
-      setTimeout(
-        resolve,
-        matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? 0
-          : site.hero.transitionMs,
-      ),
-    );
-    previous.classList.remove("is-previous");
-    switchingSlide = false;
-    if (queuedSlide !== null) {
-      const target = queuedSlide;
-      queuedSlide = null;
-      showSlide(target);
+    function normalize() {
+      if (dragging || count < 2) return;
+      const span = stride() * count;
+      let left = track.scrollLeft;
+      if (left < span - 2) left += span;
+      else if (left >= span * 2 - 2) left -= span;
+      if (Math.abs(left - track.scrollLeft) > 2) track.scrollTo({ left, behavior: 'instant' });
+      update();
     }
-  }
-  const hero = document.querySelector(".hero");
-  let heroPlayback;
-  if (hero) {
-    heroPlayback = setupAutoplay(
-      hero,
-      hero.querySelector(".hero-controls"),
-      () => showSlide(currentSlide + 1),
-    );
-    setupDrag(hero, {
+    function moveTo(position, animate = true) {
+      clearTimeout(settleTimer);
+      track.scrollTo({ left: position * stride(), behavior: animate && !reduced.matches ? 'smooth' : 'instant' });
+      playback?.restart();
+    }
+    function step(direction) {
+      moveTo(Math.round(track.scrollLeft / stride()) + direction);
+    }
+    function select(index, animate = true) {
+      const position = Math.round(track.scrollLeft / stride());
+      let distance = index - modulo(position);
+      if (distance > count / 2) distance -= count;
+      if (distance < -count / 2) distance += count;
+      moveTo(position + distance, animate);
+    }
+    track.addEventListener('scroll', () => {
+      update();
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(normalize, 180);
+    }, { passive: true });
+    track.addEventListener('scrollend', normalize);
+    track.addEventListener('wheel', () => playback?.restart(), { passive: true });
+    hero.querySelector('.campaign-previous').addEventListener('click', () => step(-1));
+    hero.querySelector('.campaign-next').addEventListener('click', () => step(1));
+    bar.addEventListener('input', () => select(Number(bar.value), false));
+    track.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === 'Home') select(0);
+      else if (event.key === 'End') select(count - 1);
+      else step(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    setupDrag(track, {
+      nativeTouch: true,
       onStart() {
-        heroPlayback.setInteracting(true);
+        dragging = true;
+        origin = track.scrollLeft;
+        clearTimeout(settleTimer);
+        playback?.setInteracting(true);
       },
-      onMove() {},
+      onMove(dx) {
+        track.scrollLeft = origin - dx;
+      },
       onEnd(dx, dragged) {
-        if (dragged && Math.abs(dx) > 40)
-          showSlide(currentSlide + (dx < 0 ? 1 : -1));
-        heroPlayback.setInteracting(false);
+        dragging = false;
+        if (dragged) {
+          const target = Math.abs(dx) > 40 && Math.abs(dx) < stride() / 2
+            ? Math.round(origin / stride()) + (dx < 0 ? 1 : -1)
+            : Math.round(track.scrollLeft / stride());
+          moveTo(target);
+        }
+        playback?.setInteracting(false);
+        settleTimer = setTimeout(normalize, 180);
       },
     });
+    new ResizeObserver(() => {
+      clearTimeout(settleTimer);
+      moveTo((count > 1 ? count : 0) + current, false);
+      update();
+    }).observe(track);
+    moveTo(count > 1 ? count : 0, false);
+    update();
+    playback = setupAutoplay(hero, controls, () => step(1), () => count > 1);
   }
+  setupCampaignRail();
   // 동적으로 생성되는 카드와 배너 버튼을 문서 한 곳에서 처리합니다.
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     if (button.hasAttribute("data-save")) toggleFavorite(button.dataset.save);
-    if (button.hasAttribute("data-slide-to")) {
-      showSlide(Number(button.dataset.slideTo));
-      heroPlayback?.restart();
-    }
+
   });
 })();
