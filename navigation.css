@@ -4,7 +4,7 @@
   background: var(--white);
 }
 .header-utility {
-  height: 24px;
+  height: 20px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -21,22 +21,22 @@
 .header-utility .utility-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: 20px;
 }
 .header-shell .header-main {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) auto;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
-  height: 74px;
+  gap: 20px;
+  height: 60px;
   padding-top: 0;
   position: static;
 }
 .brand-logo {
   display: flex;
   align-items: center;
-  width: 220px;
-  height: 48px;
+  width: 200px;
+  height: 44px;
   flex-shrink: 0;
 }
 .brand-logo img {
@@ -47,7 +47,7 @@
 }
 .header-shell .main-nav {
   width: auto;
-  height: 74px;
+  height: 60px;
   margin: 0;
   padding: 0;
   gap: 0;
@@ -76,17 +76,20 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 46px;
+  justify-content: center;
+  width: auto;
+  height: 44px;
   flex-shrink: 0;
   white-space: nowrap;
 }
+.category-menu-toggle[data-nav-categories] { width: 44px; }
 .menu-symbol {
   display: inline-flex;
-  margin-right: 2px;
+  margin-right: 0;
 }
 .menu-symbol .icon {
-  width: 17px;
-  height: 17px;
+  width: 21px;
+  height: 21px;
 }
 .category-menu-toggle > .icon {
   width: 11px;
@@ -123,7 +126,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  padding-block: 28px 30px;
+  padding-block: 18px 20px;
   padding-right: 44px;
 }
 .category-menu-group {
@@ -177,7 +180,7 @@
 @media (max-width: 1279px) {
   .header-shell .header-main {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 64px 46px;
+    grid-template-rows: 52px 44px;
     column-gap: 20px;
     row-gap: 0;
     height: auto;
@@ -194,7 +197,7 @@
   .header-shell .main-nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    height: 46px;
+    height: 44px;
     justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: none;
@@ -208,7 +211,7 @@
 }
 @media (max-width: 760px) {
   .header-shell .header-main {
-    grid-template-rows: 64px 44px;
+    grid-template-rows: 52px 44px;
     column-gap: 8px;
   }
   .brand-logo {
@@ -262,7 +265,7 @@
 
 .coupon-strip { background: var(--olive); color: #fff; }
 .coupon-strip[hidden] { display: none; }
-.coupon-strip-inner { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; padding: 7px 30px; font-size: 12px; line-height: 1.5; }
+.coupon-strip-inner { min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; padding: 4px 30px; font-size: 12px; line-height: 1.5; }
 .coupon-strip strong { font-weight: 700; }
 .promotion-draft-label { display: inline-block; font-size: 10px; line-height: 1.5; border: 1px solid currentColor; border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
 .offer-open { font-size: 11px; border-left: 1px solid #ffffff60; padding-left: 12px; white-space: nowrap; }

@@ -54,7 +54,7 @@
       <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈">${logoImage}</a>
       <nav class="main-nav" aria-label="상품 카테고리">
       <div class="category-links">
-        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu"><span class="menu-symbol">${icon("menu")}</span>전체상품 ${icon("chevron")}</button>
+        <button class="category-menu-toggle" type="button" data-nav-categories aria-label="전체상품 메뉴" title="전체상품 메뉴" aria-expanded="false" aria-controls="category-menu"><span class="menu-symbol" aria-hidden="true">${icon("menu")}</span></button>
         <a data-collection="fw" href="products.html?collection=fw">신상품</a>
         <a data-collection="best" href="products.html?collection=best">베스트</a>
         <button class="category-menu-toggle" type="button" data-nav-seasons aria-expanded="false" aria-controls="season-menu">시즌 컬렉션 ${icon("chevron")}</button>
