@@ -36,8 +36,9 @@
   display: flex;
   align-items: center;
   width: 200px;
-  height: 44px;
+  height: 36px;
   flex-shrink: 0;
+  transform: translateY(-10px);
 }
 .brand-logo img {
   width: 100%;
@@ -216,7 +217,7 @@
   }
   .brand-logo {
     width: min(170px, 44vw);
-    height: 44px;
+    height: 32px;
   }
   .header-utility .utility-nav {
     gap: 12px;
