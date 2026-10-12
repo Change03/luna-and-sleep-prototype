@@ -517,15 +517,13 @@
     document.querySelector(".material-tiles").innerHTML = site.materialTiles.map((item) =>
       `<a href="${escapeHtml(item.href)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="600" height="400" loading="lazy"><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.english)}</small></span></a>`
     ).join("");
-    const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
-    document.querySelector(".campaign-track").innerHTML = site.hero.slides.map((slide, index) =>
-      `<article class="campaign-card campaign-${escapeHtml(slide.tone || "neutral")} ${slide.layout === "artwork" ? "campaign-artwork" : ""} ${slide.photoFit === "contain" ? "campaign-photo-contain" : ""}" data-campaign="${index}">
+    document.querySelector(".campaign-track").innerHTML = site.hero.slides.map((slide, index) => {
+      return `<article class="campaign-card" data-campaign="${index}">
         <a href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}">
           <picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth}" height="${slide.imageHeight}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'} draggable="false"></picture>
-          ${slide.layout === "artwork" ? "" : `<div class="campaign-copy"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><h2>${lines(slide.title)}</h2><p class="campaign-description">${escapeHtml(slide.description)}</p><span class="campaign-open" aria-hidden="true">${icon("arrow")}</span></div>`}
         </a>
-      </article>`
-    ).join("");
+      </article>`;
+    }).join("");
     document.querySelector(".category-tiles").innerHTML = site.categoryTiles
       .map(
         (item) =>
@@ -577,6 +575,7 @@
     let settleTimer;
     let playback;
     bar.max = String(count - 1);
+    bar.style.setProperty('--campaign-segment-width', `${100 / count}%`);
     function update() {
       current = modulo(Math.round(track.scrollLeft / stride()));
       bar.value = String(current);
