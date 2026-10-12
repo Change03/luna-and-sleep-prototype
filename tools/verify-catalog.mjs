@@ -80,6 +80,24 @@ for (const image of bannerManifest.files) {
   assert.equal(createHash("sha256").update(await readFile(path.join(root, image.file))).digest("hex"), image.sha256);
 }
 assert.ok(site.hero.slides.every((slide) => /^(product|products)\.html/.test(slide.href)));
+assert.equal(new Set(site.homeSeries.map((series) => series.id)).size, site.homeSeries.length);
+for (const series of site.homeSeries) {
+  assert.ok(series.label && series.title && series.products.length > 0);
+  await access(path.join(root, series.href.split("?")[0]));
+  assert.equal(new Set(series.products.map((item) => item.id)).size, series.products.length);
+  for (const item of series.products) {
+    assert.ok(ids.has(item.id), `시리즈의 상품을 찾을 수 없습니다: ${item.id}`);
+    assert.ok(item.tag && item.note);
+    if (item.image) {
+      await access(path.join(root, item.image));
+      assert.ok(item.alt);
+    }
+  }
+  if (series.texture) {
+    await access(path.join(root, series.texture.image));
+    assert.ok(ids.has(series.texture.productId));
+  }
+}
 assert.ok(site.hero.intervalMs >= 5000 && site.hero.intervalMs <= 7000);
 assert.equal(site.productRail.intervalMs, 0);
 assert.equal(products.filter((item) => item.channels.includes("homeshopping")).length, 12);

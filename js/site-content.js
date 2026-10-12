@@ -80,6 +80,88 @@ window.LUNA_SITE = {
       }
     ]
   },
+  "homeSeries": [
+    {
+      "id": "blankets",
+      "label": "극세사 담요",
+      "title": "같은 담요, 서로 다른 포근함",
+      "description": "양면의 촉감, 좋아하는 패턴, 아이를 위한 한 장까지.",
+      "href": "products.html?category=blanket",
+      "linkLabel": "담요 전체 보기",
+      "texture": {
+        "image": "assets/fw26/dual/texture-detail.jpg",
+        "alt": "밍크터치와 클라우드 극세사 원단을 가까이 본 모습",
+        "title": "두 가지 촉감을 한 장에",
+        "description": "듀얼터치의 양면 극세사를 가까이 만나보세요.",
+        "productId": "dual"
+      },
+      "products": [
+        {
+          "id": "dual",
+          "tag": "양면의 다른 촉감",
+          "note": "밍크터치와 클라우드 극세사를 앞뒤로.",
+          "image": "assets/fw26/dual/gallery-05.jpg",
+          "alt": "줄무늬 듀얼터치 담요를 소파에 펼치는 모습"
+        },
+        {
+          "id": "mink",
+          "tag": "패턴으로 더하는 포근함",
+          "note": "플라워·스칸디나비아·뜨왈 디자인의 3장 구성.",
+          "image": "assets/fw26/mink/gallery-01.jpg",
+          "alt": "침대에 펼친 세 가지 패턴의 양면 밍크극세사 담요"
+        },
+        {
+          "id": "cat-s06-02",
+          "tag": "아이를 위한 담요",
+          "note": "토끼와 당근 무늬의 아동용 극세사 담요."
+        }
+      ]
+    },
+    {
+      "id": "bedding",
+      "label": "이불·침구",
+      "title": "침실을 채우는 따뜻한 한 겹",
+      "description": "구스와 극세사, 나의 잠자리에 맞춰 골라보세요.",
+      "href": "products.html?group=bedding",
+      "linkLabel": "이불·침구 전체 보기",
+      "products": [
+        {
+          "id": "goose",
+          "tag": "구스 차렵이불",
+          "note": "차콜그레이 한 장에 취향에 맞는 컬러 한 장.",
+          "image": "assets/fw26/goose/gallery-01.jpg",
+          "alt": "모카베이지와 차콜그레이 구스 이불로 꾸민 침실"
+        },
+        {
+          "id": "microfiber",
+          "tag": "극세사 차렵이불",
+          "note": "스트라이프 패턴과 부드러운 극세사 원단."
+        }
+      ]
+    },
+    {
+      "id": "sofa",
+      "label": "소파패드",
+      "title": "거실에도 포근함을 더하세요",
+      "description": "소파 위 한 장으로 달라지는 우리 집의 분위기.",
+      "href": "products.html?category=sofa",
+      "linkLabel": "소파패드 전체 보기",
+      "products": [
+        {
+          "id": "sofa-winter",
+          "tag": "장모극세사",
+          "note": "소파패드 두 장과 다용도 멀티매트 한 장.",
+          "image": "assets/fw26/sofa-winter/gallery-03.jpg",
+          "alt": "소파와 바닥을 함께 꾸민 회색 장모극세사 패드"
+        },
+        {
+          "id": "cat-s09-04",
+          "tag": "코튼 와플",
+          "note": "와플 조직으로 표현한 소파 위의 편안함."
+        }
+      ]
+    }
+  ],
   "productRail": {
     "intervalMs": 0
   },
