@@ -16,6 +16,8 @@
   position: relative;
 }
 .footer-brand img {
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
   width: 220px;
   height: auto;
   object-fit: contain;
@@ -108,7 +110,7 @@
   min-height: 35px;
   padding-block: 5px;
   font-size: 13px;
-  color: #666a61;
+  color: var(--muted);
 }
 .category-menu a:hover,
 .category-menu a[aria-current="page"] {
@@ -182,7 +184,7 @@
 .season-menu .category-menu-inner { grid-template-columns: 1.25fr 2fr; }
 @media (max-width: 760px) { .season-menu .category-menu-inner { grid-template-columns: 1fr; } }
 
-.coupon-strip { background: #555e49; color: #fff; }
+.coupon-strip { background: var(--olive); color: #fff; }
 .coupon-strip[hidden] { display: none; }
 .coupon-strip-inner { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; padding: 7px 30px; font-size: 12px; line-height: 1.5; }
 .coupon-strip strong { font-weight: 700; }
@@ -190,25 +192,25 @@
 .offer-open { font-size: 11px; border-left: 1px solid #ffffff60; padding-left: 12px; white-space: nowrap; }
 .coupon-close { position: absolute; right: 0; top: 0; bottom: 0; width: 32px; display: grid; place-items: center; }
 .coupon-close .icon { width: 15px; height: 15px; }
-.offer-dialog { border: 0; padding: 0; margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; background: #f5f2eb; color: var(--ink); box-shadow: 0 20px 80px #0003; }
+.offer-dialog { border: 0; padding: 0; margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; background: var(--cream); color: var(--ink); box-shadow: 0 20px 80px #0003; }
 .offer-dialog::backdrop { background: #20231d70; }
 .offer-is-open { overflow: hidden; }
 .offer-close { position: absolute; top: 10px; right: 10px; z-index: 1; }
 .offer-heading { text-align: center; padding: 24px 42px 18px; }
-.offer-heading .promotion-draft-label { color: #757c69; margin-bottom: 14px; }
+.offer-heading .promotion-draft-label { color: var(--muted); margin-bottom: 14px; }
 .offer-heading .eyebrow { font-size: 10px; letter-spacing: 2px; margin-bottom: 7px; }
 .offer-heading h2 { font-size: 32px; font-weight: 500; margin: 0 0 6px; }
-.offer-heading > p:last-child { font-size: 13px; color: #64675f; }
+.offer-heading > p:last-child { font-size: 13px; color: var(--muted); }
 .offer-product { display: block; margin-inline: 36px; text-align: center; }
 .offer-product img { width: 100%; max-height: 240px; object-fit: contain; }
 .offer-product span { display: block; font-size: 14px; line-height: 1.6; margin-top: 12px; }
 .offer-copy { text-align: center; padding: 14px 36px 22px; }
 .offer-copy > strong { font-size: 22px; font-weight: 500; }
-.offer-copy p { font-size: 12px; line-height: 1.6; color: #72756c; margin: 8px 0 18px; }
+.offer-copy p { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 8px 0 18px; }
 .offer-copy .solid-button { width: 100%; min-height: 44px; }
-.offer-dismiss { display: flex; border-top: 1px solid #d9d9d0; background: #fff; }
+.offer-dismiss { display: flex; border-top: 1px solid var(--line); background: #fff; }
 .offer-dismiss button { flex: 1; min-height: 44px; font-size: 12px; }
-.offer-dismiss button + button { border-left: 1px solid #e6e6df; }
+.offer-dismiss button + button { border-left: 1px solid var(--line); }
 @media (max-width: 600px) {
   .coupon-strip-inner { font-size: 10px; gap: 6px; width: calc(100% - 20px); padding-left: 0; padding-right: 25px; flex-wrap: wrap; }
   .coupon-strip .promotion-draft-label { font-size: 8px; }

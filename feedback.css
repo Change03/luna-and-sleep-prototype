@@ -31,7 +31,7 @@
 .product-image-wrap,
 .md-grid .product-image-wrap {
   aspect-ratio: 1;
-  background: #f4f3ef;
+  background: var(--white);
 }
 .product-image {
   object-fit: contain;
@@ -80,7 +80,7 @@
 .color-caption,
 .product-colors-pending {
   font-size: 10px;
-  color: #969b8e;
+  color: var(--muted);
   line-height: 1.6;
   font-weight: 400;
 }
@@ -91,7 +91,7 @@
 .category-tiles img {
   aspect-ratio: 1;
   object-fit: contain;
-  background: #f4f3ef;
+  background: var(--white);
 }
 .category-tiles small {
   line-height: 1.6;
@@ -252,8 +252,8 @@ body[data-page="home"] .brand-photo img {
 }
 .variant-name {
   padding: 3px 6px;
-  background: #f4f3f0;
-  color: #73786b;
+  background: var(--warm-gray);
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.55;
 }
@@ -301,7 +301,7 @@ body[data-page="home"] .hero-split h2 {
 }
 body[data-page="home"] .hero-split .hero-description {
   font-size: 12px;
-  color: #707465;
+  color: var(--muted);
   word-break: keep-all;
 }
 .hero-split .hero-link {
@@ -371,13 +371,13 @@ body[data-page="home"] .category-section { margin-top: 90px; }
 .material-discovery { margin-top: 64px; }
 .material-discovery h3 { font-size: 24px; margin-bottom: 22px; font-weight: 600; }
 .material-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.material-tiles a { position: relative; display: block; overflow: hidden; aspect-ratio: 1.55; background: #f0efeb; }
+.material-tiles a { position: relative; display: block; overflow: hidden; aspect-ratio: 1.55; background: var(--warm-gray); }
 .material-tiles img { width: 100%; height: 100%; object-fit: cover; }
 .material-tiles a::after { content: ""; position: absolute; inset: 0; background: #20241f32; }
 .material-tiles a > span { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: white; text-shadow: 0 1px 8px #0008; }
 .material-tiles strong { font-size: 28px; font-weight: 600; }
 .material-tiles small { font-size: 12px; letter-spacing: 1.6px; }
-.texture-banner { margin-top: 90px; display: grid; grid-template-columns: 1.4fr 1fr; background: #eeece7; min-height: 360px; }
+.texture-banner { margin-top: 90px; display: grid; grid-template-columns: 1.4fr 1fr; background: var(--warm-gray); min-height: 360px; }
 .texture-banner > img { width: 100%; height: 360px; object-fit: cover; object-position: center; }
 .texture-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 36px 48px; gap: 18px; }
 .texture-copy > strong { font-size: clamp(28px, 3vw, 40px); line-height: 1.4; font-weight: 500; }

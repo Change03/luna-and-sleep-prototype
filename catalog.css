@@ -12,7 +12,7 @@
   display: block;
   height: clamp(260px, 23vw, 310px);
   overflow: hidden;
-  background: #eeece7;
+  background: var(--warm-gray);
 }
 
 .catalog-hero-image img {
@@ -53,7 +53,7 @@
 .catalog-editorial-note {
   font-size: 12px;
   line-height: 1.8;
-  color: #7d8074;
+  color: var(--muted);
   margin-top: 10px;
 }
 
