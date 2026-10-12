@@ -519,7 +519,7 @@
     ).join("");
     const lines = (text) => escapeHtml(text).replace(/\n/g, "<br>");
     document.querySelector(".campaign-track").innerHTML = site.hero.slides.map((slide, index) =>
-      `<article class="campaign-card campaign-${escapeHtml(slide.tone || "neutral")} ${slide.layout === "artwork" ? "campaign-artwork" : ""}" data-campaign="${index}">
+      `<article class="campaign-card campaign-${escapeHtml(slide.tone || "neutral")} ${slide.layout === "artwork" ? "campaign-artwork" : ""} ${slide.photoFit === "contain" ? "campaign-photo-contain" : ""}" data-campaign="${index}">
         <a href="${escapeHtml(slide.href)}" aria-label="${escapeHtml(slide.linkLabel)}">
           <picture>${slide.mobileImage ? `<source media="(max-width:760px)" srcset="${escapeHtml(slide.mobileImage)}">` : ""}<img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" width="${slide.imageWidth}" height="${slide.imageHeight}" ${index === 0 ? 'fetchpriority="high"' : 'loading="eager"'} draggable="false"></picture>
           ${slide.layout === "artwork" ? "" : `<div class="campaign-copy"><p class="eyebrow">${escapeHtml(slide.eyebrow)}</p><h2>${lines(slide.title)}</h2><p class="campaign-description">${escapeHtml(slide.description)}</p><span class="campaign-open" aria-hidden="true">${icon("arrow")}</span></div>`}
@@ -649,6 +649,7 @@
     });
     new ResizeObserver(() => {
       clearTimeout(settleTimer);
+      hero.style.setProperty('--campaign-viewport', `${track.clientWidth}px`);
       moveTo((count > 1 ? count : 0) + current, false);
       update();
     }).observe(track);

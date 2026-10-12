@@ -405,10 +405,10 @@ body[data-page="home"] .category-section { margin-top: 90px; }
 
 @media (max-width: 760px) { .home-featured .section-heading > div { width: 100%; } .home-featured .section-heading > .text-link { white-space: nowrap; flex-shrink: 0; width: auto; align-self: flex-start; } }
 .campaign-hero {
-  --campaign-gutter: clamp(20px, 5vw, 96px);
-  --campaign-gap: 20px;
-  --campaign-card-width: max(320px, 28vw);
-  padding-top: 22px;
+  --campaign-gap: 16px;
+  --campaign-card-width: calc((var(--campaign-viewport, 100vw) - 6 * var(--campaign-gap)) / 6);
+  --campaign-gutter: calc(var(--campaign-card-width) / 2 + var(--campaign-gap));
+  padding-top: 12px;
   overflow: hidden;
 }
 .campaign-track {
@@ -431,26 +431,28 @@ body[data-page="home"] .category-section { margin-top: 90px; }
   min-width: 0;
   aspect-ratio: 2 / 3;
   height: calc(var(--campaign-card-width) * 1.5);
-  border-radius: 24px;
+  border-radius: 18px;
   overflow: hidden;
   background: var(--warm-gray);
   scroll-snap-align: start;
 }
 .campaign-card > a { display: flex; height: 100%; flex-direction: column; }
 .campaign-card > a:focus-visible { outline-offset: -5px; }
-.campaign-card picture { display: block; height: var(--campaign-card-width); aspect-ratio: 1; flex-shrink: 0; }
-.campaign-card img { width: 100%; height: 100%; object-fit: contain; }
-.campaign-copy { position: relative; flex: 1; padding: 18px 26px; display: flex; flex-direction: column; justify-content: center; }
-.campaign-copy .eyebrow { font-size: 10px; letter-spacing: 1.7px; color: var(--muted); margin-bottom: 10px; }
-.campaign-copy h2 { font-size: clamp(25px, 2.1vw, 36px); font-weight: 500; line-height: 1.3; letter-spacing: -1.2px; }
-.campaign-description { margin-top: 12px; font-size: 13px; color: var(--muted); padding-right: 24px; word-break: keep-all; }
-.campaign-open { position: absolute; right: 26px; bottom: 26px; }
-.campaign-open .icon { width: 21px; }
+.campaign-card picture { display: block; height: calc(var(--campaign-card-width) * 5 / 6); aspect-ratio: 6 / 5; flex-shrink: 0; overflow: hidden; }
+.campaign-card img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.campaign-photo-contain img { object-fit: contain; object-position: center; }
+.campaign-copy { position: relative; flex: 1; min-height: 0; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+.campaign-copy .eyebrow { font-size: 8px; letter-spacing: 1px; color: var(--muted); margin-bottom: 7px; }
+.campaign-copy h2 { font-size: clamp(18px, 1.3vw, 25px); font-weight: 500; line-height: 1.3; letter-spacing: -.7px; }
+.campaign-description { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--muted); padding-right: 16px; word-break: keep-all; }
+.campaign-open { position: absolute; right: 16px; bottom: 16px; }
+.campaign-open .icon { width: 16px; }
 .campaign-warm { background: #eee8e2; }
 .campaign-light { background: var(--cream); }
 .campaign-artwork > a { height: 100%; }
 .campaign-artwork picture { aspect-ratio: auto; height: 100%; }
-.campaign-controls { margin: 14px var(--campaign-gutter) 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.campaign-artwork img { object-fit: contain; object-position: center; }
+.campaign-controls { margin: 8px var(--campaign-gutter) 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .campaign-caption { font-size: 12px; letter-spacing: .2px; color: var(--muted); }
 .campaign-caption strong { margin-left: 5px; color: var(--ink); font-weight: 500; }
 .campaign-navigation { display: flex; align-items: center; gap: 12px; }
@@ -466,11 +468,23 @@ body[data-page="home"] .category-section { margin-top: 90px; }
 .campaign-bar::-moz-range-thumb { width: 40px; height: 4px; border: 0; border-radius: 3px; background: var(--ink); }
 .texture-banner { border-radius: 24px; overflow: hidden; }
 .material-tiles a { border-radius: 16px; }
+@media (min-width: 1280px) and (max-width: 1500px) {
+  .campaign-copy { padding: 12px 14px; }
+  .campaign-copy .eyebrow { margin-bottom: 5px; font-size: 7px; }
+  .campaign-description { font-size: 10px; margin-top: 6px; }
+}
+@media (min-width: 761px) and (max-width: 1279px) {
+  .campaign-hero { --campaign-card-width: calc((var(--campaign-viewport, 100vw) - 4 * var(--campaign-gap)) / 4); }
+  .campaign-copy h2 { font-size: 20px; }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  .campaign-hero { --campaign-card-width: calc((var(--campaign-viewport, 100vw) - 3 * var(--campaign-gap)) / 3); }
+}
 @media (max-width: 760px) {
-  .campaign-hero { --campaign-gap: 14px; --campaign-gutter: 20px; --campaign-card-width: 82vw; padding-top: 16px; }
+  .campaign-hero { --campaign-gap: 12px; --campaign-card-width: calc(var(--campaign-viewport, 100vw) * .72); --campaign-gutter: calc((var(--campaign-viewport, 100vw) - var(--campaign-card-width)) / 2); padding-top: 10px; }
   .campaign-card { border-radius: 20px; }
   .campaign-copy { padding: 18px 22px 20px; }
-  .campaign-copy h2 { font-size: 24px; line-height: 1.25; }
+  .campaign-copy h2 { font-size: 22px; line-height: 1.25; }
   .campaign-copy .eyebrow { font-size: 9px; }
   .campaign-description { font-size: 12px; margin-top: 10px; }
   .campaign-open { right: 20px; bottom: 20px; }

@@ -77,6 +77,36 @@ window.LUNA_SITE = {
         "tone": "warm",
         "imageWidth": 1000,
         "imageHeight": 1000
+      },
+      {
+        "id": "microfiber",
+        "title": "하루의 끝을\n부드럽게 감싸다",
+        "eyebrow": "26FW · MICROFIBER",
+        "description": "극세사 차렵이불",
+        "linkLabel": "극세사 차렵이불 보기",
+        "image": "assets/catalog/cat-s03-03.webp",
+        "alt": "서로 다른 컬러의 스트라이프 극세사 침구",
+        "href": "product.html?id=microfiber",
+        "layout": "photo",
+        "photoFit": "contain",
+        "tone": "light",
+        "imageWidth": 1200,
+        "imageHeight": 675
+      },
+      {
+        "id": "cat-s10-02",
+        "title": "발끝까지 이어지는\n겨울의 온기",
+        "eyebrow": "WINTER · CARPET",
+        "description": "극세사 카페트",
+        "linkLabel": "극세사 카페트 보기",
+        "image": "assets/catalog/cat-s10-02.webp",
+        "alt": "밝은 거실에 펼친 분홍색 극세사 카페트",
+        "href": "product.html?id=cat-s10-02",
+        "layout": "photo",
+        "photoFit": "contain",
+        "tone": "warm",
+        "imageWidth": 1200,
+        "imageHeight": 1135
       }
     ]
   },
