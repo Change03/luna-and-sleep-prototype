@@ -5,7 +5,7 @@
   "description": "루나앤슬립 Figma 기반 홈페이지 초안",
   "scripts": {
     "dev": "node tools/server.mjs",
-    "check": "node --check js/site-content.js && node --check js/products.js && node --check js/fw26-products.js && node --check js/promotions.js && node --check js/layout.js && node --check js/app.js && node --check js/pages.js && node --check tools/server.mjs",
+    "check": "node --check js/site-content.js && node --check js/products.js && node --check js/fw26-products.js && node --check js/promotions.js && node --check js/layout.js && node --check js/series.js && node --check js/app.js && node --check js/pages.js && node --check tools/server.mjs",
     "verify": "node tools/verify-catalog.mjs",
     "build": "node tools/build-static.mjs"
   },

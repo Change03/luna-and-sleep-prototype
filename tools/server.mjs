@@ -32,6 +32,7 @@ const server = http.createServer(async (request, response) => {
         "navigation.css",
         "catalog.css",
         "feedback.css",
+        "series.css",
       ].includes(relativePath) ||
       relativePath.startsWith("assets/") ||
       relativePath.startsWith("js/");

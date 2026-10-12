@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="navigation.css" />
     <link rel="stylesheet" href="catalog.css" />
     <link rel="stylesheet" href="feedback.css" />
+    <link rel="stylesheet" href="series.css" />
     <!-- 콘텐츠와 상품 데이터를 먼저 읽고, 그 데이터를 쓰는 화면 기능을 뒤에서 불러옵니다. -->
     <script src="js/site-content.js" defer></script>
     <script src="js/products.js" defer></script>
@@ -25,6 +26,7 @@
     <script src="js/layout.js" defer></script>
     <script src="js/promotions.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/series.js" defer></script>
     <script src="js/pages.js" defer></script>
   </head>
   <body data-page="home" id="top">
@@ -74,10 +76,15 @@
         </div>
       </section>
 
-      <a class="texture-banner container" href="products.html?material=microfiber" aria-label="부드러움을 가까이, 극세사 상품 보기">
-        <img src="assets/fw26/dual/texture-detail.jpg" alt="듀얼터치 극세사 담요의 회색과 아이보리 원단을 가까이 본 모습" width="800" height="800" loading="lazy">
-        <span class="texture-copy"><span class="eyebrow">A SOFTER EVERYDAY</span><strong>부드러움을<br>더 가까이</strong><span>손끝에서 느껴지는 포근한 극세사.</span><span class="texture-link">극세사 상품 보기 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
-      </a>
+      <section class="series-section container" id="series" aria-labelledby="series-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">SHOP THE SERIES</p><h2 id="series-title">공간마다 다른 포근함</h2><p>장면으로 만나고, 취향에 맞게 골라보세요.</p></div>
+          <a class="text-link series-all" href="products.html?category=blanket">담요 전체 보기</a>
+        </div>
+        <div class="series-tabs" role="tablist" aria-label="추천 시리즈"></div>
+        <div class="series-panel" id="series-panel" role="tabpanel"></div>
+        <p class="sr-only series-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
 
       <section
         class="product-section container"
