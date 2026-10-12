@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   width: 280px;
-  height: 76px;
+  height: 60px;
   flex-shrink: 0;
 }
 .brand-logo img {
@@ -29,7 +29,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 58px;
+  height: 46px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -141,14 +141,14 @@
 @media (max-width: 760px) {
   .brand-logo {
     width: min(170px, 45vw);
-    height: 52px;
+    height: 44px;
   }
   .main-nav .category-links {
     gap: 24px;
     font-size: 12px;
   }
   .category-menu-toggle {
-    height: 50px;
+    height: 44px;
   }
   .category-menu-inner {
     grid-template-columns: 1fr 1fr;

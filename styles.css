@@ -131,7 +131,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 112px;
+  height: 88px;
 }
 .brand-logo {
   width: 108px;
@@ -145,7 +145,7 @@ button:disabled {
   display: flex;
   align-items: flex-end;
   flex-direction: column;
-  gap: 14px;
+  gap: 6px;
 }
 .utility-nav {
   display: flex;
@@ -185,7 +185,7 @@ button:disabled {
   border-bottom: 1px solid var(--line);
 }
 .main-nav {
-  height: 58px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -199,7 +199,7 @@ button:disabled {
   white-space: nowrap;
 }
 .main-nav a {
-  height: 58px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
   position: relative;
@@ -1205,7 +1205,7 @@ dialog::backdrop {
     width: calc(100% - 40px);
   }
   .header-main {
-    height: 83px;
+    height: 88px;
   }
   .brand-logo {
     width: 80px;
@@ -1236,7 +1236,7 @@ dialog::backdrop {
     display: none;
   }
   .main-nav {
-    height: 50px;
+    height: 44px;
     overflow-x: auto;
     justify-content: flex-start;
     width: 100%;
@@ -1251,7 +1251,7 @@ dialog::backdrop {
     font-size: 12px;
   }
   .main-nav a {
-    height: 50px;
+    height: 44px;
   }
   .hero {
     width: 100%;

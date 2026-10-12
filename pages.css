@@ -1,6 +1,6 @@
 /* 공통 헤더, 상품 카드, 목록·상세 화면의 기본 레이아웃을 보정합니다. */
 :root {
-  --header-height: 171px;
+  --header-height: 174px;
 }
 html {
   scroll-padding-top: calc(var(--header-height) + 24px);
@@ -795,8 +795,8 @@ body[data-page="brand"] {
 }
 @media (max-width: 760px) {
   .header-main {
-    height: 106px;
-    padding-top: 25px;
+    height: 88px;
+    padding-top: 20px;
     position: relative;
   }
   .utility-nav {
