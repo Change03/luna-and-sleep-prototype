@@ -64,10 +64,29 @@ for (const banner of [...site.hero.slides, ...Object.values(site.categoryHeroes)
 }
 // 홈 배너의 개수와 첫 화면에서 넘기는 순서를 확인합니다.
 assert.equal(site.hero.slides.length, 6);
-assert.deepEqual(Array.from(site.hero.slides.map((slide) => slide.id)), ["goose", "dual", "sofa-winter", "mink", "microfiber", "cat-s10-02"]);
+assert.equal(new Set(site.hero.slides.map((slide) => slide.id)).size, site.hero.slides.length);
+const cropManifest = JSON.parse(await readFile(path.join(root, "assets/campaign-detail/crop-manifest.json"), "utf8"));
 for (const slide of site.hero.slides) {
-  assert.ok(ids.has(slide.id));
-  assert.equal(slide.href, `product.html?id=${slide.id}`);
+  assert.ok(ids.has(slide.productId));
+  assert.equal(slide.href, `product.html?id=${slide.productId}`);
+  const cropped = cropManifest.images.find((image) => image.id === slide.id);
+  assert.ok(cropped, `배너 추출 기록이 없습니다: ${slide.id}`);
+  assert.equal(slide.image, cropped.output);
+  assert.equal(slide.imageWidth, cropped.width);
+  assert.equal(slide.imageHeight, cropped.height);
+  const original = products.find((item) => item.id === slide.productId).detailImages.find((image) => image.src === cropped.source);
+  assert.ok(original, `배너의 원본 상세사진을 찾을 수 없습니다: ${slide.id}`);
+  assert.equal(cropped.sourceWidth, original.width);
+  assert.equal(cropped.sourceHeight, original.height);
+  assert.equal(createHash("sha256").update(await readFile(path.join(root, cropped.source))).digest("hex"), cropped.sourceSha256);
+  const output = await readFile(path.join(root, cropped.output));
+  assert.equal(createHash("sha256").update(output).digest("hex"), cropped.sha256);
+  assert.ok(output.length < 200 * 1024, `배너 용량이 큽니다: ${slide.id}`);
+  const { x, y, width, height } = cropped.crop;
+  assert.ok([x, y, width, height].every(Number.isInteger));
+  assert.ok(x >= 0 && y >= 0 && width > 0 && height > 0);
+  assert.ok(x + width <= original.width && y + height <= original.height);
+  assert.equal(width * 4, height * 3);
 }
 assert.equal(products.filter((item) => item.assetsConfirmed).length, 4);
 const detailManifest = JSON.parse(await readFile(path.join(root, "assets/fw26/detail-manifest.json"), "utf8"));

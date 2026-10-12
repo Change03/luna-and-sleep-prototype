@@ -1,0 +1,119 @@
+{
+  "description": "공식 상세페이지 사진에서 자른 홈 배너. 원본은 변경하지 않았으며 색상·무늬 보정 없이 WebP 품질 92로 저장했습니다.",
+  "images": [
+    {
+      "id": "goose",
+      "productId": "goose",
+      "source": "assets/fw26/goose/detail-03.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 19795,
+      "sourceSha256": "4edc919b4538d6b7359b22363d445c8534d7b9adf31c705b4faa1af51226aed4",
+      "crop": {
+        "x": 100,
+        "y": 295,
+        "width": 540,
+        "height": 720
+      },
+      "output": "assets/campaign-detail/goose.webp",
+      "width": 540,
+      "height": 720,
+      "bytes": 71592,
+      "sha256": "a6f8637bfe31723215938be8f6f04ba0bfdcf4f38e0965accbc90f460c042f65"
+    },
+    {
+      "id": "dual",
+      "productId": "dual",
+      "source": "assets/fw26/dual/detail-01.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 19792,
+      "sourceSha256": "87400a452cc9776b8d8588e507181d8868570e515b16441d5fda44c1f1d9b3bd",
+      "crop": {
+        "x": 70,
+        "y": 120,
+        "width": 630,
+        "height": 840
+      },
+      "output": "assets/campaign-detail/dual.webp",
+      "width": 630,
+      "height": 840,
+      "bytes": 123350,
+      "sha256": "33da848a04688140ff4d0be8ad7afae21570647ec3cf8faedee2b9d4631cefa3"
+    },
+    {
+      "id": "sofa-winter",
+      "productId": "sofa-winter",
+      "source": "assets/fw26/sofa-winter/detail-01.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 21003,
+      "sourceSha256": "f221904d34c7c61d2be89e6c0205439600c257098e147a73ed9d199299c0d52b",
+      "crop": {
+        "x": 100,
+        "y": 4715,
+        "width": 564,
+        "height": 752
+      },
+      "output": "assets/campaign-detail/sofa-winter.webp",
+      "width": 564,
+      "height": 752,
+      "bytes": 115320,
+      "sha256": "29815d7a57eb05ed075a8eb26d90e19dce5e41763c66818074454a9c1465092a"
+    },
+    {
+      "id": "mink",
+      "productId": "mink",
+      "source": "assets/fw26/mink/detail-01.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 16117,
+      "sourceSha256": "4616f85d497ac965603a8d98887c5af6d50ac1a859e71b58ce048655f44e5e2a",
+      "crop": {
+        "x": 160,
+        "y": 20,
+        "width": 540,
+        "height": 720
+      },
+      "output": "assets/campaign-detail/mink.webp",
+      "width": 540,
+      "height": 720,
+      "bytes": 136420,
+      "sha256": "e7be3404862e9d717e866b94f512d610c46cbc7848c5989f15554f7d3ff89dc7"
+    },
+    {
+      "id": "goose-teal",
+      "productId": "goose",
+      "source": "assets/fw26/goose/detail-03.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 19795,
+      "sourceSha256": "4edc919b4538d6b7359b22363d445c8534d7b9adf31c705b4faa1af51226aed4",
+      "crop": {
+        "x": 100,
+        "y": 9605,
+        "width": 510,
+        "height": 680
+      },
+      "output": "assets/campaign-detail/goose-teal.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 63378,
+      "sha256": "53835e133d2bb0f883a383938945f439d1aa34d1468f63d019fb161fd142c24a"
+    },
+    {
+      "id": "mink-folded",
+      "productId": "mink",
+      "source": "assets/fw26/mink/detail-01.jpg",
+      "sourceWidth": 770,
+      "sourceHeight": 16117,
+      "sourceSha256": "4616f85d497ac965603a8d98887c5af6d50ac1a859e71b58ce048655f44e5e2a",
+      "crop": {
+        "x": 100,
+        "y": 942,
+        "width": 570,
+        "height": 760
+      },
+      "output": "assets/campaign-detail/mink-folded.webp",
+      "width": 570,
+      "height": 760,
+      "bytes": 104192,
+      "sha256": "3c04a696b13887752bc16f9d8fbc61efbf33655aff55370106c13278e6c13f68"
+    }
+  ]
+}
