@@ -1427,6 +1427,22 @@ body[data-page="brand"] {
 .product-rail-controls {
   margin-top: 18px;
 }
+.rail-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--white);
+}
+.rail-arrow .icon { width: 17px; height: 17px; }
+.rail-previous .icon { transform: rotate(180deg); }
+.rail-arrow:not(:disabled):hover { background: var(--cream); border-color: var(--ink); }
+.rail-arrow:disabled { opacity: 0.3; }
 .rail-bar-label {
   width: clamp(120px, 20vw, 240px);
   display: flex;

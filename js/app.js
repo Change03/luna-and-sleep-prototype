@@ -404,10 +404,12 @@
     track.setAttribute("aria-roledescription", "상품 슬라이드");
     const controls = document.createElement("div");
     controls.className = "product-rail-controls";
-    controls.innerHTML = `<label class="rail-bar-label"><span class="sr-only">${escapeHtml(title)} 가로 이동</span><input class="rail-bar" type="range" min="0" max="1000" value="0" aria-controls="${track.id}"></label><p class="sr-only" id="${track.id}-help">상품이나 아래 바를 잡고 좌우로 움직이세요. 방향키와 Home, End 키로도 이동할 수 있습니다.</p>`;
+    controls.innerHTML = `<button class="rail-arrow rail-previous" type="button" aria-label="${escapeHtml(title)} 이전 상품" aria-controls="${track.id}">${icon("chevron")}</button><label class="rail-bar-label"><span class="sr-only">${escapeHtml(title)} 가로 이동</span><input class="rail-bar" type="range" min="0" max="1000" value="0" aria-controls="${track.id}"></label><button class="rail-arrow rail-next" type="button" aria-label="${escapeHtml(title)} 다음 상품" aria-controls="${track.id}">${icon("chevron")}</button><p class="sr-only" id="${track.id}-help">좌우 버튼을 누르거나 상품과 아래 바를 잡고 움직이세요. 방향키와 Home, End 키로도 이동할 수 있습니다.</p>`;
     track.setAttribute("aria-describedby", `${track.id}-help`);
     track.after(controls);
     const bar = controls.querySelector("input");
+    const previousButton = controls.querySelector(".rail-previous");
+    const nextButton = controls.querySelector(".rail-next");
     const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
     const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
     const stride = () => cards[0].getBoundingClientRect().width + gap();
@@ -430,6 +432,8 @@
         "--thumb-size",
         `${Math.max(24, (bar.clientWidth * track.clientWidth) / track.scrollWidth)}px`,
       );
+      previousButton.disabled = track.scrollLeft <= 2;
+      nextButton.disabled = track.scrollLeft >= max - 2;
       controls.hidden = max < 2;
     };
     const move = (left, animated = true) =>
@@ -456,6 +460,12 @@
             site.productRail.intervalMs,
           )
         : null;
+    for (const [button, direction] of [[previousButton, -1], [nextButton, 1]]) {
+      button.addEventListener("click", () => {
+        move(track.scrollLeft + direction * stride() * visibleCount());
+        playback?.restart();
+      });
+    }
     bar.addEventListener("input", () => {
       move((maxScroll() * Number(bar.value)) / 1000, false);
       playback?.restart();
