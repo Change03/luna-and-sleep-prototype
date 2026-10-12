@@ -361,6 +361,9 @@ body[data-page="home"] .home-featured { padding-top: 56px; }
 body[data-page="home"] .section-heading h2 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.4; }
 body[data-page="home"] .section-heading p:not(.eyebrow) { font-size: 15px; }
 .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; max-width: 1120px; margin-inline: auto; }
+.featured-grid .product-image-wrap { aspect-ratio: 6 / 5; }
+.featured-grid .product-image { object-fit: cover; object-position: center bottom; }
+.featured-grid .product-save { margin-top: calc(100% * 5 / 6 + 12px); }
 .featured-grid .product-name { font-size: 19px; line-height: 1.55; }
 .featured-grid .product-brand { font-size: 12px; }
 .featured-grid .product-price { font-size: 14px; }
