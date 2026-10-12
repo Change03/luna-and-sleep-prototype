@@ -14,6 +14,7 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   </svg>`;
 
   const icon = (id) =>
@@ -43,42 +44,44 @@
 
   // 모든 페이지에 공통으로 보이는 상단 메뉴, 검색창, 카테고리 메뉴를 생성합니다.
   document.querySelector("#site-header").innerHTML = `${icons}
-    <div class="header-main container">
-      <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈">${logoImage}</a>
-      <div class="header-right">
+    <div class="header-shell">
+      <div class="header-utility container">
         <nav class="utility-nav" aria-label="회원 및 고객 메뉴">
           <a href="signup.html">회원가입</a><a href="login.html">로그인</a><a href="orders.html">주문조회</a><a href="recent.html">최근 본 상품</a><a href="customer.html">고객센터</a>
         </nav>
-        <div class="header-tools">
-          <button class="icon-button search-toggle" type="button" aria-label="상품 검색" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-search">${icon("search")}</button>
-          <a class="icon-button account-button" href="account.html" aria-label="마이페이지">${icon("user")}</a>
-          <a class="icon-button" href="favorites.html" aria-label="관심상품">${icon("heart")}</a>
-          <a class="icon-button" href="cart.html" aria-label="장바구니">${icon("bag")}</a>
-        </div>
       </div>
-    </div>
-    <div class="navigation-border"><nav class="main-nav container" aria-label="상품 카테고리">
+      <div class="header-main container">
+      <a class="brand-logo" href="index.html" aria-label="루나앤슬립 홈">${logoImage}</a>
+      <nav class="main-nav" aria-label="상품 카테고리">
       <div class="category-links">
-        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu">전체상품 ${icon("chevron")}</button>
+        <button class="category-menu-toggle" type="button" data-nav-categories aria-expanded="false" aria-controls="category-menu"><span class="menu-symbol">${icon("menu")}</span>전체상품 ${icon("chevron")}</button>
         <a data-collection="fw" href="products.html?collection=fw">신상품</a>
         <a data-collection="best" href="products.html?collection=best">베스트</a>
         <button class="category-menu-toggle" type="button" data-nav-seasons aria-expanded="false" aria-controls="season-menu">시즌 컬렉션 ${icon("chevron")}</button>
         <a data-collection="homeshopping" href="products.html?collection=homeshopping">홈쇼핑 상품</a>
         <a href="brand.html">브랜드 스토리</a>
       </div>
-    </nav>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-button search-toggle" type="button" aria-label="상품 검색" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-search">${icon("search")}</button>
+        <a class="icon-button account-button" href="account.html" aria-label="마이페이지">${icon("user")}</a>
+        <a class="icon-button" href="favorites.html" aria-label="관심상품">${icon("heart")}</a>
+        <a class="icon-button" href="cart.html" aria-label="장바구니">${icon("bag")}</a>
+      </div>
+      </div>
     <section class="category-menu" id="category-menu" aria-label="상품 카테고리 둘러보기" hidden>
       <div class="category-menu-inner container">
-        <div class="category-menu-intro"><p class="eyebrow">SHOP BY CATEGORY</p><h2>일상의 편안함을<br>찾아보세요.</h2><a class="category-menu-all" href="products.html">전체상품 보기 ${icon("arrow")}</a></div>
+        <nav class="category-menu-group" aria-label="쇼핑 메뉴"><h3>쇼핑하기</h3><a href="products.html">전체상품</a><a href="products.html?collection=fw">신상품 · 26FW</a><a href="products.html?collection=best">베스트</a><a href="products.html?collection=homeshopping">홈쇼핑 상품</a></nav>
         <nav class="category-menu-group" aria-label="Sleep 상품"><h3>Sleep</h3><a href="products.html?group=bedding">이불·침구</a><a href="products.html?category=pillow">베개</a><a href="products.html?category=pad">침대패드</a><a href="products.html?category=mattress">매트리스</a></nav>
         <nav class="category-menu-group" aria-label="Living 상품"><h3>Living</h3><a href="products.html?category=sofa">소파패드</a><a href="products.html?category=blanket">담요</a><a href="products.html?category=rug">카페트·매트</a><a href="products.html?category=lifestyle">생활소품</a></nav>
+        <nav class="category-menu-group" aria-label="소재별 상품"><h3>소재별 침구</h3><a href="products.html?material=cotton">순면</a><a href="products.html?material=microfiber">극세사</a><a href="products.html?material=cooling">냉감</a></nav>
         <button class="category-menu-close icon-button" type="button" aria-label="카테고리 닫기">${icon("close")}</button>
       </div>
     </section>
     <section class="category-menu season-menu" id="season-menu" aria-label="시즌 컬렉션 둘러보기" hidden>
       <div class="category-menu-inner container">
-        <div class="category-menu-intro"><p class="eyebrow">SEASON COLLECTION</p><h2>계절에 맞는 편안함</h2></div>
-        <nav class="category-menu-group" aria-label="시즌별 상품"><a href="products.html?collection=fw">가을·겨울 26FW</a><a href="products.html?category=winter">겨울 극세사</a><a href="products.html?category=cooling">여름 냉감</a></nav>
+        <nav class="category-menu-group" aria-label="가을·겨울 상품"><h3>가을·겨울</h3><a href="products.html?collection=fw">26FW 컬렉션</a><a href="products.html?category=winter">겨울 극세사</a><a href="products.html?category=blanket">포근한 담요</a></nav>
+        <nav class="category-menu-group" aria-label="여름 상품"><h3>여름</h3><a href="products.html?category=cooling">여름 냉감</a><a href="products.html?material=cotton">산뜻한 순면</a></nav>
         <button class="category-menu-close icon-button" type="button" aria-label="시즌 컬렉션 닫기">${icon("close")}</button>
       </div>
     </section></div>
