@@ -631,9 +631,6 @@ body:not([data-page="home"]) .site-footer {
   line-height: 2;
   color: var(--muted);
 }
-.references-page .product-price {
-  font-size: 12px;
-}
 body[data-page="brand"] {
   background: var(--cream);
 }

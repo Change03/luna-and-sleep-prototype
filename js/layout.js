@@ -98,7 +98,7 @@
     <div class="footer-main">
       <div class="footer-brand"><a href="index.html">${logoImage}</a><p>침실에서 거실까지, 일상에 편안함을.</p><p class="company-name">유통 · 주식회사 리빙룸</p></div>
       <div class="footer-service"><h3>Customer Care</h3><p class="footer-service-title">궁금한 점이 있으신가요?</p><p>상품과 이용에 관한 안내를 확인하세요.</p><a class="underlined-link" href="customer.html">고객센터</a></div>
-      <nav class="footer-links" aria-label="하단 메뉴"><h3>Explore</h3><a href="products.html">전체상품</a><a href="products.html?collection=fw">26FW 컬렉션</a><a href="recent.html">최근 본 상품</a><a href="references.html">소싱 참고 컬렉션</a></nav>
+      <nav class="footer-links" aria-label="하단 메뉴"><h3>Explore</h3><a href="products.html">전체상품</a><a href="products.html?collection=fw">26FW 컬렉션</a><a href="recent.html">최근 본 상품</a></nav>
     </div>
     <div class="footer-bottom"><span>© 2026 LUNA AND SLEEP.</span><span>화면 검토용 초안 · 상품 구성과 판매가는 확정 전입니다.</span></div>
   </div>`;

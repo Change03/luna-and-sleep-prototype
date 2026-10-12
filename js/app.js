@@ -3,10 +3,7 @@
   // 상품 데이터와 공통 기능을 준비합니다. 페이지별 본문 생성은 pages.js가 담당합니다.
   const site = window.LUNA_SITE;
   const products = window.LUNA_CATALOG;
-  const references = window.LUNA_REFERENCES || [];
-  const byId = new Map(
-    [...products, ...references].map((item) => [item.id, item]),
-  );
+  const byId = new Map(products.map((item) => [item.id, item]));
   const categoryNames = {
     all: "전체상품",
     cooling: "여름 냉감",
@@ -62,13 +59,11 @@
   }
   // 가격이 미정이거나 판매용이 아닌 상품에 알맞은 안내를 표시합니다.
   function priceLabel(product) {
-    if (product.referenceOnly) return "소싱 참고 · 판매 상품 아님";
     return Number.isFinite(product.price)
       ? `${product.price.toLocaleString("ko-KR")}원`
       : "판매가 준비 중";
   }
   function colorSwatches(product) {
-    if (product.referenceOnly) return "";
     if (product.variantNames?.length)
       return `<span class="product-variants"><span class="variant-caption">${escapeHtml(product.variantLabel)}</span><span class="variant-list">${product.variantNames.map((name) => `<span class="variant-name">${escapeHtml(name)}</span>`).join("")}</span></span>`;
     const confirmed =
@@ -89,7 +84,7 @@
         <span class="product-image-wrap"><img class="product-image" src="${escapeHtml(product.image)}" alt="${name}" width="600" height="600" loading="lazy">${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ""}</span>
         <span class="product-info"><span class="product-brand">${escapeHtml(categoryNames[product.category] || "리빙 컬렉션")}</span><span class="product-name">${name}</span><span class="product-price">${priceLabel(product)}</span>${colorSwatches(product)}</span>
       </a>
-      ${product.referenceOnly ? "" : `<button class="product-save" type="button" data-save="${product.id}" aria-label="${name} 관심상품" aria-pressed="${favorites.has(product.id)}">${icon("heart")}</button>`}
+      <button class="product-save" type="button" data-save="${product.id}" aria-label="${name} 관심상품" aria-pressed="${favorites.has(product.id)}">${icon("heart")}</button>
     </article>`;
   }
   // 상품의 기본 품목뿐 아니라 보조 분류와 겨울용 소재 태그도 검색합니다.
@@ -238,7 +233,6 @@
 
   window.Luna = {
     products,
-    references,
     byId,
     categoryNames,
     page,

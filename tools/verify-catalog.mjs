@@ -12,17 +12,18 @@ const context = vm.createContext({ window: {} });
 for (const file of ["js/site-content.js", "js/products.js", "js/fw26-products.js"]) {
   vm.runInContext(await readFile(path.join(root, file), "utf8"), context);
 }
-const { LUNA_CATALOG: products, LUNA_REFERENCES: references, LUNA_SITE: site, LUNA_SECTIONS: sections } = context.window;
+const { LUNA_CATALOG: products, LUNA_SITE: site, LUNA_SECTIONS: sections } = context.window;
 assert.equal(products.length, 54);
-assert.equal(references.length, 6);
-const ids = new Set([...products, ...references].map((item) => item.id));
-assert.equal(ids.size, 60);
+const sourceData = JSON.parse(await readFile(path.join(root, "assets/catalog-source-data.json"), "utf8"));
+assert.equal(sourceData.referenceOnlyEntries.length, 6);
+const ids = new Set(products.map((item) => item.id));
+assert.equal(ids.size, 54);
+assert.ok(products.every((item) => !item.referenceOnly));
 await access(path.join(root, site.brand.logo.src));
 assert.ok(site.brand.logo.width > 0 && site.brand.logo.height > 0);
-for (const item of [...products, ...references]) {
+for (const item of products) {
   await access(path.join(root, item.image));
   assert.ok(item.source.deck && item.source.slide && item.source.label);
-  if (item.referenceOnly) continue;
   assert.ok(Array.isArray(item.categories) && item.categories.length);
   assert.ok(Array.isArray(item.detailImages));
   for (const detail of item.detailImages) {
@@ -83,4 +84,4 @@ assert.ok(site.hero.intervalMs >= 5000 && site.hero.intervalMs <= 7000);
 assert.equal(site.productRail.intervalMs, 0);
 assert.equal(products.filter((item) => item.channels.includes("homeshopping")).length, 12);
 assert.equal(products.filter((item) => item.materialTags.includes("microfiber")).length, 16);
-console.log("검증 완료: 상품 54개·참고 6개, 26FW 공식 자료 4종·상세 순서·원본 해시, 사진·링크·겨울/홈쇼핑 분류·홈 구성.");
+console.log("검증 완료: 상품 54개·원문 보관 참고 6개, 26FW 공식 자료 4종·상세 순서·원본 해시, 사진·링크·겨울/홈쇼핑 분류·홈 구성.");

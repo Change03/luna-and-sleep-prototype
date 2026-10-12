@@ -3,7 +3,6 @@
   // URL과 data-page 값을 읽어 상품 목록·상세·검색 같은 본문을 생성합니다.
   const {
     products,
-    references,
     byId,
     categoryNames,
     page,
@@ -135,18 +134,15 @@
       document.title = "상품을 찾을 수 없습니다 | 루나앤슬립";
       return;
     }
-    if (!product.referenceOnly)
-      storeIds(
-        "luna-recent",
-        [
-          product.id,
-          ...readIds("luna-recent").filter((id) => id !== product.id),
-        ].slice(0, 24),
-      );
+    storeIds(
+      "luna-recent",
+      [
+        product.id,
+        ...readIds("luna-recent").filter((id) => id !== product.id),
+      ].slice(0, 24),
+    );
     const category = categoryNames[product.category] || "컬렉션";
-    const returnUrl = product.referenceOnly
-      ? "references.html"
-      : `products.html?category=${product.category}`;
+    const returnUrl = `products.html?category=${product.category}`;
     const similar = products
       .filter(
         (item) =>
@@ -173,17 +169,17 @@
       )
       .join("");
     main.innerHTML = `<div class="container product-page">
-      <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="${returnUrl}">${product.referenceOnly ? "소싱 참고 컬렉션" : category}</a><span>/</span><span>${escapeHtml(product.name)}</span></nav>
+      <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span>/</span><a href="${returnUrl}">${category}</a><span>/</span><span>${escapeHtml(product.name)}</span></nav>
       <div class="product-page-layout">${galleryMarkup}
       <section class="product-page-copy"><p class="eyebrow">${escapeHtml(category)}${product.collection === "26FW" ? " / 26FW" : ""}</p><h1>${escapeHtml(product.name)}</h1>${colorSwatches(product)}<p class="product-page-description">${escapeHtml(product.description)}</p>
-      <div class="detail-price"><span>${product.referenceOnly ? "구분" : "판매가"}</span><strong>${priceLabel(product)}</strong></div>
-      <p class="availability-note">${product.referenceOnly ? "상품 소싱과 디자인 검토를 위한 참고 이미지입니다. 현재 판매 상품이 아닙니다." : product.assetsConfirmed ? "구성과 규격은 아래 상세정보에서 확인하세요. 자사몰 판매가와 재고는 준비 중이며, 주문은 정식 판매 시작 후 이용할 수 있어요." : "상품의 색상·사이즈·판매 구성과 가격은 준비 중입니다. 주문은 정식 판매 시작 후 이용할 수 있어요."}</p>
-      <div class="purchase-actions">${product.referenceOnly ? `<a class="solid-button" href="references.html">참고 목록으로</a>` : `<button class="solid-button purchase-pending" type="button" disabled>판매 준비 중</button><button class="outline-button" type="button" data-save="${product.id}" data-detail-save aria-pressed="${favorites.has(product.id)}">${icon("heart")}<span>${favorites.has(product.id) ? "관심상품 저장됨" : "관심상품 저장"}</span></button>`}</div>
+      <div class="detail-price"><span>판매가</span><strong>${priceLabel(product)}</strong></div>
+      <p class="availability-note">${product.assetsConfirmed ? "구성과 규격은 아래 상세정보에서 확인하세요. 자사몰 판매가와 재고는 준비 중이며, 주문은 정식 판매 시작 후 이용할 수 있어요." : "상품의 색상·사이즈·판매 구성과 가격은 준비 중입니다. 주문은 정식 판매 시작 후 이용할 수 있어요."}</p>
+      <div class="purchase-actions"><button class="solid-button purchase-pending" type="button" disabled>판매 준비 중</button><button class="outline-button" type="button" data-save="${product.id}" data-detail-save aria-pressed="${favorites.has(product.id)}">${icon("heart")}<span>${favorites.has(product.id) ? "관심상품 저장됨" : "관심상품 저장"}</span></button></div>
       <p id="detail-status" class="detail-note" role="status"></p><a class="product-care-link" href="customer.html">상품 및 이용 안내</a></section></div>
       ${product.assetsConfirmed ? '<nav class="detail-section-links" aria-label="상세 안내 바로가기"><a href="#product-details">상품 상세</a><a href="#product-facts">상품 정보·배송 안내</a></nav>' : ""}
       <div class="product-information ${product.assetsConfirmed ? "has-official-details" : ""}"><section class="product-detail-section" id="product-details"><h2>${product.assetsConfirmed ? "상품 상세" : "상품 이야기"}</h2><p>${escapeHtml(product.description)}</p><div class="product-detail-gallery">${detailGallery}</div></section>
-      <section class="product-facts" id="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>상품 구성</dt><dd>${product.referenceOnly ? "소싱 참고용" : escapeHtml(product.providedSet || "상세 옵션 확정 후 안내")}</dd></div>${product.variantNames?.length ? `<div><dt>${escapeHtml(product.variantLabel)}</dt><dd>${product.variantNames.map(escapeHtml).join(" / ")}</dd></div>` : ""}${(product.facts || []).map((fact) => `<div><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}</dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
-      ${similar.length && !product.referenceOnly ? `<section class="related-products"><div class="section-heading"><div><p class="eyebrow">ALSO FOR YOUR SPACE</p><h2>함께 둘러보세요</h2></div><a class="text-link" href="${returnUrl}">컬렉션 더 보기</a></div><div class="product-grid">${similar.map(productCard).join("")}</div></section>` : ""}
+      <section class="product-facts" id="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>상품 구성</dt><dd>${escapeHtml(product.providedSet || "상세 옵션 확정 후 안내")}</dd></div>${product.variantNames?.length ? `<div><dt>${escapeHtml(product.variantLabel)}</dt><dd>${product.variantNames.map(escapeHtml).join(" / ")}</dd></div>` : ""}${(product.facts || []).map((fact) => `<div><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}</dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
+      ${similar.length ? `<section class="related-products"><div class="section-heading"><div><p class="eyebrow">ALSO FOR YOUR SPACE</p><h2>함께 둘러보세요</h2></div><a class="text-link" href="${returnUrl}">컬렉션 더 보기</a></div><div class="product-grid">${similar.map(productCard).join("")}</div></section>` : ""}
     </div>`;
     document.title = `${product.name} | 루나앤슬립`;
     let galleryRequest = 0;
@@ -335,11 +331,6 @@
     document.title = `${title} | 루나앤슬립`;
   }
 
-  // 소싱 참고 자료를 판매 상품과 구분해 별도 목록으로 표시합니다.
-  function renderReferences() {
-    main.innerHTML = `<div class="container references-page">${pageHeading("소싱 참고 컬렉션", "새로운 상품 구성을 검토하기 위한 참고 이미지입니다.", "SOURCING REFERENCES")}<p class="service-notice">아래 ${references.length}개 항목은 카탈로그의 소싱 참고 자료이며, 현재 판매 상품이 아닙니다.</p><div class="product-grid">${references.map(productCard).join("")}</div></div>`;
-  }
-
   // body의 data-page 값과 화면 생성 함수를 연결합니다.
   const renderers = {
     products: renderCatalog,
@@ -354,7 +345,6 @@
     orders: renderAccount,
     cart: renderAccount,
     policy: renderPolicy,
-    references: renderReferences,
   };
   renderers[page]?.();
   if (page === "favorites")
