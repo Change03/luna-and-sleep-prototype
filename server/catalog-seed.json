@@ -1,0 +1,2799 @@
+{
+  "products": [
+    {
+      "id": "cat-s03-01",
+      "name": "에어슬립 매트리스",
+      "brand": "루나앤슬립",
+      "category": "mattress",
+      "categories": [
+        "mattress"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "POE 소재를 사용한 매트리스입니다.",
+      "image": "assets/catalog/cat-s03-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 1,
+        "label": "[루나앤슬립] 에어슬립 매트리스",
+        "image": "ppt/media/image8.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "goose",
+      "name": "시그니처 구스 차렵이불 2장세트",
+      "brand": "루나앤슬립",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "차콜그레이에 선택 컬러 한 장을 더하는 구스 차렵이불 2장세트입니다.",
+      "image": "assets/fw26/goose/gallery-01.jpg",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 2,
+        "label": "[루나앤슬립] 시그니처 구스 차렵이불",
+        "image": "ppt/media/image9.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [
+        {
+          "src": "assets/fw26/goose/detail-01.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상세 안내 1",
+          "width": 770,
+          "height": 13656
+        },
+        {
+          "src": "assets/fw26/goose/detail-02.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상세 안내 2",
+          "width": 770,
+          "height": 14618
+        },
+        {
+          "src": "assets/fw26/goose/detail-03.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상세 안내 3",
+          "width": 770,
+          "height": 19795
+        }
+      ],
+      "bestRank": null,
+      "gallery": [
+        {
+          "src": "assets/fw26/goose/gallery-01.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상품 사진 1",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/goose/gallery-02.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상품 사진 2",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/goose/gallery-03.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상품 사진 3",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/goose/gallery-04.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상품 사진 4",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/goose/gallery-05.jpg",
+          "alt": "시그니처 구스 차렵이불 2장세트 상품 사진 5",
+          "width": 1000,
+          "height": 1000
+        }
+      ],
+      "providedSet": "차콜그레이 1장 + 선택 컬러 1장",
+      "variantLabel": "색상 구성",
+      "variantNames": [
+        "차콜그레이 + 모카베이지",
+        "차콜그레이 + 틸그린",
+        "차콜그레이 + 로즈우드"
+      ],
+      "facts": [
+        {
+          "label": "사이즈",
+          "value": "슈퍼싱글 SS 160×210cm / 퀸 Q 180×220cm / 슈퍼킹 SK 200×230cm"
+        },
+        {
+          "label": "소재",
+          "value": "230T 다운프루프 원단(폴리에스터 100%), 충전재 천연 거위털(깃털 100%)"
+        },
+        {
+          "label": "충전재 중량",
+          "value": "SS 1,200g / Q 1,500g / SK 1,800g (1장 기준)"
+        },
+        {
+          "label": "제조 정보",
+          "value": "(주)더하라 / 중국"
+        }
+      ],
+      "assetsConfirmed": true,
+      "assetSource": {
+        "batch": "26FW",
+        "sourceHtml": "[루나앤슬립] 시그니처 구스 차렵이불 2장세트/las_26fwsgntgoseeb2j.html",
+        "factsSource": "assets/fw26/goose/detail-02.jpg"
+      }
+    },
+    {
+      "id": "microfiber",
+      "name": "극세사 차렵이불",
+      "brand": "애끌리아",
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "스트라이프 패턴과 극세사 원단을 사용한 차렵이불입니다.",
+      "image": "assets/catalog/cat-s03-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 3,
+        "label": "[애끌리아] 극세사 차렵이불",
+        "image": "ppt/media/image13.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "dual",
+      "name": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+      "brand": "루나앤슬립",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "밍크터치와 클라우드 극세사 양면으로 구성한 아즈텍·폴라베어·스트라이프 블랭킷입니다.",
+      "image": "assets/fw26/dual/gallery-01.jpg",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 4,
+        "label": "[루나앤슬립] 듀얼터치 극세사 블랭킷",
+        "image": "ppt/media/image10.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [
+        {
+          "src": "assets/fw26/dual/detail-01.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상세 안내 1",
+          "width": 770,
+          "height": 19792
+        },
+        {
+          "src": "assets/fw26/dual/detail-02.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상세 안내 2",
+          "width": 770,
+          "height": 20035
+        }
+      ],
+      "bestRank": null,
+      "gallery": [
+        {
+          "src": "assets/fw26/dual/gallery-01.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상품 사진 1",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/dual/gallery-02.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상품 사진 2",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/dual/gallery-03.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상품 사진 3",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/dual/gallery-04.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상품 사진 4",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/dual/gallery-05.jpg",
+          "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종 상품 사진 5",
+          "width": 1000,
+          "height": 1000
+        }
+      ],
+      "providedSet": "블랭킷 1개 + 블랭킷 1개 + 블랭킷 1개",
+      "variantLabel": "디자인 구성",
+      "variantNames": [
+        "아즈텍",
+        "폴라베어",
+        "스트라이프"
+      ],
+      "facts": [
+        {
+          "label": "사이즈",
+          "value": "대형 150×200cm / 특대형 180×200cm / 점보특대형 200×230cm"
+        },
+        {
+          "label": "소재",
+          "value": "겉감 1 폴리에스터 100%(밍크터치 극세사), 겉감 2 폴리에스터 100%(클라우드 극세사)"
+        },
+        {
+          "label": "제조 정보",
+          "value": "중국 OEM"
+        }
+      ],
+      "assetsConfirmed": true,
+      "assetSource": {
+        "batch": "26FW",
+        "sourceHtml": "[루나앤슬립] 프리미엄 듀얼터치 극세사 블랭킷 3종/las_pmdtgssblk3j.html",
+        "factsSource": "assets/fw26/dual/detail-02.jpg"
+      }
+    },
+    {
+      "id": "sofa-winter",
+      "name": "목화솜 자수퀼팅 장모극세사 소파패드 1+1",
+      "brand": "루나앤슬립",
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "목화솜 충전재와 자수 퀼팅을 적용한 장모극세사 소파패드 세트입니다. 소파패드 2장과 다용도 멀티매트 1장으로 구성됩니다.",
+      "image": "assets/fw26/sofa-winter/gallery-01.jpg",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 5,
+        "label": "[루나앤슬립] 장모 극세사 소파패드",
+        "image": "ppt/media/image11.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [
+        {
+          "src": "assets/fw26/sofa-winter/detail-01.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상세 안내 1",
+          "width": 770,
+          "height": 21003
+        },
+        {
+          "src": "assets/fw26/sofa-winter/detail-02.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상세 안내 2",
+          "width": 770,
+          "height": 17050
+        }
+      ],
+      "bestRank": null,
+      "gallery": [
+        {
+          "src": "assets/fw26/sofa-winter/gallery-01.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상품 사진 1",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/sofa-winter/gallery-02.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상품 사진 2",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/sofa-winter/gallery-03.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상품 사진 3",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/sofa-winter/gallery-04.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상품 사진 4",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/sofa-winter/gallery-05.jpg",
+          "alt": "목화솜 자수퀼팅 장모극세사 소파패드 1+1 상품 사진 5",
+          "width": 1000,
+          "height": 1000
+        }
+      ],
+      "providedSet": "소파패드 1장 + 소파패드 1장 + 다용도 멀티매트 1장",
+      "variantLabel": "색상 구성",
+      "variantNames": [
+        "베이지 + 베이지",
+        "아이보리 + 아이보리",
+        "그레이 + 그레이"
+      ],
+      "facts": [
+        {
+          "label": "사이즈",
+          "value": "3인용 65×180cm / 3인용 와이드 90×180cm / 4인용 65×240cm / 4인용 와이드 90×240cm"
+        },
+        {
+          "label": "멀티매트",
+          "value": "40×60cm"
+        },
+        {
+          "label": "소재",
+          "value": "앞면 플란넬 극세사(폴리에스터 100%), 뒷면 미끄럼 방지 논슬립(폴리에스터 100%), 충전재 면 95% + 폴리에스터 5%"
+        },
+        {
+          "label": "제조 정보",
+          "value": "중국 OEM"
+        }
+      ],
+      "assetsConfirmed": true,
+      "assetSource": {
+        "batch": "26FW",
+        "sourceHtml": "[루나앤슬립] 목화솜 자수퀼팅 장모극세사 소파패드 1+1/las_26fwgsssfdmt.html",
+        "factsSource": "assets/fw26/sofa-winter/detail-01.jpg"
+      }
+    },
+    {
+      "id": "mink",
+      "name": "양면 밍크극세사 블랭킷 1+1+1 3장세트",
+      "brand": "애끌리아",
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "26FW",
+      "badge": "26FW",
+      "description": "플라워·스칸디나비아·뜨왈 디자인으로 구성한 양면 밍크극세사 블랭킷 3장세트입니다.",
+      "image": "assets/fw26/mink/gallery-01.jpg",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 3,
+        "position": 6,
+        "label": "[애끌리아] 양면 밍크 극세사 담요",
+        "image": "ppt/media/image12.jpeg"
+      },
+      "channelAsListed": null,
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [
+        {
+          "src": "assets/fw26/mink/detail-01.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상세 안내 1",
+          "width": 770,
+          "height": 16117
+        },
+        {
+          "src": "assets/fw26/mink/detail-02.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상세 안내 2",
+          "width": 770,
+          "height": 16925
+        }
+      ],
+      "bestRank": null,
+      "gallery": [
+        {
+          "src": "assets/fw26/mink/gallery-01.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상품 사진 1",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/mink/gallery-02.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상품 사진 2",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/mink/gallery-03.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상품 사진 3",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/mink/gallery-04.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상품 사진 4",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "assets/fw26/mink/gallery-05.jpg",
+          "alt": "양면 밍크극세사 블랭킷 1+1+1 3장세트 상품 사진 5",
+          "width": 1000,
+          "height": 1000
+        }
+      ],
+      "providedSet": "밍크 극세사 담요 3장",
+      "variantLabel": "디자인 구성",
+      "variantNames": [
+        "플라워",
+        "스칸디나비아",
+        "뜨왈"
+      ],
+      "facts": [
+        {
+          "label": "사이즈",
+          "value": "대형 150×200cm / 특대형 180×200cm / 점보특대형 200×230cm"
+        },
+        {
+          "label": "소재",
+          "value": "겉감 폴리에스터 100%(극세사), 안감 폴리에스터 100%(극세사)"
+        },
+        {
+          "label": "제조 정보",
+          "value": "중국 OEM"
+        }
+      ],
+      "assetsConfirmed": true,
+      "assetSource": {
+        "batch": "26FW",
+        "sourceHtml": "[루나앤슬립] 양면 밍크극세사 블랭킷 1+1+1 3장세트/las_mkgssbk3j.html",
+        "factsSource": "assets/fw26/mink/detail-01.jpg"
+      }
+    },
+    {
+      "id": "cat-s04-01",
+      "name": "냉감 패드 및 베개커버",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pad",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군에 소개된 패드와 베개커버입니다.",
+      "image": "assets/catalog/cat-s04-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 1,
+        "label": "냉감 패드 및 베개커버",
+        "image": "ppt/media/image16.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s04-02",
+      "name": "냉감 차렵이불",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군의 차렵이불입니다.",
+      "image": "assets/catalog/cat-s04-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 2,
+        "label": "냉감 차렵이불",
+        "image": "ppt/media/image15.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s04-03",
+      "name": "냉감 바디필로우",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군의 바디필로우입니다.",
+      "image": "assets/catalog/cat-s04-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 3,
+        "label": "냉감 바디필로우",
+        "image": "ppt/media/image14.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s04-04",
+      "name": "냉감 베개",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군에 소개된 베개입니다.",
+      "image": "assets/catalog/cat-s04-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 4,
+        "label": "냉감 베개",
+        "image": "ppt/media/image19.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s04-05",
+      "name": "냉감 목침베개",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군에 소개된 목침베개입니다.",
+      "image": "assets/catalog/cat-s04-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 5,
+        "label": "냉감 목침베개",
+        "image": "ppt/media/image18.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s04-06",
+      "name": "냉감 메시 방석",
+      "brand": null,
+      "category": "cooling",
+      "categories": [
+        "cooling",
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군에 소개된 메시 방석입니다.",
+      "image": "assets/catalog/cat-s04-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 4,
+        "position": 6,
+        "label": "냉감 메시 방석",
+        "image": "ppt/media/image17.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-01",
+      "name": "고주파 워싱 스프레드",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고주파 워싱 스프레드입니다.",
+      "image": "assets/catalog/cat-s05-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 1,
+        "label": "고주파 워싱 스프레드",
+        "image": "ppt/media/image20.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-02",
+      "name": "고주파 워싱 스프레드 3장 구성",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고주파 워싱 스프레드를 3장 구성으로 소개한 상품입니다.",
+      "image": "assets/catalog/cat-s05-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 2,
+        "label": "고주파 워싱 스프레드 3장 구성",
+        "image": "ppt/media/image25.jpg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-03",
+      "name": "냉감 차렵이불",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding",
+        "cooling"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군의 차렵이불입니다.",
+      "image": "assets/catalog/cat-s05-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 3,
+        "label": "냉감 차렵이불",
+        "image": "ppt/media/image22.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-04",
+      "name": "극세사 차렵이불",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "극세사 차렵이불입니다.",
+      "image": "assets/catalog/cat-s05-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 4,
+        "label": "극세사 차렵이불",
+        "image": "ppt/media/image21.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-05",
+      "name": "와플 극세사 차렵이불",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "와플 극세사 차렵이불입니다.",
+      "image": "assets/catalog/cat-s05-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 5,
+        "label": "와플 극세사 차렵이불",
+        "image": "ppt/media/image23.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s05-06",
+      "name": "니트 극세사 차렵이불",
+      "brand": null,
+      "category": "bedding",
+      "categories": [
+        "bedding"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "니트 극세사 차렵이불입니다.",
+      "image": "assets/catalog/cat-s05-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 5,
+        "position": 6,
+        "label": "니트 극세사 차렵이불",
+        "image": "ppt/media/image24.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-01",
+      "name": "양면 밍크 극세사 블랭킷",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "양면 밍크 극세사 블랭킷입니다.",
+      "image": "assets/catalog/cat-s06-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 1,
+        "label": "양면 밍크 극세사 블랭킷",
+        "image": "ppt/media/image31.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-02",
+      "name": "캐롯레빗 아동용 극세사 담요",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "캐롯레빗이라는 이름으로 소개된 아동용 극세사 담요입니다.",
+      "image": "assets/catalog/cat-s06-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 2,
+        "label": "캐롯레빗 아동용 극세사 담요",
+        "image": "ppt/media/image30.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-03",
+      "name": "극세사 담요 4종",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "극세사 담요를 4종으로 소개한 상품입니다.",
+      "image": "assets/catalog/cat-s06-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 3,
+        "label": "극세사 담요 4종",
+        "image": "ppt/media/image26.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-04",
+      "name": "킹덤 극세사 담요",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "킹덤 극세사 담요입니다.",
+      "image": "assets/catalog/cat-s06-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 4,
+        "label": "킹덤 극세사 담요",
+        "image": "ppt/media/image28.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-05",
+      "name": "인디안 극세사 담요",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "인디안 극세사 담요입니다.",
+      "image": "assets/catalog/cat-s06-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 5,
+        "label": "인디안 극세사 담요",
+        "image": "ppt/media/image32.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s06-06",
+      "name": "로즈부케 극세사 담요",
+      "brand": null,
+      "category": "blanket",
+      "categories": [
+        "blanket"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "로즈부케 극세사 담요입니다.",
+      "image": "assets/catalog/cat-s06-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 6,
+        "position": 6,
+        "label": "로즈부케 극세사 담요",
+        "image": "ppt/media/image29.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-01",
+      "name": "냉감 패드 및 베개커버",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad",
+        "cooling",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 상품군에 소개된 패드와 베개커버입니다.",
+      "image": "assets/catalog/cat-s07-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 1,
+        "label": "냉감 패드 및 베개커버",
+        "image": "ppt/media/image38.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-02",
+      "name": "볼륨 워싱 밴딩 패드",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "볼륨 워싱 밴딩 패드입니다.",
+      "image": "assets/catalog/cat-s07-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 2,
+        "label": "볼륨 워싱 밴딩 패드",
+        "image": "ppt/media/image33.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-03",
+      "name": "텐셀 아동용 패드",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "텐셀 아동용 패드입니다.",
+      "image": "assets/catalog/cat-s07-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 3,
+        "label": "텐셀 아동용 패드",
+        "image": "ppt/media/image35.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-04",
+      "name": "고밀도 워싱 순면 패드",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고밀도 워싱 순면 패드입니다.",
+      "image": "assets/catalog/cat-s07-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 4,
+        "label": "고밀도 워싱 순면 패드",
+        "image": "ppt/media/image34.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-05",
+      "name": "캐릭터 패드 및 베개커버",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad",
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "캐릭터 패드와 베개커버로 소개된 상품입니다.",
+      "image": "assets/catalog/cat-s07-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 5,
+        "label": "캐릭터 패드 및 베개커버",
+        "image": "ppt/media/image37.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s07-06",
+      "name": "극세사 패드",
+      "brand": null,
+      "category": "pad",
+      "categories": [
+        "pad"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "극세사 패드입니다.",
+      "image": "assets/catalog/cat-s07-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 7,
+        "position": 6,
+        "label": "극세사 패드",
+        "image": "ppt/media/image36.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-01",
+      "name": "숨쉬는 메모리폼 칩베개",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "메모리폼 칩을 사용한 베개로 소개된 상품입니다.",
+      "image": "assets/catalog/cat-s08-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 1,
+        "label": "숨쉬는 메모리폼 칩베개",
+        "image": "ppt/media/image43.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-02",
+      "name": "딥퍼 베개",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "딥퍼 베개입니다.",
+      "image": "assets/catalog/cat-s08-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 2,
+        "label": "딥퍼 베개",
+        "image": "ppt/media/image39.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-03",
+      "name": "메모리폼 베개",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "메모리폼 베개입니다.",
+      "image": "assets/catalog/cat-s08-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 3,
+        "label": "메모리폼 베개",
+        "image": "ppt/media/image40.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-04",
+      "name": "볼륨 워싱 밴딩 베개커버",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "볼륨 워싱 밴딩 베개커버입니다.",
+      "image": "assets/catalog/cat-s08-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 4,
+        "label": "볼륨 워싱 밴딩 베개커버",
+        "image": "ppt/media/image42.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-05",
+      "name": "냉감 베개커버",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow",
+        "cooling"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 베개커버입니다.",
+      "image": "assets/catalog/cat-s08-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 5,
+        "label": "냉감 베개커버",
+        "image": "ppt/media/image41.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s08-06",
+      "name": "베개솜",
+      "brand": null,
+      "category": "pillow",
+      "categories": [
+        "pillow"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "베개솜입니다.",
+      "image": "assets/catalog/cat-s08-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 8,
+        "position": 6,
+        "label": "베개솜",
+        "image": "ppt/media/image44.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-01",
+      "name": "워싱 소파패드 + 발매트",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "워싱 소파패드와 발매트로 소개된 상품입니다.",
+      "image": "assets/catalog/cat-s09-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 1,
+        "label": "워싱 소파패드 + 발매트",
+        "image": "ppt/media/image45.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-02",
+      "name": "냉감 소파패드",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa",
+        "cooling"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "냉감 소파패드입니다.",
+      "image": "assets/catalog/cat-s09-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 2,
+        "label": "냉감 소파패드",
+        "image": "ppt/media/image48.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "summer"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-03",
+      "name": "장모극세사 소파패드",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "장모극세사 소파패드입니다.",
+      "image": "assets/catalog/cat-s09-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 3,
+        "label": "장모극세사 소파패드",
+        "image": "ppt/media/image46.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-04",
+      "name": "코튼 와플 소파패드",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "코튼 와플 소파패드입니다.",
+      "image": "assets/catalog/cat-s09-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 4,
+        "label": "코튼 와플 소파패드",
+        "image": "ppt/media/image47.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-05",
+      "name": "고밀도 워싱 순면 소파패드",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고밀도 워싱 순면 소파패드입니다.",
+      "image": "assets/catalog/cat-s09-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 5,
+        "label": "고밀도 워싱 순면 소파패드",
+        "image": "ppt/media/image49.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s09-06",
+      "name": "목화솜 소파패드",
+      "brand": null,
+      "category": "sofa",
+      "categories": [
+        "sofa"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "목화솜 소파패드입니다.",
+      "image": "assets/catalog/cat-s09-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 9,
+        "position": 6,
+        "label": "목화솜 소파패드",
+        "image": "ppt/media/image50.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-01",
+      "name": "워싱 카페트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "워싱 카페트입니다.",
+      "image": "assets/catalog/cat-s10-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 1,
+        "label": "워싱 카페트",
+        "image": "ppt/media/image55.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-02",
+      "name": "극세사 카페트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "극세사 카페트입니다.",
+      "image": "assets/catalog/cat-s10-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 2,
+        "label": "극세사 카페트",
+        "image": "ppt/media/image56.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [
+        "microfiber"
+      ],
+      "seasons": [
+        "autumn",
+        "winter"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-03",
+      "name": "워싱 발매트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "워싱 발매트입니다.",
+      "image": "assets/catalog/cat-s10-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 3,
+        "label": "워싱 발매트",
+        "image": "ppt/media/image54.jpeg"
+      },
+      "channelAsListed": "홈쇼핑 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "homeshopping"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-04",
+      "name": "규조토 발매트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "규조토 발매트입니다.",
+      "image": "assets/catalog/cat-s10-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 4,
+        "label": "규조토 발매트",
+        "image": "ppt/media/image51.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-05",
+      "name": "터프팅 발매트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "터프팅 발매트입니다.",
+      "image": "assets/catalog/cat-s10-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 5,
+        "label": "터프팅 발매트",
+        "image": "ppt/media/image52.jpg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s10-06",
+      "name": "고밀도 워싱 순면 다용도매트",
+      "brand": null,
+      "category": "rug",
+      "categories": [
+        "rug"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고밀도 워싱 순면 다용도매트입니다.",
+      "image": "assets/catalog/cat-s10-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 10,
+        "position": 6,
+        "label": "고밀도 워싱 순면 다용도매트",
+        "image": "ppt/media/image53.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-01",
+      "name": "쿠션",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "쿠션입니다.",
+      "image": "assets/catalog/cat-s11-01.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 1,
+        "label": "쿠션",
+        "image": "ppt/media/image57.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-02",
+      "name": "메시 방석",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "메시 방석입니다.",
+      "image": "assets/catalog/cat-s11-02.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 2,
+        "label": "메시 방석",
+        "image": "ppt/media/image60.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-03",
+      "name": "빵빵이 방석",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "빵빵이 방석입니다.",
+      "image": "assets/catalog/cat-s11-03.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 3,
+        "label": "빵빵이 방석",
+        "image": "ppt/media/image59.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-04",
+      "name": "동물 인형",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "동물 인형입니다.",
+      "image": "assets/catalog/cat-s11-04.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 4,
+        "label": "동물 인형",
+        "image": "ppt/media/image58.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-05",
+      "name": "고양이 인형",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "고양이 인형입니다.",
+      "image": "assets/catalog/cat-s11-05.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 5,
+        "label": "고양이 인형",
+        "image": "ppt/media/image62.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    },
+    {
+      "id": "cat-s11-06",
+      "name": "인형 롱쿠션",
+      "brand": null,
+      "category": "lifestyle",
+      "categories": [
+        "lifestyle"
+      ],
+      "collection": "",
+      "badge": "",
+      "description": "인형 롱쿠션입니다.",
+      "image": "assets/catalog/cat-s11-06.webp",
+      "price": null,
+      "referenceOnly": false,
+      "source": {
+        "deck": "리빙룸 제품 카탈로그",
+        "slide": 11,
+        "position": 6,
+        "label": "인형 롱쿠션",
+        "image": "ppt/media/image61.jpeg"
+      },
+      "channelAsListed": "온라인 판매",
+      "storeBrand": "루나앤슬립",
+      "materialTags": [],
+      "seasons": [
+        "all"
+      ],
+      "channels": [
+        "online"
+      ],
+      "colors": {
+        "status": "pending",
+        "items": []
+      },
+      "detailImages": [],
+      "bestRank": null
+    }
+  ],
+  "site": {
+    "version": "content-26fw",
+    "promotions": {
+      "enabled": true,
+      "couponAmountLabel": "0000",
+      "productName": "시그니처 구스 차렵이불 2장세트",
+      "productImage": "assets/fw26/goose/gallery-01.jpg",
+      "productHref": "product.html?id=goose"
+    },
+    "brand": {
+      "name": "루나앤슬립",
+      "logo": {
+        "src": "assets/logo-horizontal.jpg",
+        "alt": "LUNA AND SLEEP",
+        "width": 2327,
+        "height": 405
+      }
+    },
+    "hero": {
+      "intervalMs": 6500,
+      "slides": [
+        {
+          "id": "goose",
+          "productId": "goose",
+          "title": "차콜 침구와 함께하는 휴식",
+          "linkLabel": "구스 차렵이불 세트 보기",
+          "image": "assets/campaign-detail/goose.webp",
+          "alt": "침대에서 책을 읽으며 차콜 구스 이불을 덮은 모습",
+          "imageWidth": 540,
+          "imageHeight": 720,
+          "href": "product.html?id=goose"
+        },
+        {
+          "id": "dual",
+          "productId": "dual",
+          "title": "듀얼터치 담요의 포근함",
+          "linkLabel": "듀얼터치 블랭킷 보기",
+          "image": "assets/campaign-detail/dual.webp",
+          "alt": "북극곰 무늬 듀얼터치 담요를 안고 있는 모습",
+          "imageWidth": 630,
+          "imageHeight": 840,
+          "href": "product.html?id=dual"
+        },
+        {
+          "id": "sofa-winter",
+          "productId": "sofa-winter",
+          "title": "소파에 더하는 부드러움",
+          "linkLabel": "장모극세사 소파패드 보기",
+          "image": "assets/campaign-detail/sofa-winter.webp",
+          "alt": "쿠션과 찻잔이 놓인 소파 위 베이지·회색 극세사 패드",
+          "imageWidth": 564,
+          "imageHeight": 752,
+          "href": "product.html?id=sofa-winter"
+        },
+        {
+          "id": "mink",
+          "productId": "mink",
+          "title": "패턴으로 채우는 침실",
+          "linkLabel": "양면 밍크극세사 블랭킷 보기",
+          "image": "assets/campaign-detail/mink.webp",
+          "alt": "꽃무늬 네이비 밍크 담요를 펼쳐 놓은 침실",
+          "imageWidth": 540,
+          "imageHeight": 720,
+          "href": "product.html?id=mink"
+        },
+        {
+          "id": "goose-teal",
+          "productId": "goose",
+          "title": "틸그린 구스의 편안함",
+          "linkLabel": "틸그린 구스 차렵이불 보기",
+          "image": "assets/campaign-detail/goose-teal.webp",
+          "alt": "틸그린 구스 이불을 안고 침대에 기대어 있는 모습",
+          "imageWidth": 510,
+          "imageHeight": 680,
+          "href": "product.html?id=goose"
+        },
+        {
+          "id": "mink-folded",
+          "productId": "mink",
+          "title": "세 가지 패턴의 담요",
+          "linkLabel": "밍크 블랭킷 3장세트 보기",
+          "image": "assets/campaign-detail/mink-folded.webp",
+          "alt": "책과 찻잔 옆에 세 가지 패턴의 담요를 접어 놓은 모습",
+          "imageWidth": 570,
+          "imageHeight": 760,
+          "href": "product.html?id=mink"
+        }
+      ]
+    },
+    "homeSeries": [
+      {
+        "id": "blankets",
+        "label": "극세사 담요",
+        "title": "같은 담요, 서로 다른 포근함",
+        "description": "양면의 촉감, 좋아하는 패턴, 아이를 위한 한 장까지.",
+        "href": "products.html?category=blanket",
+        "linkLabel": "담요 전체 보기",
+        "texture": {
+          "image": "assets/fw26/dual/texture-detail.jpg",
+          "alt": "밍크터치와 클라우드 극세사 원단을 가까이 본 모습",
+          "title": "두 가지 촉감을 한 장에",
+          "description": "듀얼터치의 양면 극세사를 가까이 만나보세요.",
+          "productId": "dual"
+        },
+        "products": [
+          {
+            "id": "dual",
+            "tag": "양면의 다른 촉감",
+            "note": "밍크터치와 클라우드 극세사를 앞뒤로.",
+            "image": "assets/fw26/dual/gallery-05.jpg",
+            "alt": "줄무늬 듀얼터치 담요를 소파에 펼치는 모습"
+          },
+          {
+            "id": "mink",
+            "tag": "패턴으로 더하는 포근함",
+            "note": "플라워·스칸디나비아·뜨왈 디자인의 3장 구성.",
+            "image": "assets/fw26/mink/gallery-01.jpg",
+            "alt": "침대에 펼친 세 가지 패턴의 양면 밍크극세사 담요"
+          },
+          {
+            "id": "cat-s06-02",
+            "tag": "아이를 위한 담요",
+            "note": "토끼와 당근 무늬의 아동용 극세사 담요."
+          }
+        ]
+      },
+      {
+        "id": "bedding",
+        "label": "이불·침구",
+        "title": "침실을 채우는 따뜻한 한 겹",
+        "description": "구스와 극세사, 나의 잠자리에 맞춰 골라보세요.",
+        "href": "products.html?group=bedding",
+        "linkLabel": "이불·침구 전체 보기",
+        "products": [
+          {
+            "id": "goose",
+            "tag": "구스 차렵이불",
+            "note": "차콜그레이 한 장에 취향에 맞는 컬러 한 장.",
+            "image": "assets/fw26/goose/gallery-01.jpg",
+            "alt": "모카베이지와 차콜그레이 구스 이불로 꾸민 침실"
+          },
+          {
+            "id": "microfiber",
+            "tag": "극세사 차렵이불",
+            "note": "스트라이프 패턴과 부드러운 극세사 원단."
+          }
+        ]
+      },
+      {
+        "id": "sofa",
+        "label": "소파패드",
+        "title": "거실에도 포근함을 더하세요",
+        "description": "소파 위 한 장으로 달라지는 우리 집의 분위기.",
+        "href": "products.html?category=sofa",
+        "linkLabel": "소파패드 전체 보기",
+        "products": [
+          {
+            "id": "sofa-winter",
+            "tag": "장모극세사",
+            "note": "소파패드 두 장과 다용도 멀티매트 한 장.",
+            "image": "assets/fw26/sofa-winter/gallery-03.jpg",
+            "alt": "소파와 바닥을 함께 꾸민 회색 장모극세사 패드"
+          },
+          {
+            "id": "cat-s09-04",
+            "tag": "코튼 와플",
+            "note": "와플 조직으로 표현한 소파 위의 편안함."
+          }
+        ]
+      }
+    ],
+    "productRail": {
+      "intervalMs": 0
+    },
+    "categoryHeroes": {
+      "all": {
+        "title": "전체상품",
+        "eyebrow": "ALL COLLECTIONS",
+        "description": "침실에서 거실까지, 일상의 편안함을 채우는 선택.",
+        "image": "assets/brand-living.webp",
+        "mobileImage": null,
+        "alt": "햇살이 드는 편안한 거실",
+        "position": "center 55%"
+      },
+      "sleep": {
+        "title": "Sleep",
+        "eyebrow": "A GOOD NIGHT",
+        "description": "이불부터 베개까지, 하루의 끝을 포근하게.",
+        "image": "assets/fw26/goose/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "시그니처 구스 차렵이불 2장세트",
+        "position": "center",
+        "fit": "contain"
+      },
+      "bedding": {
+        "title": "이불·침구",
+        "eyebrow": "FOR YOUR BEDROOM",
+        "description": "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
+        "image": "assets/fw26/goose/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "시그니처 구스 차렵이불 2장세트",
+        "position": "center",
+        "fit": "contain"
+      },
+      "pillow": {
+        "title": "베개",
+        "eyebrow": "REST YOUR HEAD",
+        "description": "편안한 밤을 위한 베개와 베개커버.",
+        "image": "assets/fw26/pillow/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "취향대로 골라 베는 맞춤 베개 10종",
+        "position": "center",
+        "fit": "contain"
+      },
+      "pad": {
+        "title": "침대패드",
+        "eyebrow": "LAYER YOUR COMFORT",
+        "description": "잠자리에 부드럽게 더하는 한 겹.",
+        "image": "assets/catalog/cat-s07-02.webp",
+        "mobileImage": null,
+        "alt": "차곡차곡 쌓인 워싱 침대패드",
+        "position": "center 55%"
+      },
+      "mattress": {
+        "title": "매트리스",
+        "eyebrow": "A PLACE TO REST",
+        "description": "휴식이 시작되는 자리.",
+        "image": "assets/mattress-air.webp",
+        "mobileImage": null,
+        "alt": "밝은 침실의 매트리스",
+        "position": "center 55%"
+      },
+      "living": {
+        "title": "Living",
+        "eyebrow": "EVERYDAY LIVING",
+        "description": "함께 머무는 공간에 편안함을 더하세요.",
+        "image": "assets/brand-living.webp",
+        "mobileImage": null,
+        "alt": "포근한 소품과 소파가 놓인 거실",
+        "position": "center 55%"
+      },
+      "sofa": {
+        "title": "소파패드",
+        "eyebrow": "A SOFTER LIVING ROOM",
+        "description": "머무는 자리를 포근하게 감싸는 한 겹.",
+        "image": "assets/fw26/sofa-winter/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "장모극세사 소파패드 1+1",
+        "position": "center",
+        "fit": "contain"
+      },
+      "blanket": {
+        "title": "담요",
+        "eyebrow": "WRAP YOUR EVERYDAY",
+        "description": "가볍게 덮고, 오래 머무는 포근함.",
+        "image": "assets/fw26/dual/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+        "position": "center",
+        "fit": "contain"
+      },
+      "rug": {
+        "title": "카페트·매트",
+        "eyebrow": "COMFORT UNDERFOOT",
+        "description": "발끝부터 달라지는 우리 집의 온기.",
+        "image": "assets/catalog/cat-s10-01.webp",
+        "mobileImage": null,
+        "alt": "소파 앞에 놓인 워싱 카페트",
+        "position": "center 72%"
+      },
+      "lifestyle": {
+        "title": "생활소품",
+        "eyebrow": "LITTLE THINGS, EVERY DAY",
+        "description": "일상에 자연스럽게 스며드는 작은 편안함.",
+        "image": "assets/catalog/cat-s11-01.webp",
+        "mobileImage": null,
+        "alt": "쿠션을 더한 거실",
+        "position": "center 55%"
+      },
+      "cooling": {
+        "title": "여름 냉감",
+        "eyebrow": "SUMMER COMFORT",
+        "description": "산뜻한 여름의 쉼을 위한 냉감 컬렉션.",
+        "image": "assets/cooling-detail.webp",
+        "mobileImage": null,
+        "alt": "푸른 냉감 침구",
+        "position": "center 55%"
+      },
+      "winter": {
+        "title": "겨울 극세사",
+        "eyebrow": "WINTER TEXTURES",
+        "description": "부드러운 감촉으로 채우는 포근한 계절.",
+        "image": "assets/fw26/mink/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "양면 밍크극세사 블랭킷 3장세트",
+        "position": "center",
+        "fit": "contain"
+      },
+      "fw": {
+        "title": "26FW",
+        "eyebrow": "A WARMER SEASON",
+        "description": "침실부터 거실까지, 새 계절의 포근함을 만나보세요.",
+        "image": "assets/fw26/goose/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "시그니처 구스 차렵이불 2장세트",
+        "position": "center",
+        "fit": "contain"
+      },
+      "best": {
+        "title": "BEST",
+        "eyebrow": "SEASONAL PICKS",
+        "description": "포근한 계절을 위한 추천 상품.",
+        "image": "assets/fw26/dual/banner-wide.jpg",
+        "mobileImage": null,
+        "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+        "position": "center",
+        "note": "판매 순위가 아닌 시즌 추천 상품입니다.",
+        "fit": "contain"
+      },
+      "homeshopping": {
+        "title": "홈쇼핑",
+        "eyebrow": "ON AIR COLLECTION",
+        "description": "홈쇼핑으로 소개한 침구와 리빙 컬렉션.",
+        "image": "assets/sofa-cotton.webp",
+        "mobileImage": null,
+        "alt": "거실 소파 위에 놓인 패드",
+        "position": "center 55%",
+        "note": "카탈로그의 홈쇼핑 판매 표기 상품을 모았습니다. 방송 일정과 판매 구성은 별도 안내 예정입니다."
+      }
+    },
+    "categoryTiles": [
+      {
+        "key": "bedding",
+        "title": "이불·침구",
+        "eyebrow": "FOR YOUR BEDROOM",
+        "description": "차곡차곡 더하는 포근함, 매일의 잠자리를 위해.",
+        "image": "assets/fw26/goose/gallery-01.jpg",
+        "mobileImage": null,
+        "alt": "시그니처 구스 차렵이불 2장세트",
+        "position": "center 55%",
+        "href": "products.html?group=bedding"
+      },
+      {
+        "key": "sofa",
+        "title": "소파패드",
+        "eyebrow": "A SOFTER LIVING ROOM",
+        "description": "머무는 자리를 포근하게 감싸는 한 겹.",
+        "image": "assets/fw26/sofa-winter/gallery-01.jpg",
+        "mobileImage": null,
+        "alt": "장모극세사 소파패드 1+1",
+        "position": "center 62%",
+        "href": "products.html?category=sofa"
+      },
+      {
+        "key": "blanket",
+        "title": "담요",
+        "eyebrow": "WRAP YOUR EVERYDAY",
+        "description": "가볍게 덮고, 오래 머무는 포근함.",
+        "image": "assets/fw26/dual/gallery-01.jpg",
+        "mobileImage": null,
+        "alt": "프리미엄 듀얼터치 극세사 블랭킷 3종",
+        "position": "center 55%",
+        "href": "products.html?category=blanket"
+      },
+      {
+        "key": "rug",
+        "title": "카페트·매트",
+        "eyebrow": "COMFORT UNDERFOOT",
+        "description": "발끝부터 달라지는 우리 집의 온기.",
+        "image": "assets/catalog/cat-s10-01.webp",
+        "mobileImage": null,
+        "alt": "소파 앞에 놓인 워싱 카페트",
+        "position": "center 72%",
+        "href": "products.html?category=rug"
+      }
+    ],
+    "materialTiles": [
+      {
+        "id": "cotton",
+        "title": "순면",
+        "english": "COTTON",
+        "image": "assets/catalog/cat-s07-04.webp",
+        "alt": "고밀도 워싱 순면 패드",
+        "href": "products.html?material=cotton"
+      },
+      {
+        "id": "microfiber",
+        "title": "극세사",
+        "english": "MICROFIBER",
+        "image": "assets/fw26/dual/texture-detail.jpg",
+        "alt": "듀얼터치 담요의 부드러운 극세사 원단",
+        "href": "products.html?material=microfiber"
+      },
+      {
+        "id": "cooling",
+        "title": "냉감",
+        "english": "COOLING",
+        "image": "assets/catalog/cat-s04-01.webp",
+        "alt": "냉감 패드와 베개커버",
+        "href": "products.html?material=cooling"
+      }
+    ],
+    "bestProductIds": [
+      "goose",
+      "dual",
+      "sofa-winter",
+      "mink",
+      "microfiber",
+      "cat-s05-05",
+      "cat-s09-03",
+      "cat-s10-02"
+    ],
+    "colorPreviews": {},
+    "productSections": {
+      "best": [
+        "goose",
+        "dual",
+        "sofa-winter",
+        "mink",
+        "microfiber",
+        "cat-s05-05",
+        "cat-s09-03",
+        "cat-s10-02"
+      ],
+      "season": [
+        "goose",
+        "dual",
+        "sofa-winter",
+        "mink",
+        "microfiber",
+        "cat-s03-01"
+      ],
+      "md": [
+        "cat-s05-05",
+        "cat-s05-06",
+        "cat-s06-01",
+        "cat-s09-03",
+        "cat-s10-02",
+        "cat-s07-06",
+        "cat-s06-04",
+        "cat-s05-04"
+      ]
+    }
+  }
+}
