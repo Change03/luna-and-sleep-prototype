@@ -8,3 +8,10 @@ Thumbs.db
 
 dist/
 .sites-runtime/
+
+.wrangler/
+.vinext/
+.next/
+.dev.vars*
+public/
+*.tsbuildinfo
