@@ -254,83 +254,6 @@
     main.innerHTML = `<div class="container saved-page">${pageHeading(isFavorites ? "관심상품" : "최근 본 상품", isFavorites ? "마음에 담아둔 편안함. 이 브라우저에 저장한 상품이에요." : "최근에 살펴본 상품을 다시 만나보세요.", "YOUR COLLECTION")}<div class="catalog-toolbar" id="product-results"><p>${selected.length}개의 상품</p><a href="products.html" class="text-link">계속 둘러보기</a></div>${selected.length ? `<div class="product-grid">${paging.items.map(productCard).join("")}</div>${paginationLinks(paging)}` : emptyState(isFavorites ? "아직 저장한 상품이 없어요" : "아직 살펴본 상품이 없어요", isFavorites ? "상품의 하트 버튼을 눌러 취향을 모아보세요." : "컬렉션에서 마음에 드는 상품을 확인해보세요.")}</div>`;
   }
 
-  // 확정되지 않은 고객센터 운영 정책은 실제 약속처럼 보이지 않게 안내합니다.
-  function renderCustomer() {
-    const topic = params.get("topic") || "all";
-    const faqs = [
-      {
-        id: "shopping",
-        question: "지금 상품을 주문할 수 있나요?",
-        answer:
-          "현재는 공식 브랜드몰 화면을 검토하는 단계입니다. 상품 가격과 옵션이 준비되면 주문과 결제 서비스를 제공할 예정이에요.",
-      },
-      {
-        id: "delivery",
-        question: "배송비와 배송 기간은 어떻게 되나요?",
-        answer:
-          "배송비와 출고 일정은 판매 운영 정책을 확정한 뒤 상품 페이지와 이곳에서 안내할 예정입니다.",
-      },
-      {
-        id: "returns",
-        question: "교환·반품은 어떻게 신청하나요?",
-        answer:
-          "교환·반품 가능 기간, 비용 및 접수 방법은 정식 오픈 전에 안내됩니다. 현재는 실제 주문이 생성되지 않습니다.",
-      },
-      {
-        id: "products",
-        question: "상품의 색상과 구성을 자세히 알고 싶어요.",
-        answer:
-          "상품 페이지에서 제품 사진과 설명을 확인할 수 있어요. 사진은 연출 이미지이며, 실제 선택 가능한 색상·사이즈·구성은 판매 정보가 준비되면 안내됩니다.",
-      },
-      {
-        id: "saved",
-        question: "관심상품은 어디에 저장되나요?",
-        answer:
-          "현재는 사용 중인 브라우저에 저장됩니다. 다른 기기나 브라우저와 연동되지 않으며 브라우저 데이터를 지우면 기록이 사라질 수 있어요.",
-      },
-    ];
-    main.innerHTML = `<div class="container service-page">${pageHeading("고객센터", "루나앤슬립을 이용하며 궁금한 내용을 확인하세요.", "CUSTOMER CARE")}<div class="care-intro"><div><p class="eyebrow">WE ARE HERE FOR YOU</p><h2>편안한 쇼핑을 위한 안내</h2><p>고객센터 연락처와 운영시간은 정식 오픈 시 안내됩니다.</p></div><a class="outline-button" href="orders.html">주문조회</a></div><section class="faq-section"><h2>자주 묻는 질문</h2>${faqs.map((faq) => `<details class="faq-item" ${topic === faq.id ? "open" : ""}><summary>${faq.question}<span aria-hidden="true">+</span></summary><p>${faq.answer}</p></details>`).join("")}</section></div>`;
-  }
-
-  // 회원·주문·장바구니 서버가 없는 상태를 준비 안내 화면으로 표시합니다.
-  function renderAccount() {
-    const title = {
-      login: "로그인",
-      signup: "회원가입",
-      account: "마이페이지",
-      orders: "주문조회",
-      cart: "장바구니",
-    }[page];
-    if (["login", "signup"].includes(page)) {
-      const signingUp = page === "signup";
-      main.innerHTML = `<div class="container account-page">${pageHeading(title, signingUp ? "루나앤슬립과 더 가까워지는 시작." : "당신의 편안한 일상으로.", "WELCOME TO LUNA AND SLEEP")}<div class="account-form-shell"><p class="service-notice">회원 서비스 준비 중입니다. 지금은 정보를 입력하거나 계정을 만들 수 없어요.</p><fieldset disabled><legend class="sr-only">${title} 입력 항목</legend>${signingUp ? '<label>이름<input type="text" placeholder="이름" autocomplete="off"></label>' : ""}<label>이메일<input type="email" placeholder="이메일 주소" autocomplete="off"></label><label>비밀번호<input type="password" placeholder="비밀번호" autocomplete="off"></label>${signingUp ? '<label>비밀번호 확인<input type="password" placeholder="비밀번호를 다시 입력하세요" autocomplete="off"></label>' : ""}<button type="button" class="solid-button" disabled>${title} 준비 중</button></fieldset><div class="account-bottom"><span>${signingUp ? "이미 회원이신가요?" : "루나앤슬립이 처음이신가요?"}</span><a href="${signingUp ? "login.html" : "signup.html"}">${signingUp ? "로그인" : "회원가입"}</a></div></div></div>`;
-      return;
-    }
-    const copy = {
-      account: [
-        "나의 루나앤슬립",
-        "회원 서비스는 준비 중이에요. 지금은 관심상품과 최근 본 상품을 둘러볼 수 있습니다.",
-      ],
-      orders: [
-        "주문 조회 서비스 준비 중",
-        "정식 오픈 후 이곳에서 주문 내역과 배송 상태를 확인할 수 있어요.",
-      ],
-      cart: [
-        "장바구니가 비어 있어요",
-        "상품 가격과 옵션이 준비되면 장바구니와 주문 서비스를 이용할 수 있어요.",
-      ],
-    }[page];
-    main.innerHTML = `<div class="container account-page wide">${pageHeading(title, "", "YOUR LUNA AND SLEEP")}${emptyState(copy[0], copy[1])}<nav class="account-shortcuts" aria-label="나의 쇼핑 메뉴"><a href="favorites.html">관심상품</a><a href="recent.html">최근 본 상품</a><a href="customer.html">고객센터</a>${page === "account" ? '<a href="login.html">로그인</a>' : ""}</nav></div>`;
-  }
-
-  // 약관과 개인정보 안내는 정식 운영 정책이 정해지기 전 준비 상태로 보여줍니다.
-  function renderPolicy() {
-    const privacy = params.get("type") === "privacy";
-    const title = privacy ? "개인정보처리방침" : "이용약관";
-    main.innerHTML = `<div class="container policy-page">${pageHeading(title, "정식 서비스 운영 전 안내드립니다.")}<div class="policy-content"><h2>${title} 준비 중</h2><p>${privacy ? "정식 서비스의 개인정보 처리 항목과 운영 정책이 확정되면 상세 내용을 안내합니다. 현재 회원가입·주문 정보는 입력받지 않으며, 관심상품과 최근 본 상품은 사용 중인 브라우저에만 저장됩니다." : "상품 판매와 서비스 운영 정책이 확정되면 이용약관을 안내합니다. 현재 화면은 검토용 초안이며 실제 주문·결제 서비스는 제공하지 않습니다."}</p><a class="underlined-link" href="customer.html">고객센터 안내 보기</a></div></div>`;
-    document.title = `${title} | 루나앤슬립`;
-  }
-
   // body의 data-page 값과 화면 생성 함수를 연결합니다.
   const renderers = {
     products: renderCatalog,
@@ -338,13 +261,6 @@
     search: renderSearch,
     favorites: renderSaved,
     recent: renderSaved,
-    customer: renderCustomer,
-    login: renderAccount,
-    signup: renderAccount,
-    account: renderAccount,
-    orders: renderAccount,
-    cart: renderAccount,
-    policy: renderPolicy,
   };
   renderers[page]?.();
   if (page === "favorites")

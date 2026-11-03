@@ -59,18 +59,20 @@
   }
   // 가격이 미정이거나 판매용이 아닌 상품에 알맞은 안내를 표시합니다.
   function priceLabel(product) {
-    return Number.isFinite(product.price)
-      ? `${product.price.toLocaleString("ko-KR")}원`
+    const prices = (product.variants || []).filter((variant) => variant.active !== false && Number.isFinite(variant.price)).map((variant) => variant.price);
+    const price = prices.length ? Math.min(...prices) : product.price;
+    return Number.isFinite(price)
+      ? `${price.toLocaleString("ko-KR")}원${new Set(prices).size > 1 ? "부터" : ""}`
       : "판매가 준비 중";
   }
   function colorSwatches(product) {
     if (product.variantNames?.length)
       return `<span class="product-variants"><span class="variant-caption">${escapeHtml(product.variantLabel)}</span><span class="variant-list">${product.variantNames.map((name) => `<span class="variant-name">${escapeHtml(name)}</span>`).join("")}</span></span>`;
     const confirmed =
-      product.colors?.status === "confirmed" && product.colors.items.length;
+      product.colors?.status === "confirmed" && product.colors.items?.length;
     const values = confirmed
       ? product.colors.items
-      : site.colorPreviews[product.id] || [];
+      : site.colorPreviews?.[product.id] || [];
     if (!values.length)
       return '<span class="product-colors-pending">색상 준비 중</span>';
     const label = confirmed ? "색상 옵션" : "색상 예시 · 실제 옵션 확정 전";
@@ -92,7 +94,7 @@
     const categories = product.categories || [product.category];
     if (category === "all") return true;
     if (category === "winter")
-      return product.materialTags.includes("microfiber");
+      return categories.includes("winter") || (product.materialTags || []).includes("microfiber");
     if (category === "living")
       return categories.some((value) =>
         ["sofa", "blanket", "rug", "lifestyle"].includes(value),
@@ -136,16 +138,16 @@
     );
   }
   function matchesMaterial(product, material) {
-    if (material === "cotton") return /순면/.test(product.name);
-    if (material === "microfiber") return product.materialTags.includes("microfiber");
-    if (material === "cooling") return product.categories.includes("cooling");
+    if (material === "cotton") return (product.materialTags || []).includes("cotton") || /순면/.test(product.name);
+    if (material === "microfiber") return (product.materialTags || []).includes("microfiber");
+    if (material === "cooling") return (product.materialTags || []).includes("cooling") || (product.categories || [product.category]).includes("cooling");
     return true;
   }
   function matchesCollection(product, collection) {
     if (collection === "fw") return product.collection === "26FW";
-    if (collection === "best") return site.bestProductIds.includes(product.id);
+    if (collection === "best") return Number.isFinite(product.bestRank) && product.bestRank > 0 || (site.bestProductIds || []).includes(product.id);
     if (collection === "homeshopping")
-      return product.channels.includes("homeshopping");
+      return (product.channels || []).includes("homeshopping");
     return true;
   }
   // 현재 필터에 맞는 카테고리 배너를 고르고 없으면 전체상품 배너를 사용합니다.
@@ -253,6 +255,7 @@
     colorSwatches,
     pageHeading,
     emptyState,
+    showToast,
   };
 
   // 캐러셀 자동 재생은 화면이 보이고 사용자가 조작하지 않을 때만 진행합니다.
@@ -537,9 +540,9 @@
     renderHomeContent();
     document.querySelectorAll("[data-product-section]").forEach((grid) => {
       grid.innerHTML = (window.LUNA_SECTIONS[grid.dataset.productSection] || [])
-        .slice(0, grid.dataset.limit ? Number(grid.dataset.limit) : Infinity)
         .map((id) => byId.get(id))
         .filter(Boolean)
+        .slice(0, grid.dataset.limit ? Number(grid.dataset.limit) : Infinity)
         .map(productCard)
         .join("");
       if (grid.children.length && grid.classList.contains("product-rail")) setupProductRail(grid);
@@ -553,7 +556,8 @@
     const bar = controls.querySelector('input');
     const originals = [...track.children];
     const count = originals.length;
-    if (!count) return;
+    if (!count) { hero.hidden = true; return; }
+    hero.dataset.slideCount = String(count);
     const duplicate = () => originals.map((card) => {
       const copy = card.cloneNode(true);
       copy.dataset.clone = 'true';
@@ -563,7 +567,7 @@
     });
     if (count > 1) {
       track.prepend(...duplicate());
-      track.append(...duplicate());
+      for (let index = 0; index < Math.ceil(6 / count); index++) track.append(...duplicate());
     }
     controls.hidden = count < 2;
     const stride = () => originals[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);

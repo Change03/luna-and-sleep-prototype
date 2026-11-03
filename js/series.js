@@ -3,7 +3,8 @@
   const section = document.querySelector("#series");
   if (!section) return;
   const { byId, escapeHtml: escape, priceLabel, icon } = window.Luna;
-  const series = window.LUNA_SITE.homeSeries;
+  const series = (window.LUNA_SITE.homeSeries || []).map((collection) => ({ ...collection, products: collection.products.filter((item) => byId.has(item.id)) })).filter((collection) => collection.products.length);
+  if (!series.length) { section.hidden = true; return; }
   const tabs = section.querySelector(".series-tabs");
   const panel = section.querySelector(".series-panel");
   const allLink = section.querySelector(".series-all");
