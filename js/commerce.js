@@ -17,9 +17,9 @@
   const noticeFor = (mode) => mode === "live" ? "" : testNotice;
   const testNotice = '<p class="test-notice"><strong>테스트 주문 안내</strong><br>실제 결제·출금·상품 배송은 이루어지지 않습니다. 주문 흐름을 확인하는 용도로 이용해주세요.</p>';
   const heading = (title, description = "") => `<p class="eyebrow">LUNA AND SLEEP</p><h1>${esc(title)}</h1>${description ? `<p class="store-intro">${esc(description)}</p>` : ""}`;
-  const field = (label, name, type = "text", extra = "") => `<label class="store-field">${esc(label)}<input name="${name}" type="${type}" ${extra}></label>`;
+  const field = (label, name, type = "text", extra = "") => type === "password" ? `<div class="store-field"><label for="store-${name}">${esc(label)}</label><div class="store-password"><input id="store-${name}" name="${name}" type="password" ${extra}><button type="button" data-password-toggle aria-controls="store-${name}" aria-pressed="false" aria-label="${esc(label)} 표시">보기</button></div></div>` : `<label class="store-field">${esc(label)}<input name="${name}" type="${type}" ${extra}></label>`;
   const message = (form, text, error = false) => {
-    const target = form.querySelector(".store-message");
+    const target = form.querySelector(".auth-form-message") || form.querySelector(".store-message");
     if (!target) return;
     target.textContent = text;
     target.classList.toggle("error", error);
@@ -93,7 +93,7 @@
     const product = byId.get(line.productId);
     const variant = product?.variants?.find((entry) => entry.id === line.variantId);
     const available = !!(product && variant && variant.active !== false && product.status !== "draft" && Number.isFinite(variant.price) && variant.price > 0 && variant.stock >= line.quantity);
-    return { ...line, product, variant, available, price: variant?.price ?? null };
+    return { ...line, product, variant, available, price: variant?.price ?? null, image: variant?.image || product?.image };
   }
   function amounts(items) {
     const lines = items.map(resolveLine);
@@ -107,7 +107,7 @@
   }
   function lineMarkup(line, index, editable = false) {
     const product = line.product;
-    return `<div class="cart-line">${product?.image ? `<a href="product.html?id=${encodeURIComponent(product.id)}"><img src="${esc(product.image)}" alt="${esc(product.name)}"></a>` : '<span aria-hidden="true"></span>'}<div><h3>${esc(product?.name || "판매 중지된 상품")}</h3><p>${esc(line.variant?.name || "판매 중지된 옵션")}</p>${!line.available ? '<p class="store-message error">가격·재고 또는 판매 상태를 확인해주세요.</p>' : ""}${editable ? `<div class="cart-quantity"><button type="button" data-cart-delta="-1" data-index="${index}" aria-label="${esc(product?.name || "상품")} 수량 줄이기" ${line.quantity <= 1 ? "disabled" : ""}>−</button><output>${line.quantity}</output><button type="button" data-cart-delta="1" data-index="${index}" aria-label="${esc(product?.name || "상품")} 수량 늘리기" ${line.quantity >= Math.min(line.variant?.stock || 99, 99) ? "disabled" : ""}>+</button></div><button type="button" class="cart-line-remove" data-cart-remove="${index}">삭제</button>` : `<p>수량 ${line.quantity}개</p>`}</div><div class="cart-price"><strong>${line.price === null ? "판매가 미정" : money(line.price * line.quantity)}</strong></div></div>`;
+    return `<div class="cart-line">${line.image ? `<a href="product.html?id=${encodeURIComponent(product.id)}"><img src="${esc(line.image)}" data-line-photo data-base-image="${esc(product?.image || "")}" alt="${esc(product.name)} · ${esc(line.variant?.name || "")}"></a>` : '<span aria-hidden="true"></span>'}<div><h3>${esc(product?.name || "판매 중지된 상품")}</h3><p>${esc(line.variant?.name || "판매 중지된 옵션")}</p>${!line.available ? '<p class="store-message error">가격·재고 또는 판매 상태를 확인해주세요.</p>' : ""}${editable ? `<div class="cart-quantity"><button type="button" data-cart-delta="-1" data-index="${index}" aria-label="${esc(product?.name || "상품")} 수량 줄이기" ${line.quantity <= 1 ? "disabled" : ""}>−</button><output>${line.quantity}</output><button type="button" data-cart-delta="1" data-index="${index}" aria-label="${esc(product?.name || "상품")} 수량 늘리기" ${line.quantity >= Math.min(line.variant?.stock || 99, 99) ? "disabled" : ""}>+</button></div><button type="button" class="cart-line-remove" data-cart-remove="${index}">삭제</button>` : `<p>수량 ${line.quantity}개</p>`}</div><div class="cart-price"><strong>${line.price === null ? "판매가 미정" : money(line.price * line.quantity)}</strong></div></div>`;
   }
   function empty(title, description, href = "products.html", label = "상품 둘러보기") {
     return `<div class="store-panel"><h2>${esc(title)}</h2><p>${esc(description)}</p><div class="store-actions"><a href="${esc(href)}">${esc(label)}</a></div></div>`;
@@ -131,24 +131,123 @@
   }
   async function renderAuth(signup) {
     const title = signup ? "회원가입" : "로그인";
-    const next = safeNext(params.get("next"));
+    let next = safeNext(params.get("next"));
+    const continueAfterLogin = (user) => location.assign(user?.mustChangePassword ? "admin.html" : guestCart().length ? `cart.html?merge=1&next=${encodeURIComponent(next)}` : next);
     if (state.user) {
+      if (params.get("social") === "success") { continueAfterLogin(state.user); return; }
       main.innerHTML = `<div class="store-shell narrow">${heading(title)}${empty(`${state.user.name} 님, 이미 로그인되어 있어요`, "마이페이지에서 내 정보와 주문을 확인하세요.", next, "계속하기")}</div>`;
       return;
     }
-    main.innerHTML = `<div class="store-shell narrow">${heading(title, signup ? "일상에 편안함을 더하는 첫 만남." : "루나앤슬립에 오신 것을 환영해요.")}<div class="store-panel"><form class="store-form" id="auth-form">${signup ? field("이름", "name", "text", 'required maxlength="60" autocomplete="name"') : ""}${field("이메일", "email", "email", 'required maxlength="254" autocomplete="username"')}${field("비밀번호", "password", "password", `required minlength="${signup ? 10 : 1}" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}"`)}${signup ? `${field("비밀번호 확인", "confirmPassword", "password", 'required minlength="10" maxlength="128" autocomplete="new-password"')}<p class="store-note">비밀번호는 10자 이상으로 입력해주세요. 다른 사이트와 다른 비밀번호를 사용하세요.</p><label class="store-check"><input type="checkbox" name="acceptTerms" required><span>[필수] <a href="policy.html?type=terms" target="_blank" rel="noopener">이용약관</a>을 확인했습니다.</span></label><label class="store-check"><input type="checkbox" name="acceptPrivacy" required><span>[필수] <a href="policy.html?type=privacy" target="_blank" rel="noopener">개인정보 처리 안내</a>를 확인했습니다.</span></label>` : ""}<p class="store-message" role="status"></p><button class="solid-button" type="submit" ${!state.online ? "disabled" : ""}>${title}</button></form><div class="store-actions"><a href="${signup ? "login" : "signup"}.html?next=${encodeURIComponent(next)}">${signup ? "이미 회원이신가요? 로그인" : "처음이신가요? 회원가입"}</a></div></div></div>`;
+    main.innerHTML = `<div class="store-shell narrow">${heading(title)}<p role="status">로그인 방법을 확인하고 있어요.</p></div>`;
+    let options = { emailVerification: { ready: false, message: "이메일 인증 서비스를 준비 중입니다." }, providers: [] }, optionError = "", pending = null;
+    try { options = await api("/auth/options"); } catch (error) { optionError = error.message; }
+    if (signup && params.get("social") === "1") {
+      pending = (await api("/auth/social/pending")).pending;
+      if (!pending) { main.innerHTML = `<div class="store-shell narrow">${heading("가입 확인 시간이 지났어요")}${empty("간편 로그인을 다시 시작해주세요", "계정 확인부터 안전하게 이어갈게요.", "login.html", "로그인으로 돌아가기")}</div>`; return; }
+      next = safeNext(pending.next || next);
+    }
+    const providerNames = { kakao: "카카오", google: "Google", naver: "네이버" };
+    const needsVerification = signup && (!pending || pending.needsEmailVerification);
+    const agreements = '<label class="store-check"><input type="checkbox" name="acceptTerms" required><span>[필수] <a href="policy.html?type=terms" target="_blank" rel="noopener">이용약관</a>을 확인하고 동의합니다.</span></label><label class="store-check"><input type="checkbox" name="acceptPrivacy" required><span>[필수] <a href="policy.html?type=privacy" target="_blank" rel="noopener">개인정보 처리 안내</a>를 확인하고 동의합니다.</span></label>';
+    const socialButtons = ["kakao", "google", "naver"].map((id) => {
+      const ready = state.online && options.providers?.some((entry) => entry.id === id && entry.ready);
+      return `<button type="button" class="social-login ${id}" data-social-login="${id}" ${ready ? "" : "disabled"}><span>${id === "google" ? "Google로 계속하기" : `${providerNames[id]} 로그인`}</span>${ready ? "" : '<small>준비 중</small>'}</button>`;
+    }).join("");
+    main.innerHTML = `<div class="store-shell narrow auth-shell">${heading(pending ? "간편 가입 마무리" : title, pending ? `${providerNames[pending.provider] || "간편 로그인"} 계정을 확인했어요. 가입 정보를 확인해주세요.` : signup ? "일상에 편안함을 더하는 첫 만남." : "루나앤슬립에 오신 것을 환영해요.")}<div class="store-panel auth-panel">${!pending ? `<section class="social-auth" aria-label="간편 로그인"><div class="social-login-list">${socialButtons}</div><p class="auth-hint">이미 가입한 이메일은 기존 로그인 방법을 이용해주세요.<br>간편 로그인 계정과 자동으로 연결되지 않아요.</p><p id="social-message" class="store-message" role="status"></p></section><div class="auth-divider"><span>이메일로 ${signup ? "가입" : "로그인"}</span></div>` : ""}<form class="store-form" id="auth-form">${signup ? field("이름", "name", "text", `required maxlength="60" autocomplete="name" value="${esc(pending?.name || "")}"`) : ""}<div class="store-field"><label for="auth-email">이메일</label><div class="auth-input-action"><input id="auth-email" name="email" type="email" required maxlength="254" autocomplete="username" value="${esc(pending?.email || "")}" ${pending ? "readonly" : ""}>${needsVerification ? '<button type="button" id="check-email" class="auth-outline">중복 확인</button>' : ""}</div>${needsVerification ? '<p id="email-message" class="store-message" role="status">이메일 중복 확인 후 인증번호를 받아주세요.</p>' : pending ? '<small>간편 로그인에서 확인한 이메일이에요.</small>' : ""}</div>${needsVerification ? `<section class="auth-verification" aria-label="이메일 인증"><button type="button" id="send-code" class="auth-outline" disabled>인증번호 받기</button><div id="verification-fields" hidden><label class="store-field" for="auth-code">인증번호</label><div class="auth-input-action"><input id="auth-code" name="verificationCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="숫자 6자리" aria-describedby="code-expiry"><button type="button" id="verify-code" class="auth-outline" disabled>인증 확인</button></div><p id="code-expiry" class="auth-hint"></p></div><p id="verification-message" class="store-message" role="status">${esc(options.emailVerification?.ready ? pending ? "안전한 가입을 위해 이메일 소유자를 한 번 더 확인해요." : "인증을 완료해야 회원가입할 수 있어요." : options.emailVerification?.message || "이메일 인증 서비스를 준비 중입니다.")}</p></section>` : ""}${!pending ? `${field("비밀번호", "password", "password", `required minlength="${signup ? 10 : 1}" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}"`)}${signup ? `${field("비밀번호 확인", "confirmPassword", "password", 'required minlength="10" maxlength="128" autocomplete="new-password"')}<p class="auth-hint">비밀번호는 10자 이상으로 입력해주세요.</p>` : ""}` : ""}${signup ? agreements : ""}<p class="store-message auth-form-message" role="status"></p><button class="solid-button" type="submit" ${!state.online || needsVerification ? "disabled" : ""}>${pending ? "동의하고 가입 완료" : title}</button></form><div class="store-actions">${pending ? '<button type="button" id="cancel-social-signup">가입 취소하고 로그인</button>' : `<a href="${signup ? "login" : "signup"}.html?next=${encodeURIComponent(next)}">${signup ? "이미 회원이신가요? 로그인" : "처음이신가요? 회원가입"}</a>`}</div></div></div>`;
     const form = document.querySelector("#auth-form");
+    let formBusy = false;
+    const verification = { email: "", checked: false, challengeId: "", expiresAt: 0, resendAt: 0, token: "", tokenExpiresAt: 0, revision: 0, busy: null };
+    const emailInput = form.elements.email;
+    const codeInput = form.elements.verificationCode;
+    const normalizedEmail = () => emailInput.value.trim().toLowerCase();
+    const note = (id, text, error = false) => { const target = document.getElementById(id); if (target) { target.textContent = text; target.classList.toggle("error", error); } };
+    const validProof = () => !needsVerification || verification.email === normalizedEmail() && verification.token && verification.tokenExpiresAt > Date.now();
+    const refresh = () => {
+      const now = Date.now();
+      form.querySelector('[type="submit"]').disabled = formBusy || !state.online || !validProof();
+      if (!needsVerification) return;
+      const working = !!verification.busy || formBusy, proved = !!validProof();
+      document.querySelector("#check-email").disabled = working || !state.online || proved;
+      const sendButton = document.querySelector("#send-code"), wait = Math.max(0, Math.ceil((verification.resendAt - now) / 1000));
+      sendButton.disabled = working || !state.online || !options.emailVerification?.ready || !verification.checked || proved || wait > 0;
+      sendButton.textContent = proved ? "이메일 인증 완료" : wait ? `${wait}초 후 재발송` : verification.challengeId ? "인증번호 다시 받기" : "인증번호 받기";
+      document.querySelector("#verify-code").disabled = working || proved || !verification.challengeId || verification.expiresAt <= now || !/^\d{6}$/.test(codeInput.value);
+      codeInput.disabled = working || proved;
+      if (verification.challengeId && !proved) {
+        const remaining = Math.max(0, Math.ceil((verification.expiresAt - now) / 1000));
+        document.querySelector("#code-expiry").textContent = remaining ? `유효 시간 ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}` : "인증번호가 만료됐어요. 다시 받아주세요.";
+      } else document.querySelector("#code-expiry").textContent = "";
+      if (verification.token && verification.tokenExpiresAt <= now) { verification.token = ""; note("verification-message", "인증 확인 시간이 지났어요. 인증번호를 다시 받아주세요.", true); }
+    };
+    if (needsVerification) {
+      emailInput.addEventListener("input", () => {
+        verification.revision++; Object.assign(verification, { email: "", checked: false, challengeId: "", expiresAt: 0, resendAt: 0, token: "", tokenExpiresAt: 0, busy: null });
+        codeInput.value = ""; document.querySelector("#verification-fields").hidden = true;
+        note("email-message", "변경한 이메일의 중복 확인을 다시 해주세요."); note("verification-message", options.emailVerification?.ready ? "인증을 완료해야 회원가입할 수 있어요." : options.emailVerification?.message || "이메일 인증 서비스를 준비 중입니다."); refresh();
+      });
+      const runVerification = async (action) => {
+        if (verification.busy || formBusy || !emailInput.reportValidity()) return;
+        const request = { revision: verification.revision, email: normalizedEmail() };
+        verification.busy = request; refresh();
+        try { await action(request, () => verification.revision === request.revision && normalizedEmail() === request.email); }
+        catch (error) { if (verification.revision === request.revision && normalizedEmail() === request.email) note("verification-message", error.message, true); }
+        finally { if (verification.busy === request) verification.busy = null; refresh(); }
+      };
+      document.querySelector("#check-email").addEventListener("click", () => runVerification(async (request, current) => {
+        note("email-message", "이메일을 확인하고 있어요."); const result = await send("/auth/email/check", { email: request.email }); if (!current()) return;
+        verification.email = request.email; verification.checked = result.available === true;
+        note("email-message", result.message || (result.available ? "사용할 수 있는 이메일이에요." : "이미 가입한 이메일이에요. 기존 로그인 방법을 이용해주세요."), !result.available);
+      }));
+      document.querySelector("#send-code").addEventListener("click", () => runVerification(async (request, current) => {
+        if (!verification.checked || verification.email !== request.email || Date.now() < verification.resendAt) return;
+        note("verification-message", "인증번호를 보내고 있어요."); const result = await send("/auth/email/send", { email: request.email }); if (!current()) return;
+        verification.challengeId = result.challengeId; verification.expiresAt = result.expiresAt; verification.resendAt = Date.now() + Number(result.resendAfter || 60) * 1000; verification.token = "";
+        codeInput.value = ""; document.querySelector("#verification-fields").hidden = false;
+        note("verification-message", "인증번호를 보냈어요. 메일함과 스팸함을 확인해주세요.");
+      }));
+      document.querySelector("#verify-code").addEventListener("click", () => runVerification(async (request, current) => {
+        if (!verification.challengeId || !/^\d{6}$/.test(codeInput.value)) return;
+        const result = await send("/auth/email/verify", { email: request.email, challengeId: verification.challengeId, code: codeInput.value }); if (!current()) return;
+        verification.token = result.verificationToken; verification.tokenExpiresAt = result.expiresAt;
+        codeInput.value = ""; note("verification-message", "이메일 인증을 완료했어요. 가입 정보를 입력하고 회원가입을 눌러주세요.");
+      }));
+      codeInput.addEventListener("input", () => { codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6); refresh(); });
+      const timer = setInterval(() => { if (!form.isConnected) clearInterval(timer); else refresh(); }, 1000);
+      window.addEventListener("pagehide", () => clearInterval(timer), { once: true });
+    }
+    const authErrors = { ACCOUNT_EXISTS: "이미 가입한 이메일이에요. 기존 이메일·비밀번호 또는 처음 가입한 간편 로그인으로 이용해주세요. 계정은 자동으로 연결되지 않아요.", SOCIAL_UNAVAILABLE: "이 간편 로그인은 준비 중이에요. 이메일 로그인을 이용해주세요.", SOCIAL_CANCELLED: "간편 로그인을 취소했어요. 원할 때 다시 시작해주세요.", SOCIAL_EXPIRED: "로그인 확인 시간이 지났어요. 간편 로그인을 다시 시작해주세요.", SOCIAL_EMAIL_REQUIRED: "이메일 정보가 필요해요. 간편 로그인에서 이메일 제공에 동의하거나 이메일로 가입해주세요.", ALREADY_SIGNED_IN: "이미 로그인한 계정이 있어요. 로그아웃 후 다시 시도해주세요.", SOCIAL_FAILED: "간편 로그인을 완료하지 못했어요. 잠시 후 다시 시도해주세요." };
+    if (params.has("authError")) note("social-message", authErrors[params.get("authError")] || authErrors.SOCIAL_FAILED, true);
+    else if (optionError) note("social-message", "간편 로그인 설정을 불러오지 못했어요. 이메일 로그인은 이용할 수 있어요.", true);
+    main.querySelectorAll("[data-social-login]").forEach((button) => button.addEventListener("click", async () => {
+      if (formBusy) return;
+      const buttons = [...main.querySelectorAll("[data-social-login]")], enabled = buttons.filter((node) => !node.disabled);
+      formBusy = true; buttons.forEach((node) => { node.disabled = true; }); refresh(); note("social-message", "로그인 페이지로 이동하고 있어요.");
+      try {
+        const result = await send(`/auth/social/${button.dataset.socialLogin}/start`, { next });
+        const url = new URL(result.url);
+        if (url.protocol !== "https:" || !["accounts.google.com", "kauth.kakao.com", "nid.naver.com"].includes(url.hostname)) throw new Error("로그인 페이지 주소를 확인하지 못했어요.");
+        location.assign(url.href);
+      } catch (error) { note("social-message", error.message, true); formBusy = false; enabled.forEach((node) => { node.disabled = false; }); refresh(); }
+    }));
+    document.querySelector("#cancel-social-signup")?.addEventListener("click", async (event) => {
+      if (formBusy) return;
+      const button = event.currentTarget; button.disabled = true; formBusy = true; refresh();
+      try { await send("/auth/social/cancel", {}); location.assign(`login.html?next=${encodeURIComponent(next)}`); }
+      catch (error) { message(form, error.message, true); formBusy = false; button.disabled = false; refresh(); }
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (formBusy) return;
       const data = Object.fromEntries(new FormData(form));
-      if (signup && data.password !== data.confirmPassword) { message(form, "비밀번호가 서로 다릅니다.", true); return; }
-      setBusy(form, true); message(form, "확인하고 있어요.");
+      if (signup && !pending && data.password !== data.confirmPassword) { message(form, "비밀번호가 서로 다릅니다.", true); return; }
+      if (!validProof()) { message(form, "이메일 인증을 먼저 완료해주세요.", true); refresh(); return; }
+      formBusy = true; refresh(); message(form, "확인하고 있어요.");
       try {
-        const authenticated = await send(`/auth/${signup ? "register" : "login"}`, { name: data.name, email: data.email.trim(), password: data.password, ...(signup ? { acceptTerms: true, acceptPrivacy: true } : {}) });
-        if (authenticated.user?.mustChangePassword) { location.assign("admin.html"); return; }
-        location.assign(guestCart().length ? `cart.html?merge=1&next=${encodeURIComponent(next)}` : next);
-      } catch (error) { message(form, error.message, true); setBusy(form, false); }
+        const authenticated = await send(pending ? "/auth/social/complete" : `/auth/${signup ? "register" : "login"}`, { name: data.name, ...(!pending ? { email: data.email.trim(), password: data.password } : {}), ...(signup ? { acceptTerms: data.acceptTerms === "on", acceptPrivacy: data.acceptPrivacy === "on", ...(needsVerification ? { emailVerificationToken: verification.token } : {}) } : {}) });
+        continueAfterLogin(authenticated.user);
+      } catch (error) { message(form, error.message, true); formBusy = false; refresh(); }
     });
+    refresh();
   }
   async function bindProduct() {
     const product = byId.get(params.get("id"));
@@ -158,7 +257,7 @@
     const options = document.createElement("div");
     options.className = "commerce-options";
     const enabled = state.online && product.status !== "draft" && variants.some((variant) => Number.isFinite(variant.price) && variant.price > 0 && variant.stock > 0);
-    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}" ${!Number.isFinite(variant.price) || variant.price <= 0 || variant.stock <= 0 ? "disabled" : ""}>${esc(variant.name)} · ${variant.price === null ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" ${!enabled ? "disabled" : ""}></label><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>${isLive() ? "구매하기" : "테스트 주문"}</button></div><p class="store-message" role="status"></p>`;
+    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}" ${!Number.isFinite(variant.price) || variant.price <= 0 || variant.stock <= 0 ? "disabled" : ""}>${esc(variant.name)} · ${variant.price === null ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" ${!enabled ? "disabled" : ""}></label><p class="variant-image-note" id="variant-image-note" role="status" hidden></p><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>${isLive() ? "구매하기" : "테스트 주문"}</button></div><p class="store-message" role="status"></p>`;
     purchase.querySelector(".purchase-pending")?.remove();
     purchase.before(options);
     const note = document.querySelector(".availability-note");
@@ -186,10 +285,23 @@
       if (variant) {
         options.querySelector("#purchase-stock").textContent = `재고 ${variant.stock}개 · 선택 금액 ${money(variant.price * (Number(quantity.value) || 1))}`;
         document.querySelector(".detail-price strong").textContent = money(variant.price);
+      } else {
+        options.querySelector("#purchase-stock").textContent = "선택한 옵션의 금액과 재고를 확인하세요.";
+        document.querySelector(".detail-price strong").textContent = priceLabel(product);
       }
     }
-    select.addEventListener("change", refresh); quantity.addEventListener("input", refresh);
-    if (variants.length === 1 && enabled) { select.value = variants[0].id; refresh(); }
+    let imageRequest = 0;
+    async function showVariantImage() {
+      const request = ++imageRequest, variant = variants.find((entry) => entry.id === select.value), gallery = window.LunaProductGallery;
+      const imageNote = options.querySelector("#variant-image-note"); imageNote.hidden = true; imageNote.textContent = "";
+      if (!gallery) return;
+      const result = await gallery.setImage(variant?.image || product.image, variant?.image ? `${product.name} · ${variant.name}` : product.name);
+      if (request !== imageRequest || result) return;
+      const restored = await gallery.reset(); if (request !== imageRequest) return;
+      imageNote.hidden = false; imageNote.textContent = restored ? "옵션 사진을 불러오지 못해 상품 대표사진을 보여드려요." : "상품 사진을 불러오지 못했어요. 잠시 후 다시 선택해주세요.";
+    }
+    select.addEventListener("change", () => { refresh(); showVariantImage(); }); quantity.addEventListener("input", refresh);
+    if (variants.length === 1 && enabled) { select.value = variants[0].id; refresh(); showVariantImage(); }
     async function add(buy) {
       if (saving) return;
       saving = true;
@@ -296,7 +408,7 @@
     });
   }
   function orderItemsMarkup(items) {
-    return (items || []).map((line) => `<div class="cart-line">${line.image ? `<img src="${esc(line.image)}" alt="${esc(line.name)}">` : '<span></span>'}<div><h3>${esc(line.name)}</h3><p>${esc(line.variantName)} · ${Number(line.quantity)}개</p></div><strong>${money(line.unitPrice * line.quantity)}</strong></div>`).join("");
+    return (items || []).map((line) => `<div class="cart-line">${line.image ? `<img src="${esc(line.image)}" data-line-photo data-base-image="${esc(byId.get(line.productId)?.image || "")}" alt="${esc(line.name)} · ${esc(line.variantName || "")}">` : '<span></span>'}<div><h3>${esc(line.name)}</h3><p>${esc(line.variantName)} · ${Number(line.quantity)}개</p></div><strong>${money(line.unitPrice * line.quantity)}</strong></div>`).join("");
   }
   async function renderOrders() {
     if (!requireLogin("주문조회")) return;
@@ -335,6 +447,11 @@
       setBusy(profile, false);
     });
     const password = document.querySelector("#password-form");
+    if (state.user.authMethod && state.user.authMethod !== "email") {
+      const provider = { google: "Google", kakao: "카카오", naver: "네이버" }[state.user.authMethod] || "간편 로그인";
+      password.closest("section").innerHTML = `<h2>로그인 방법</h2><p>${esc(provider)} 계정으로 가입했어요.</p><p class="auth-hint">비밀번호는 해당 서비스에서 관리해주세요. 이메일이 같은 다른 계정과 자동으로 연결되지 않아요.</p>`;
+      return;
+    }
     password.addEventListener("submit", async (event) => {
       event.preventDefault(); const data = Object.fromEntries(new FormData(password));
       if (data.newPassword !== data.confirmPassword) { message(password, "새 비밀번호가 서로 다릅니다.", true); return; }
@@ -405,6 +522,25 @@
     main.innerHTML = `<div class="store-shell narrow">${heading("잠시 연결을 확인해주세요")}<div class="store-panel"><p role="alert">${esc(error.message)}</p><div class="store-actions"><button id="retry-store" type="button">다시 시도</button><a href="login.html?next=${encodeURIComponent(safeNext(location.pathname.split("/").pop() + location.search))}">로그인</a></div></div></div>`;
     document.querySelector("#retry-store").addEventListener("click", () => location.reload());
   }
+  main.addEventListener("error", (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.hasAttribute("data-line-photo")) return;
+    const fallback = image.dataset.baseImage;
+    if (!image.dataset.fallbackAttempt && fallback && new URL(fallback, location.href).href !== image.src) { image.dataset.fallbackAttempt = "1"; image.src = fallback; image.alt += " (상품 대표사진)"; }
+    else { image.removeAttribute("data-line-photo"); image.classList.add("store-image-unavailable"); image.removeAttribute("src"); image.alt = "상품 사진 준비 중"; }
+  }, true);
+  main.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-password-toggle]");
+    if (!button) return;
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    if (!input) return;
+    const visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "숨기기" : "보기";
+    button.setAttribute("aria-pressed", String(visible));
+    const label = input.labels?.[0]?.textContent || "비밀번호";
+    button.setAttribute("aria-label", `${label} ${visible ? "숨기기" : "표시"}`);
+  });
   updateMemberMenu(); applyBusinessInfo(); applyHomeSettings();
   const routes = { login: () => renderAuth(false), signup: () => renderAuth(true), account: renderAccount, cart: renderCart, checkout: renderCheckout, payment: () => window.LunaPayments.render({ api, main, esc, requireLogin, heading }), orders: renderOrders, customer: renderCustomer, policy: renderPolicy, product: bindProduct };
   Promise.resolve(routes[page]?.()).catch(renderError);
