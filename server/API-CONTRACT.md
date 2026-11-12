@@ -22,13 +22,27 @@
 
 승인·취소는 주문별 고정 멱등키를 사용한다. 응답 유실·DB 저장 실패는 원장 조회로 복구한다. 승인 재시도는 일정 간격과 같은 멱등키를 사용한다. 세부 운영 절차는 `docs/실결제-운영-준비.md`를 참조한다.
 
+## 이메일 인증과 간편 로그인
+
+- `GET /api/auth/options` → `{emailVerification:{ready,message},providers:[{id,label,ready}]}`. 키가 없는 서비스는 비활성이다. 서버 비밀키를 응답하지 않는다.
+- `POST /api/auth/email/check` `{email}` → `{available,message}`. 대소문자·앞뒤 공백을 정규화한다.
+- `POST /api/auth/email/send` `{email}` → `{challengeId,expiresAt,resendAfter:60}`. 6자리 인증번호, 10분 만료, 발송한도. 원문 번호를 응답하지 않는다.
+- `POST /api/auth/email/verify` `{email,challengeId,code}` → `{verificationToken,expiresAt}`. 최대 5회 검사하며 성공한 번호는 재사용할 수 없다. 증명 토큰도 10분·일회성이다.
+- `POST /api/auth/social/:provider/start` `{next?}` → `{url}`과 HttpOnly 브라우저 쿠키. 공급자는 `google|kakao|naver`만 허용한다.
+- `GET /api/auth/social/:provider/callback` → 기존 회원은 로그인 후 `/login.html?social=success&next=...`, 새 회원은 `/signup.html?social=1&next=...`. 실패는 허용 목록의 `authError`만 전달한다. 상태값은 브라우저·공급자에 묶여 있고 한 번만 소비된다.
+- `GET /api/auth/social/pending` → `{pending:null|{email,name,provider,emailVerified,needsEmailVerification,next}}`.
+- `POST /api/auth/social/complete` `{name,acceptTerms:true,acceptPrivacy:true,emailVerificationToken?}` → `{user}`. 최초 간편 가입은 별도 동의 후 생성하며, 필요한 이메일 증명과 회원·연결 레코드를 원자적으로 저장한다.
+- `POST /api/auth/social/cancel` `{}` → `{ok:true}`. 임시 가입 상태와 쿠키를 정리한다.
+
+기존 이메일과 충돌하면 `ACCOUNT_EXISTS` 또는 `EMAIL_IN_USE`로 막고 자동 연결하지 않는다. 기존 간편 계정은 공급자 고유 ID로 찾는다. 신규 가입에서 Google 검증 Gmail·카카오 검증 이메일만 자체 OTP를 생략하고, 네이버·Google 외부 이메일·미확인 이메일은 인증 증명을 요구한다. 설정·실제 외부 검증 절차는 `docs/회원인증-설정-안내.md`를 참조한다.
+
 ## 기존 상점·관리 API
 
 모든 변경 요청은 동일 출처 `Origin`과 `X-Luna-Request: 1`, JSON `Content-Type: application/json`을 보낸다. 쿠키는 `credentials: same-origin`을 사용한다. 오류는 `{error:{code,message}}`. 서버 가격과 재고가 기준이다. 결제 모드는 환경변수 PAYMENT_MODE의 test / toss_test / live이며 라이브 키와 활성화 조건이 없으면 결제 준비를 거절한다. 웹훅은 요청 출처 검사의 예외지만 결제사 원장 재조회로 검증한다.
 
 - `GET /api/storefront` → `{products,site,settings}`. 원래 상품 필드는 보존되며 `status: active|draft`, `price: number|null`, `variants:[{id,name,price:number|null,stock,active}]` 추가. 활성 상품만 공개한다. settings에는 `paymentMode:test|toss_test|live`, `shippingFee`, `freeShippingThreshold`, `storeName`, `businessInfo`, `theme:{background,text,accent}`, `sectionOrder`가 있다.
-- `GET /api/session` → `{user:null|{id,email,name,role,mustChangePassword}}`.
-- `POST /api/auth/register` `{email,password,name,acceptTerms:true,acceptPrivacy:true}` → `{user}`. 비밀번호 10~128자.
+- `GET /api/session` → `{user:null|{id,email,name,role,mustChangePassword,authMethod}}`.
+- `POST /api/auth/register` `{email,password,name,acceptTerms:true,acceptPrivacy:true,emailVerificationToken}` → `{user}`. 비밀번호 10~128자. 같은 이메일의 인증 토큰을 한 번 소비해야 가입할 수 있다.
 - `POST /api/auth/login` `{email,password}` → `{user}`.
 - `POST /api/auth/logout` `{}` → `{ok:true}`.
 - `POST /api/auth/password` `{currentPassword,newPassword}` → `{ok:true}`. 모든 기존 세션 해제.
@@ -64,3 +78,12 @@
 - `PUT /api/admin/inquiries/:id` `{reply}` → `{inquiry}`.
 
 기본 저장 데이터는 `server/catalog-seed.json`의 `{products,site}`이며 루트 담당자가 생성한다. 초기 상품은 가격 미정·재고 0, variant ID `${productId}-default`, 이름 기본 구성. API 파일은 `server/api.mjs`, 라우트는 이 모듈에 Request와 Cloudflare env를 전달한다.
+
+
+## 관리자 옵션 사진과 상세 HTML
+
+- 상품 관리 API의 각 옵션은 image: string | null을 지원한다. null은 상품 대표사진을 상속하고, 생략 시 기존 값을 보존한다. 관리자만 상품·옵션 사진을 변경할 수 있다.
+- 고객의 옵션 선택은 지정된 사진을 보여줄 뿐 저장이나 수정 권한을 주지 않는다. 장바구니·주문서는 선택 옵션 사진을 사용하며 주문 당시 사진은 주문 항목에 보관한다.
+- 제공된 26FW 원본 HTML의 외부 이미지 URL은 assets/fw26/detail-manifest.json의 정확히 일치하는 보관 원본으로 연결한다. 다른 외부 이미지와 스크립트는 기존 제한을 유지한다.
+- HTML 미리보기 후 **상품 저장**까지 마쳐야 실제 상세에 적용된다. 이전 HTML의 회사 연락처·입금계좌·반품 안내는 현재 운영 정보와 대조한다.
+- GET /api/admin/content-export: 관리자 전용 콘텐츠 ZIP. 상품·옵션 사진·HTML·홈 설정과 참조 업로드 이미지를 포함하며 회원·주문·비밀키는 제외한다. 15분당 3회, 상품 1,000개·JSON 4MiB·업로드 300개/24MiB 한도.

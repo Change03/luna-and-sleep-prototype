@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFile,readdir } from 'node:fs/promises';
+import { handleRequest } from '../server/api.mjs';
+import { getContent,getProducts } from '../server/catalog.mjs';
+import { contentExport } from '../server/content-export.mjs';
+import { passwordHash } from '../server/security.mjs';
+import { sanitizeDetailHtml } from '../server/detail-html.mjs';
+import { migrateContent,parseContentBackup } from '../tools/migrate-content.mjs';
+
+class D1Adapter{
+  constructor(){this.sqlite=new DatabaseSync(':memory:');this.sqlite.exec('PRAGMA foreign_keys=ON');this.tail=Promise.resolve();}
+  prepare(sql){const db=this;return {args:[],bind(...args){this.args=args;return this;},async first(){return db.sqlite.prepare(sql).get(...this.args)||null;},async all(){return {results:db.sqlite.prepare(sql).all(...this.args)};},async run(){const result=db.sqlite.prepare(sql).run(...this.args);return {meta:{changes:Number(result.changes)}};}};}
+  async batch(statements){const job=this.tail.then(async()=>{this.sqlite.exec('BEGIN');try{const results=[];for(const statement of statements)results.push(await statement.run());this.sqlite.exec('COMMIT');return results;}catch(error){this.sqlite.exec('ROLLBACK');throw error;}});this.tail=job.catch(()=>{});return job;}
+}
+const sourceOrigin='https://source-shop.test',targetOrigin='https://target-shop.test',password='migration-test-only-password!',secret='migration-fixture-secret-thirty-two-characters';
+const file1='11111111-1111-4111-8111-111111111111.jpg',file2='22222222-2222-4222-8222-222222222222.png';
+async function shop(t,name){
+  const db=new D1Adapter(),folder=new URL('../drizzle/',import.meta.url),objects=new Map();for(const file of(await readdir(folder)).filter(f=>f.endsWith('.sql')).sort())db.sqlite.exec(await readFile(new URL(file,folder),'utf8'));
+  t.after(()=>db.sqlite.close());
+  const bucket={async head(key){const item=objects.get(key);return item?{size:item.bytes.length,etag:item.etag,httpMetadata:{contentType:item.type}}:null;},async get(key){const item=objects.get(key);return item?{size:item.bytes.length,etag:item.etag,httpMetadata:{contentType:item.type},body:new Blob([item.bytes]).stream()}:null;},async put(key,bytes,options){objects.set(key,{bytes:new Uint8Array(bytes),etag:crypto.randomUUID(),type:options.httpMetadata.contentType});}};
+  const env={DB:db,BUCKET:bucket,AUTH_SECRET:secret};const hash=await passwordHash(password,secret);
+  db.sqlite.prepare("INSERT INTO users(id,email,name,password_hash,role,created_at,terms_accepted_at) VALUES (?,?,?,?, 'admin',1,1)").run(name,`${name}@example.test`,'이전 관리자',hash);
+  return {db,env,objects};
+}
+function putProduct(db,id,name,{image,optionImage,html='',price=25000,stock=7,status='active'}={}){
+  const data={id,name,brand:'루나앤슬립',category:'blanket',categories:['blanket'],description:'관리자에서 수정한 설명',image,gallery:[{src:image,alt:'대표사진'}],detailImages:[{src:optionImage,alt:'상세사진'}],detailHtml:sanitizeDetailHtml(html).html,collection:'26FW',badge:'추천',materialTags:['microfiber'],seasons:['winter'],channels:['online'],bestRank:null};
+  db.sqlite.prepare('INSERT INTO products(id,data,status,created_at,updated_at) VALUES (?,?,?,1,2)').run(id,JSON.stringify(data),status);
+  db.sqlite.prepare('INSERT INTO variants(id,product_id,name,image,price,stock,active,sort_order) VALUES (?,?,?,?,?,?,1,0)').run(`${id}-option`,id,'크림',optionImage,price,stock);
+}
+async function fixture(t){
+  const source=await shop(t,'source-admin'),target=await shop(t,'target-admin'),calls=[],flags={};
+  source.objects.set(`media/${file1}`,{bytes:new Uint8Array([255,216,255,224,0,16,74,70,73,70,0,1]),etag:'source-jpeg',type:'image/jpeg'});
+  source.objects.set(`media/${file2}`,{bytes:new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0]),etag:'source-png',type:'image/png'});
+  putProduct(source.db,'migration-one','수정된 담요',{image:`/api/media/${file1}`,optionImage:`/api/media/${file2}`,html:`<p>관리자 상세 설명</p><img src="/api/media/${file2}">`});
+  putProduct(source.db,'migration-two','새로 등록한 담요',{image:`/api/media/${file1}`,optionImage:`/api/media/${file2}`,price:39000,stock:4,status:'draft'});
+  putProduct(target.db,'migration-one','기존 상품명',{image:'assets/brand-living.webp',optionImage:'assets/brand-living.webp',price:10000,stock:1});
+  const content=await getContent(source.db);content.site.hero.slides[0].image=`/api/media/${file1}`;content.settings.theme.accent='#123456';content.settings.terms='관리자가 수정한 이용약관';content.settings.hiddenSections=['series'];
+  source.db.sqlite.prepare("INSERT INTO settings(key,value,revision) VALUES ('content',?,5)").run(JSON.stringify({site:content.site,settings:content.settings}));
+  const fetchImpl=async(url,options={})=>{
+    const parsed=new URL(url),targetRequest=parsed.origin===targetOrigin,current=targetRequest?target:source;assert.ok([sourceOrigin,targetOrigin].includes(parsed.origin));assert.equal(options.redirect,'error');calls.push({target:targetRequest,path:parsed.pathname,method:options.method||'GET'});
+    if(parsed.pathname.startsWith('/assets/'))return new Response(flags.assetMismatch&&targetRequest?'different-image':'same-git-asset',{headers:{'content-type':'image/webp'}});
+    if(targetRequest&&parsed.pathname==='/api/admin/dashboard'&&flags.targetOrders)return Response.json({orderCount:1});
+    if(targetRequest&&parsed.pathname==='/api/admin/products'&&options.method==='POST'&&flags.failCreateOnce){flags.failCreateOnce=false;return Response.json({error:{code:'SERVER_ERROR',message:'fixture failure'}},{status:500});}
+    if(targetRequest&&parsed.pathname==='/api/admin/media'&&flags.throttleOnce){flags.throttleOnce=false;return Response.json({error:{code:'RATE_LIMIT',message:'fixture throttle'}},{status:429,headers:{'Retry-After':'1'}});}
+    const headers=new Headers(options.headers);headers.set('cf-connecting-ip',targetRequest?'192.0.2.2':'192.0.2.1');
+    const response=await handleRequest(new Request(url,{...options,headers}),current.env);
+    if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.oldVariantResponse){const data=await response.json();if(data.product)for(const variant of data.product.variants)delete variant.image;return Response.json(data,{status:response.status});}
+    return response;
+  };
+  const options={sourceOrigin,targetOrigin,sourceEmail:'source-admin@example.test',targetEmail:'target-admin@example.test',sourcePassword:password,targetPassword:password,fetchImpl,wait:async()=>{}};
+  return {source,target,calls,flags,options};
+}
+
+test('자동 이전의 기본 점검 모드는 기존 관리자 콘텐츠를 쓰지 않는다',async t=>{
+  const {target,calls,options}=await fixture(t),before=await getProducts(target.db,true),result=await migrateContent(options);
+  assert.equal(result.apply,false);assert.equal(result.completed,false);assert.equal(result.products,2);assert.equal(result.uploads,2);assert.equal(result.create,1);assert.equal(result.update,1);assert.ok(result.assetsVerified>0);
+  assert.deepEqual(await getProducts(target.db,true),before);assert.equal(target.objects.size,0);
+  assert.equal(calls.filter(call=>call.target&&call.path.startsWith('/api/admin/')&&call.method!=='GET').length,0);
+  assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+});
+
+test('실제 관리자 API 왕복으로 HTML·배너·상품·가격·옵션 사진을 대상에 자동 반영한다',async t=>{
+  const {source,target,options,flags}=await fixture(t);flags.throttleOnce=true;
+  const result=await migrateContent({...options,apply:true});assert.equal(result.completed,true);assert.equal(target.objects.size,2);
+  const products=await getProducts(target.db,true),first=products.find(product=>product.id==='migration-one'),second=products.find(product=>product.id==='migration-two');
+  assert.equal(first.name,'수정된 담요');assert.equal(first.variants[0].id,'migration-one-option');assert.equal(first.variants[0].price,25000);assert.equal(first.variants[0].stock,7);assert.equal(second.status,'draft');assert.equal(second.variants[0].price,39000);
+  assert.notEqual(first.image,`/api/media/${file1}`);assert.notEqual(first.variants[0].image,`/api/media/${file2}`);assert.ok(target.objects.has(first.image.slice(5)));assert.ok(target.objects.has(first.variants[0].image.slice(5)));
+  assert.ok(first.detailHtml.includes(first.variants[0].image));assert.ok(first.detailImages[0].src===first.variants[0].image);
+  const content=await getContent(target.db);assert.equal(content.site.hero.slides[0].image,first.image);assert.equal(content.settings.theme.accent,'#123456');assert.equal(content.settings.terms,'관리자가 수정한 이용약관');assert.deepEqual(content.settings.hiddenSections,['series']);
+  assert.deepEqual(target.objects.get(first.image.slice(5)).bytes,source.objects.get(`media/${file1}`).bytes);
+  assert.equal(source.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+});
+
+test('중간 실패 뒤 다시 실행해도 상품·옵션 코드가 중복되지 않고 이전을 완료한다',async t=>{
+  const {target,options,flags}=await fixture(t);flags.failCreateOnce=true;
+  await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='SERVER_ERROR');
+  assert.equal((await getProducts(target.db,true))[0].name,'수정된 담요');
+  const result=await migrateContent({...options,apply:true});assert.equal(result.completed,true);
+  assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM products').get().count,2);assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM variants').get().count,2);assert.equal(target.objects.size,4);
+});
+
+test('같은 사이트·주문 있는 대상·다른 Git 이미지·비관리자 계정은 적용 전에 거부한다',async t=>{
+  const {source,target,options,flags,calls}=await fixture(t);
+  await assert.rejects(migrateContent({...options,targetOrigin:sourceOrigin,apply:true}),error=>error.code==='SAME_ORIGIN');assert.equal(calls.length,0);
+  flags.targetOrders=true;await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_HAS_ORDERS');flags.targetOrders=false;
+  flags.assetMismatch=true;await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='ASSET_MISMATCH');flags.assetMismatch=false;
+  source.db.sqlite.prepare("UPDATE users SET role='customer' WHERE id='source-admin'").run();await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='ADMIN_REQUIRED');
+  assert.equal(target.objects.size,0);assert.equal((await getProducts(target.db,true))[0].name,'기존 상품명');
+});
+
+test('ZIP 경로·크기·무결성·원본 주소가 다르면 가져오지 않는다',async t=>{
+  const {source}=await fixture(t),response=await contentExport(new Request(sourceOrigin+'/api/admin/content-export'),source.env),bytes=new Uint8Array(await response.arrayBuffer());
+  assert.equal(parseContentBackup(bytes,sourceOrigin).content.products.length,2);
+  assert.throws(()=>parseContentBackup(bytes,targetOrigin),error=>error.code==='INVALID_BACKUP_SCHEMA');
+  const corrupted=bytes.slice();corrupted[100]^=1;assert.throws(()=>parseContentBackup(corrupted,sourceOrigin),error=>error.code==='INVALID_BACKUP');
+  const traversal=bytes.slice(),from=new TextEncoder().encode('content.json'),to=new TextEncoder().encode('../evil.json');
+  for(let at=0;at<traversal.length-from.length;at++)if(from.every((byte,index)=>traversal[at+index]===byte))traversal.set(to,at);
+  assert.throws(()=>parseContentBackup(traversal,sourceOrigin),error=>error.code==='UNSAFE_BACKUP_PATH');
+  const oversized=bytes.slice(),view=new DataView(oversized.buffer),central=view.getUint32(oversized.length-22+16,true);view.setUint32(central+20,5*1024*1024,true);view.setUint32(central+24,5*1024*1024,true);
+  assert.throws(()=>parseContentBackup(oversized,sourceOrigin),error=>error.code==='BACKUP_TOO_LARGE');
+});
+
+test('구버전 대상 API가 옵션 대표사진을 누락하면 성공으로 보고하지 않는다',async t=>{
+  const {options,flags}=await fixture(t);flags.oldVariantResponse=true;
+  await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_VALIDATION_FAILED');
+});
