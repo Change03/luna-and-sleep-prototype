@@ -1,11 +1,13 @@
 import seed from './catalog-seed.json' with { type: 'json' };
 import { fail, text, integer, slug, safeImage, safeLink } from './security.mjs';
+import { sanitizeDetailHtml } from './detail-html.mjs';
 
 export const defaultSettings = {
   paymentMode:'test', storeName:'루나앤슬립', shippingFee:3000, freeShippingThreshold:50000,
   theme:{background:'#FAF9F6',text:'#333530',accent:'#626957'},
   sectionOrder:['hero','season','category','series','winter','story'], hiddenSections:[],
   businessInfo:{companyName:'',representative:'',businessNumber:'',onlineSalesNumber:'',address:'',phone:'',email:''},
+  terms:'',privacyPolicy:'',refundPolicy:'',
 };
 export async function getContent(db) {
   const row = await db.prepare("SELECT value,revision FROM settings WHERE key='content'").first();
@@ -69,6 +71,11 @@ export async function saveProduct(db, user, input, id, create) {
   data.seasons=enumList(input.seasons,data.seasons,['autumn','winter','spring','summer'],'계절 분류');
   data.channels=enumList(input.channels,data.channels,['online','homeshopping'],'판매 채널');
   data.bestRank=input.bestRank===undefined?data.bestRank:input.bestRank===null?null:integer(input.bestRank,'BEST 순위',1,999);
+  if(input.detailHtml!==undefined) {
+    const detail=sanitizeDetailHtml(input.detailHtml);
+    if(detail.missingImages.length)fail(400,'DETAIL_IMAGES_MISSING','상세 HTML 안의 이미지를 업로드해 연결한 뒤 저장해 주세요.');
+    data.detailHtml=detail.html;
+  }
   if (!Array.isArray(input.variants) || input.variants.length < 1 || input.variants.length > 100) fail(400,'INVALID_INPUT','상품 옵션을 1~100개 입력해 주세요.');
   const variantIds = new Set(); const prepared = [];
   for (let index = 0; index < input.variants.length; index++) {
@@ -125,6 +132,7 @@ export function validateContent(input) {
   if (incoming.sectionOrder) { if (!Array.isArray(incoming.sectionOrder) || incoming.sectionOrder.length !== sectionKeys.length || new Set(incoming.sectionOrder).size !== sectionKeys.length || incoming.sectionOrder.some(k=>!sectionKeys.includes(k))) fail(400,'INVALID_CONTENT','홈 구역 순서를 확인해 주세요.'); settings.sectionOrder=incoming.sectionOrder; }
   if (incoming.hiddenSections) { if (!Array.isArray(incoming.hiddenSections) || incoming.hiddenSections.some(k=>!sectionKeys.includes(k))) fail(400,'INVALID_CONTENT','숨김 구역을 확인해 주세요.'); settings.hiddenSections=[...new Set(incoming.hiddenSections)]; }
   for (const key of Object.keys(settings.businessInfo)) settings.businessInfo[key]=text(incoming.businessInfo?.[key] || '', '사업자 표시 정보',500,0);
+  for (const key of ['terms','privacyPolicy','refundPolicy']) settings[key]=text(incoming[key] ?? '', '약관 및 운영 정책',20000,0);
   return {site,settings};
 }
 export async function saveContent(db,user,input) {

@@ -16,18 +16,18 @@ export function validateShipping(value) {
   if (!/^[0-9+() -]{8,20}$/.test(phone) || !/^\d{5}$/.test(postcode)) fail(400,'INVALID_SHIPPING','연락처와 우편번호를 확인해 주세요.');
   return {name:text(value.name,'받는 분',60),phone,postcode,address:text(value.address,'기본 주소',250),addressDetail:text(value.addressDetail || '', '상세 주소',200,0),memo:text(value.memo || '', '배송 메모',300,0)};
 }
-function hydrateOrder(row, items) {
-  return {id:row.id,number:row.number,userId:row.user_id,status:row.status,paymentMode:row.payment_mode,total:row.total,subtotal:row.subtotal,shippingFee:row.shipping_fee,shipping:JSON.parse(row.shipping),tracking:{carrier:row.carrier,number:row.tracking_number},createdAt:row.created_at,updatedAt:row.updated_at,items:items.map(i=>({productId:i.product_id,variantId:i.variant_id,name:i.name,variantName:i.variant_name,image:i.image,quantity:i.quantity,unitPrice:i.unit_price}))};
+function hydrateOrder(row, items, payment) {
+  return {id:row.id,number:row.number,userId:row.user_id,status:row.status,paymentMode:row.payment_mode,total:row.total,subtotal:row.subtotal,shippingFee:row.shipping_fee,shipping:JSON.parse(row.shipping),tracking:{carrier:row.carrier,number:row.tracking_number},createdAt:row.created_at,updatedAt:row.updated_at,items:items.map(i=>({productId:i.product_id,variantId:i.variant_id,name:i.name,variantName:i.variant_name,image:i.image,quantity:i.quantity,unitPrice:i.unit_price})),...(payment?{payment:{status:payment.status,orderId:payment.provider_order_id,expiresAt:payment.expires_at,lastErrorCode:payment.last_error_code,receiptUrl:payment.receipt_url}}:{})};
 }
 export async function getOrder(db,id,user,admin=false) {
   const row = await db.prepare(`SELECT * FROM orders WHERE id=?${admin?'':' AND user_id=?'}`).bind(...(admin?[id]:[id,user.id])).first();
   if (!row) fail(404,'NOT_FOUND','주문을 찾을 수 없습니다.');
-  return hydrateOrder(row,(await db.prepare('SELECT * FROM order_items WHERE order_id=? ORDER BY rowid').bind(id).all()).results);
+  return hydrateOrder(row,(await db.prepare('SELECT * FROM order_items WHERE order_id=? ORDER BY rowid').bind(id).all()).results,row.payment_mode==='test'?null:await db.prepare('SELECT * FROM payment_records WHERE order_id=?').bind(id).first());
 }
 export async function listOrders(db,user,admin=false) {
   const query = db.prepare(`SELECT * FROM orders ${admin?'':'WHERE user_id=?'} ORDER BY created_at DESC LIMIT ${admin?200:100}`);
   const rows = (await (admin?query:query.bind(user.id)).all()).results;
-  return Promise.all(rows.map(async row=>hydrateOrder(row,(await db.prepare('SELECT * FROM order_items WHERE order_id=? ORDER BY rowid').bind(row.id).all()).results)));
+  return Promise.all(rows.map(async row=>hydrateOrder(row,(await db.prepare('SELECT * FROM order_items WHERE order_id=? ORDER BY rowid').bind(row.id).all()).results,row.payment_mode==='test'?null:await db.prepare('SELECT * FROM payment_records WHERE order_id=?').bind(row.id).first())));
 }
 export async function createOrder(db,user,input) {
   if (input.acceptTest !== true) fail(400,'TEST_ACK_REQUIRED','실제 결제가 없는 테스트 주문임을 확인해 주세요.');
@@ -66,8 +66,9 @@ export async function createOrder(db,user,input) {
 export async function changeOrder(db,user,id,input,admin=false) {
   const current=await getOrder(db,id,user,admin), target=input.status;
   if (current.status===target) return current;
-  const allowed = target==='cancelled' && current.status==='test_paid' || admin && target==='shipped' && current.status==='test_paid' || admin && target==='delivered' && current.status==='shipped';
+  const allowed = target==='cancelled' && current.status==='test_paid' || admin && target==='shipped' && ['test_paid','paid'].includes(current.status) || admin && target==='delivered' && current.status==='shipped';
   if (!allowed) fail(409,'ORDER_STATE','현재 주문 상태에서는 변경할 수 없습니다.');
+  if(current.paymentMode!=='test'&&['shipped','delivered'].includes(target)&&current.payment?.status!=='paid')fail(409,'PAYMENT_REVIEW','결제 확인이 끝난 주문만 배송 처리할 수 있습니다.');
   const now=Date.now(),token=crypto.randomUUID();let statements=[];
   if (target==='cancelled') {
     statements.push(db.prepare("UPDATE orders SET status='cancelled',cancel_token=?,updated_at=? WHERE id=? AND status='test_paid'").bind(token,now,id));
@@ -78,7 +79,7 @@ export async function changeOrder(db,user,id,input,admin=false) {
   } else {
     const carrier=target==='shipped'?text(input.carrier,'택배사',60):current.tracking.carrier;
     const tracking=target==='shipped'?text(input.trackingNumber,'송장 번호',80):current.tracking.number;
-    statements.push(db.prepare('UPDATE orders SET status=?,carrier=?,tracking_number=?,updated_at=? WHERE id=? AND status=?').bind(target,carrier,tracking,now,id,current.status));
+    statements.push(db.prepare("UPDATE orders SET status=?,carrier=?,tracking_number=?,updated_at=? WHERE id=? AND status=? AND (payment_mode='test' OR EXISTS(SELECT 1 FROM payment_records WHERE order_id=orders.id AND status='paid' AND stock_released=0))").bind(target,carrier,tracking,now,id,current.status));
   }
   if (admin) statements.push(auditStatement(db,user,`order.${target}`,id));
   const result=await db.batch(statements);

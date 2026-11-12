@@ -8,6 +8,20 @@
       "when": 1793688373470,
       "tag": "0000_overrated_pete_wisdom",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1794468581998,
+      "tag": "0001_admin_password_change",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1794468581999,
+      "tag": "0002_real_payments",
+      "breakpoints": true
     }
   ]
 }

@@ -1,16 +1,18 @@
 import { ApiError, fail, text, slug, email, password, passwordHash, verifyPassword, digest, equal, randomToken, readSessionToken, sessionCookie, assertSameOrigin, body, rateLimit } from './security.mjs';
 import { getContent, getProducts, seedCatalog, saveProduct, saveContent, auditStatement } from './catalog.mjs';
 import { validateItems, createOrder, getOrder, listOrders, changeOrder } from './orders.mjs';
+import { sanitizeDetailHtml, detailDocument } from './detail-html.mjs';
+import { paymentConfiguration, preparePayment, confirmPayment, cancelPayment, reconcilePayment, reconcilePendingPayments, handlePaymentWebhook } from './payments.mjs';
 
 const responseHeaders = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};
 function json(value,status=200,headers={}) { return new Response(JSON.stringify(value),{status,headers:{...responseHeaders,...headers}}); }
-function userPublic(user) { return {id:user.id,email:user.email,name:user.name,role:user.role}; }
+function userPublic(user) { return {id:user.id,email:user.email,name:user.name,role:user.role,mustChangePassword:!!user.force_password_change}; }
 async function currentUser(request,db) {
   const token=readSessionToken(request); if (!token)return null;
-  const user=await db.prepare('SELECT u.id,u.email,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),Date.now()).first();
-  return user || null;
+  const user=await db.prepare('SELECT u.id,u.email,u.name,u.role,u.force_password_change FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),Date.now()).first();
+  return user ? userPublic(user) : null;
 }
-async function requireUser(request,db,admin=false) { const user=await currentUser(request,db); if(!user)fail(401,'LOGIN_REQUIRED','로그인 후 이용해 주세요.');if(admin&&user.role!=='admin')fail(403,'ADMIN_REQUIRED','관리자만 이용할 수 있습니다.');return user; }
+async function requireUser(request,db,admin=false,allowPasswordChange=false) { const user=await currentUser(request,db); if(!user)fail(401,'LOGIN_REQUIRED','로그인 후 이용해 주세요.');if(admin&&user.role!=='admin')fail(403,'ADMIN_REQUIRED','관리자만 이용할 수 있습니다.');if(user.mustChangePassword&&!allowPasswordChange)fail(403,'PASSWORD_CHANGE_REQUIRED','초기 비밀번호를 변경한 뒤 이용해 주세요.');return user; }
 async function newSession(request,db,user) {
   const token=randomToken(),now=Date.now();
   await db.batch([
@@ -28,12 +30,13 @@ async function auth(request,env,path) {
     return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
   }
   if(path==='/api/auth/password') {
-    const user=await requireUser(request,db);await rateLimit(db,request,env.AUTH_SECRET,'password',6,900000,user.id);
+    const user=await requireUser(request,db,false,true);await rateLimit(db,request,env.AUTH_SECRET,'password',6,900000,user.id);
     const row=await db.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
     const old=text(input.currentPassword,'현재 비밀번호',128);
     if(!await verifyPassword(old,row.password_hash,env.AUTH_SECRET))fail(400,'BAD_PASSWORD','현재 비밀번호를 확인해 주세요.');
-    const hash=await passwordHash(password(input.newPassword),env.AUTH_SECRET);
-    await db.batch([db.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(hash,user.id),db.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id)]);
+    const next=password(input.newPassword);if(equal(old,next))fail(400,'PASSWORD_UNCHANGED','새 비밀번호는 현재 비밀번호와 다르게 입력해 주세요.');
+    const hash=await passwordHash(next,env.AUTH_SECRET);
+    await db.batch([db.prepare('UPDATE users SET password_hash=?,force_password_change=0 WHERE id=?').bind(hash,user.id),db.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id)]);
     return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
   }
   const mail=email(input.email);
@@ -61,11 +64,11 @@ async function bootstrap(request,env) {
   const input=await body(request,12000),secret=env.ADMIN_BOOTSTRAP_TOKEN;
   if(typeof secret!=='string'||secret.length<32||typeof input.setupToken!=='string'||!equal(input.setupToken,secret))fail(403,'SETUP_DENIED','관리자 설정 키를 확인해 주세요.');
   if(await db.prepare("SELECT key FROM settings WHERE key='admin_bootstrapped'").first())fail(409,'ALREADY_INITIALIZED','최초 관리자 설정이 이미 완료되었습니다.');
-  const user={id:crypto.randomUUID(),email:email(input.email),name:text(input.name,'관리자 이름',60),role:'admin'},now=Date.now();
+  const user={id:crypto.randomUUID(),email:email(input.email),name:text(input.name,'관리자 이름',60),role:'admin',force_password_change:input.forcePasswordChange===true?1:0},now=Date.now();
   const hash=await passwordHash(password(input.password),env.AUTH_SECRET);
   try{await db.batch([
     db.prepare("INSERT INTO settings (key,value,revision) VALUES ('admin_bootstrapped','true',1)"),
-    db.prepare('INSERT INTO users (id,email,name,password_hash,role,created_at,terms_accepted_at) VALUES (?,?,?,?,?,?,?)').bind(user.id,user.email,user.name,hash,'admin',now,now),
+    db.prepare('INSERT INTO users (id,email,name,password_hash,role,created_at,terms_accepted_at,force_password_change) VALUES (?,?,?,?,?,?,?,?)').bind(user.id,user.email,user.name,hash,'admin',now,now,user.force_password_change),
     auditStatement(db,user,'admin.bootstrap',user.id),
   ]);}catch{fail(409,'SETUP_CONFLICT','관리자 설정이 완료되었거나 사용 중인 이메일입니다.');}
   await seedCatalog(db);
@@ -115,22 +118,31 @@ async function inquiries(request,env,user,path,admin) {
 }
 async function admin(request,env,path) {
   const db=env.DB,user=await requireUser(request,db,true),method=request.method;
-  if(method!=='GET')await rateLimit(db,request,env.AUTH_SECRET,'admin-write',90,60000,user.id);
+  if(method!=='GET')await rateLimit(db,request,env.AUTH_SECRET,path==='/api/admin/media'?'admin-media':'admin-write',path==='/api/admin/media'?120:90,60000,user.id);
   if(path==='/api/admin/seed'&&method==='POST'){await body(request,1000);const created=await seedCatalog(db);await auditStatement(db,user,'catalog.seed','catalog').run();return json({ok:true,created});}
   if(path==='/api/admin/dashboard'&&method==='GET') {
     const productCount=(await db.prepare('SELECT COUNT(*) total FROM products').first()).total;
     const orderCount=(await db.prepare('SELECT COUNT(*) total FROM orders').first()).total;
-    const testRevenue=(await db.prepare("SELECT COALESCE(SUM(total),0) total FROM orders WHERE status!='cancelled'").first()).total;
-    const pendingShipmentCount=(await db.prepare("SELECT COUNT(*) total FROM orders WHERE status='test_paid'").first()).total;
-    return json({productCount,orderCount,testRevenue,pendingShipmentCount});
+    const testRevenue=(await db.prepare("SELECT COALESCE(SUM(total),0) total FROM orders WHERE payment_mode IN ('test','toss_test') AND status IN ('test_paid','paid','shipped','delivered')").first()).total;
+    const liveRevenue=(await db.prepare("SELECT COALESCE(SUM(total),0) total FROM orders WHERE payment_mode='live' AND status IN ('paid','shipped','delivered')").first()).total;
+    const pendingShipmentCount=(await db.prepare("SELECT COUNT(*) total FROM orders WHERE status IN ('test_paid','paid')").first()).total;
+    const paymentReviewCount=(await db.prepare("SELECT COUNT(*) total FROM orders WHERE status IN ('awaiting_payment','payment_review','cancellation_pending')").first()).total;
+    return json({productCount,orderCount,testRevenue,liveRevenue,pendingShipmentCount,paymentReviewCount,payment:paymentConfiguration(env)});
   }
   if(path==='/api/admin/products'&&method==='GET')return json({products:await getProducts(db,true)});
-  if(path==='/api/admin/products'&&method==='POST')return json({product:await saveProduct(db,user,await body(request),null,true)},201);
-  if(/^\/api\/admin\/products\/[^/]+$/.test(path)&&method==='PUT')return json({product:await saveProduct(db,user,await body(request),slug(path.split('/').pop()),false)});
-  if(path==='/api/admin/content'&&method==='GET')return json(await getContent(db));
+  if(path==='/api/admin/products'&&method==='POST')return json({product:await saveProduct(db,user,await body(request,800000),null,true)},201);
+  if(/^\/api\/admin\/products\/[^/]+$/.test(path)&&method==='PUT')return json({product:await saveProduct(db,user,await body(request,800000),slug(path.split('/').pop()),false)});
+  if(path==='/api/admin/detail-html/preview'&&method==='POST'){const input=await body(request,800000);return json(sanitizeDetailHtml(input.html,input.assets));}
+  if(path==='/api/admin/content'&&method==='GET'){const content=await getContent(db);return json({...content,settings:{...content.settings,paymentMode:paymentConfiguration(env).mode}});}
   if(path==='/api/admin/content'&&method==='PUT')return json(await saveContent(db,user,await body(request)));
   if(path==='/api/admin/orders'&&method==='GET')return json({orders:await listOrders(db,user,true)});
-  if(/^\/api\/admin\/orders\/[^/]+$/.test(path)&&method==='PUT')return json({order:await changeOrder(db,user,slug(path.split('/').pop()),await body(request,3000),true)});
+  if(/^\/api\/admin\/orders\/[^/]+$/.test(path)&&method==='PUT'){
+    const id=slug(path.split('/').pop()),input=await body(request,3000),order=await getOrder(db,id,user,true);
+    if(input.status==='cancelled'&&order.paymentMode!=='test')return json(await cancelPayment(env,user,id,{reason:input.reason||'관리자 주문 취소'},true));
+    return json({order:await changeOrder(db,user,id,input,true)});
+  }
+  if(/^\/api\/admin\/orders\/[^/]+\/reconcile$/.test(path)&&method==='POST'){await body(request,1000);await rateLimit(db,request,env.AUTH_SECRET,'admin-reconcile',20,60000,user.id);return json(await reconcilePayment(env,user,slug(path.split('/')[4]),true));}
+  if(path==='/api/admin/payments/reconcile'&&method==='POST'){await body(request,1000);await rateLimit(db,request,env.AUTH_SECRET,'admin-reconcile-batch',6,60000,user.id);return json(await reconcilePendingPayments(env,user));}
   if(path==='/api/admin/media'&&method==='POST')return upload(request,env,user);
   if(path==='/api/admin/audit'&&method==='GET')return json({entries:(await db.prepare('SELECT actor_id actorId,action,target,created_at createdAt FROM audit ORDER BY created_at DESC LIMIT 100').all()).results});
   if(path==='/api/admin/inquiries'&&method==='GET'||/^\/api\/admin\/inquiries\/[^/]+$/.test(path)&&method==='PUT')return inquiries(request,env,user,path,true);
@@ -140,10 +152,18 @@ export async function handleRequest(request,env) {
   try {
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,'') || '/',method=request.method;
     if(!env.DB)fail(503,'DATABASE_UNAVAILABLE','상점 데이터베이스를 준비 중입니다.');
+    if(path==='/api/payments/webhook'&&method==='POST'){await rateLimit(env.DB,request,env.AUTH_SECRET,'payment-webhook',60,60000);await handlePaymentWebhook(env,await body(request,30000));return json({ok:true});}
     if(!['GET','HEAD'].includes(method))assertSameOrigin(request);
     if(path.startsWith('/api/media/')&&['GET','HEAD'].includes(method))return await media(request,env,path.slice(11));
-    if(path==='/api/health'&&method==='GET'){await env.DB.prepare('SELECT 1 AS ok').first();return json({ok:true,paymentMode:'test'});}
-    if(path==='/api/storefront'&&method==='GET'){const {site,settings}=await getContent(env.DB);return json({products:await getProducts(env.DB),site,settings});}
+    if(/^\/api\/products\/[^/]+\/detail$/.test(path)&&['GET','HEAD'].includes(method)) {
+      const row=await env.DB.prepare("SELECT data FROM products WHERE id=? AND status='active'").bind(slug(path.split('/')[3])).first();
+      const source=row?JSON.parse(row.data).detailHtml:'';if(!source)fail(404,'NOT_FOUND','HTML 상세페이지를 찾을 수 없습니다.');
+      const detail=sanitizeDetailHtml(source);
+      return new Response(method==='HEAD'?null:detailDocument(detail.html),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-same-origin"}});
+    }
+    if(path==='/api/health'&&method==='GET'){await env.DB.prepare('SELECT 1 AS ok').first();return json({ok:true,paymentMode:paymentConfiguration(env).mode});}
+    if(path==='/api/payments/config'&&method==='GET')return json(paymentConfiguration(env));
+    if(path==='/api/storefront'&&method==='GET'){const {site,settings}=await getContent(env.DB),payment=paymentConfiguration(env);return json({products:await getProducts(env.DB),site,settings:{...settings,paymentMode:payment.mode},payment});}
     if(path==='/api/session'&&method==='GET')return json({user:await currentUser(request,env.DB)});
     if(path==='/api/admin/status'&&method==='GET')return json({initialized:!!await env.DB.prepare("SELECT key FROM settings WHERE key='admin_bootstrapped'").first()});
     if(path==='/api/admin/bootstrap'&&method==='POST')return await bootstrap(request,env);
@@ -158,10 +178,13 @@ export async function handleRequest(request,env) {
       for(const item of items)if(!await env.DB.prepare("SELECT v.id FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.product_id=? AND v.active=1 AND p.status='active'").bind(item.variantId,item.productId).first())fail(409,'UNAVAILABLE','선택한 옵션을 판매하지 않습니다.');
       await env.DB.prepare('INSERT INTO carts (user_id,items,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET items=excluded.items,updated_at=excluded.updated_at').bind(user.id,JSON.stringify(items),Date.now()).run();return json({items});
     }
-    if(path==='/api/orders'&&method==='POST'){await rateLimit(env.DB,request,env.AUTH_SECRET,'orders',10,60000,user.id);return json({order:await createOrder(env.DB,user,await body(request,30000))},201);}
+    if(path==='/api/payments/prepare'&&method==='POST'){await rateLimit(env.DB,request,env.AUTH_SECRET,'payment-prepare',10,60000,user.id);return json(await preparePayment(env,user,await body(request,30000)),201);}
+    if(path==='/api/payments/confirm'&&method==='POST'){await rateLimit(env.DB,request,env.AUTH_SECRET,'payment-confirm',20,60000,user.id);return json(await confirmPayment(env,user,await body(request,3000)));}
+    if(path==='/api/orders'&&method==='POST'){if(paymentConfiguration(env).mode!=='test')fail(409,'TEST_MODE_DISABLED','현재 상점은 내부 테스트 주문을 받지 않습니다. 결제창을 이용해 주세요.');await rateLimit(env.DB,request,env.AUTH_SECRET,'orders',10,60000,user.id);return json({order:await createOrder(env.DB,user,await body(request,30000))},201);}
     if(path==='/api/orders'&&method==='GET')return json({orders:await listOrders(env.DB,user)});
     if(/^\/api\/orders\/[^/]+$/.test(path)&&method==='GET')return json({order:await getOrder(env.DB,slug(path.split('/').pop()),user)});
-    if(/^\/api\/orders\/[^/]+\/cancel$/.test(path)&&method==='POST'){await body(request,1000);return json({order:await changeOrder(env.DB,user,slug(path.split('/')[3]),{status:'cancelled'})});}
+    if(/^\/api\/orders\/[^/]+\/cancel$/.test(path)&&method==='POST'){const input=await body(request,3000),id=slug(path.split('/')[3]),order=await getOrder(env.DB,id,user);return order.paymentMode==='test'?json({order:await changeOrder(env.DB,user,id,{status:'cancelled'})}):json(await cancelPayment(env,user,id,input));}
+    if(/^\/api\/orders\/[^/]+\/reconcile$/.test(path)&&method==='POST'){await body(request,1000);await rateLimit(env.DB,request,env.AUTH_SECRET,'payment-reconcile',20,60000,user.id);return json(await reconcilePayment(env,user,slug(path.split('/')[3])));}
     if(path==='/api/inquiries'&&['GET','POST'].includes(method)){if(method==='POST')await rateLimit(env.DB,request,env.AUTH_SECRET,'inquiry',5,3600000,user.id);return await inquiries(request,env,user,path,false);}
     fail(404,'NOT_FOUND','요청한 기능을 찾을 수 없습니다.');
   } catch(error) {

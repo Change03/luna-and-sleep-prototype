@@ -1,6 +1,6 @@
 {
   "name": "luna-and-sleep",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -12,7 +12,7 @@
     "start": "node --import ./scripts/sites-env.mjs tools/preview-built.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "check": "node --check js/site-content.js && node --check js/products.js && node --check js/fw26-products.js && node --check js/promotions.js && node --check js/layout.js && node --check js/series.js && node --check js/app.js && node --check js/pages.js && node --check tools/server.mjs && node --check js/bootstrap.js && node --check js/commerce.js && node --check js/admin.js",
+    "check": "node --check js/site-content.js && node --check js/products.js && node --check js/fw26-products.js && node --check js/promotions.js && node --check js/layout.js && node --check js/series.js && node --check js/app.js && node --check js/pages.js && node --check tools/server.mjs && node --check js/bootstrap.js && node --check js/commerce.js && node --check js/admin.js && node --check js/payments.js",
     "verify": "node tools/verify-catalog.mjs",
     "predev": "node tools/prepare-storefront.mjs",
     "prebuild": "node tools/prepare-storefront.mjs",
@@ -32,6 +32,7 @@
     "lucide-react": "^1.31.0",
     "next": "16.3.4",
     "next-themes": "^0.4.6",
+    "parse5": "8.0.1",
     "radix-ui": "^1.6.7",
     "react": "19.2.6",
     "react-day-picker": "^10.0.1",
