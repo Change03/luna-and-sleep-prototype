@@ -1,9 +1,33 @@
 # 상점 API 계약
 
-모든 변경 요청은 동일 출처 `Origin`과 `X-Luna-Request: 1`, JSON `Content-Type: application/json`을 보낸다. 쿠키는 `credentials: same-origin`을 사용한다. 오류는 `{error:{code,message}}`. 서버 가격과 재고가 기준이며 결제는 `test`만 지원한다.
+## HTML 상세 편집
 
-- `GET /api/storefront` → `{products,site,settings}`. 원래 상품 필드는 보존되며 `status: active|draft`, `price: number|null`, `variants:[{id,name,price:number|null,stock,active}]` 추가. 활성 상품만 공개한다. settings에는 `paymentMode:test`, `shippingFee`, `freeShippingThreshold`, `storeName`, `businessInfo`, `theme:{background,text,accent}`, `sectionOrder`가 있다.
-- `GET /api/session` → `{user:null|{id,email,name,role}}`.
+- `POST /api/admin/detail-html/preview` `{html,assets?:{relativePath:"/api/media/..."}}` → `{html,warnings,missingImages}`. HTML 500KB, 이미지 매핑 최대 100개. HTML5 파서의 허용 목록으로 정화한다.
+- 상품 `detailHtml`은 저장 때 다시 검증하고 미연결 이미지가 있으면 거절한다. 빈 문자열은 기존 이미지 상세로 되돌린다.
+- `GET /api/products/:id/detail` → 활성 상품 HTML 문서. CSP로 스크립트·폼·외부 자원을 차단한다. iframe에는 `sandbox="allow-same-origin"`만 허용한다.
+
+## 토스페이먼츠 결제
+
+- `GET /api/payments/config` → `{mode,provider,ready,message,clientKey?}`. 비밀키는 응답하지 않는다.
+- `POST /api/payments/prepare` `{items,shipping,expectedTotal,idempotencyKey,acceptPayment:true}` → `{order,payment:{orderId,orderName,amount,customerKey,clientKey,mode,expiresAt}}`. 재고 예약과 주문 저장은 함께 처리한다. 결제사 orderId는 내부 주문 UUID와 다르다.
+- `POST /api/payments/confirm` `{orderId,paymentKey,amount}` → `{order}`. 소유자·금액·결제 환경을 확인하고 서버에서 승인한다. 완료가 확인되지 않으면 성공으로 응답하지 않는다.
+- `POST /api/orders/:id/reconcile` `{}` → `{order}`. 본인 주문의 결제사 상태를 조회한다.
+- `POST /api/orders/:id/cancel` `{reason?}` → `{order}`. 내부 테스트면 모의 취소, 토스 주문이면 발송 전 전액 취소를 처리한다.
+- `PUT /api/admin/orders/:id`에서 `{status:"cancelled",reason}`은 전액 환불 API를 사용한다. 배송 처리는 결제 완료·검토 없음 상태여야 한다.
+- `POST /api/admin/orders/:id/reconcile` `{}` → `{order}`.
+- `POST /api/admin/payments/reconcile` `{}` → `{processed,resolved,pending,results}`. 최대 세 건, 관리자 전용. 불확실한 결과는 보류하며 재고를 임의로 복원하지 않는다.
+- `POST /api/payments/webhook` 토스 `PAYMENT_STATUS_CHANGED` 알림. 본문 상태를 적용하지 않고 서버 키로 결제사 원장을 조회해 금액·주문번호·상태를 검증한다.
+
+토스 주문 상태는 `awaiting_payment|paid|payment_review|payment_failed|cancellation_pending|shipped|delivered|cancelled`. 내부 테스트는 `test_paid`. 주문 `payment`에는 `status,orderId,expiresAt,lastErrorCode,receiptUrl`이 포함된다. 발송된 주문은 배송 상태를 보존하며 `payment.status=review`로 결제 검토 여부를 따로 표시한다.
+
+승인·취소는 주문별 고정 멱등키를 사용한다. 응답 유실·DB 저장 실패는 원장 조회로 복구한다. 승인 재시도는 일정 간격과 같은 멱등키를 사용한다. 세부 운영 절차는 `docs/실결제-운영-준비.md`를 참조한다.
+
+## 기존 상점·관리 API
+
+모든 변경 요청은 동일 출처 `Origin`과 `X-Luna-Request: 1`, JSON `Content-Type: application/json`을 보낸다. 쿠키는 `credentials: same-origin`을 사용한다. 오류는 `{error:{code,message}}`. 서버 가격과 재고가 기준이다. 결제 모드는 환경변수 PAYMENT_MODE의 test / toss_test / live이며 라이브 키와 활성화 조건이 없으면 결제 준비를 거절한다. 웹훅은 요청 출처 검사의 예외지만 결제사 원장 재조회로 검증한다.
+
+- `GET /api/storefront` → `{products,site,settings}`. 원래 상품 필드는 보존되며 `status: active|draft`, `price: number|null`, `variants:[{id,name,price:number|null,stock,active}]` 추가. 활성 상품만 공개한다. settings에는 `paymentMode:test|toss_test|live`, `shippingFee`, `freeShippingThreshold`, `storeName`, `businessInfo`, `theme:{background,text,accent}`, `sectionOrder`가 있다.
+- `GET /api/session` → `{user:null|{id,email,name,role,mustChangePassword}}`.
 - `POST /api/auth/register` `{email,password,name,acceptTerms:true,acceptPrivacy:true}` → `{user}`. 비밀번호 10~128자.
 - `POST /api/auth/login` `{email,password}` → `{user}`.
 - `POST /api/auth/logout` `{}` → `{ok:true}`.
@@ -21,18 +45,18 @@
 관리자 `/admin.html`에서 사용하는 모든 `/api/admin/*`는 `role=admin` 필수(bootstrap 제외).
 
 - `GET /api/admin/status` → `{initialized:boolean}` 공개. 개인 정보 없음.
-- `POST /api/admin/bootstrap` `{setupToken,email,password,name}` → `{user}`. 서버 환경변수 `ADMIN_BOOTSTRAP_TOKEN` 일치 및 최초 1회만 가능. 자동 로그인.
+- `POST /api/admin/bootstrap` `{setupToken,email,password,name,forcePasswordChange?:true}` → `{user}`. 서버 환경변수 `ADMIN_BOOTSTRAP_TOKEN` 일치 및 최초 1회만 가능. 자동 로그인. 초기 비밀번호 변경이 필요하면 세션 조회·로그아웃·비밀번호 변경 외 자료 접근을 차단한다. 새 비밀번호는 10자 이상이며 현재 값과 달라야 한다.
 - `POST /api/admin/seed` `{}` → `{ok:true,created}`. 제공된 54개 상품·사이트 기본 자료 등록. 재호출 시 관리자 수정값 보존.
 - `GET /api/admin/dashboard` → `{productCount,orderCount,testRevenue,pendingShipmentCount}`.
 - `GET /api/admin/products` → `{products:[...]}`. 공개와 동일한 상품 구조+draft 포함.
-- `POST /api/admin/products` 상품 전체 `{id,name,category,description,image,gallery,detailImages,price,status,variants,...기존 상품 필드}` → `{product}`. id는 slug.
+- `POST /api/admin/products` 상품 전체 `{id,name,category,description,image,gallery,detailImages,detailHtml?,price,status,variants,...기존 상품 필드}` → `{product}`. id는 slug.
   분류 편집은 `materialTags:[cotton|microfiber|cooling]`, `seasons:[autumn|winter|spring|summer]`, `channels:[online|homeshopping]`, `collection:string`, `bestRank:null|1~999`로 보낸다. 생략한 필드는 기존 값을 보존한다.
 - `PUT /api/admin/products/:id` 위 상품 객체 → `{product}`. `variants`는 전체 목록. 기존 주문 variant는 삭제하지 않고 active:false로 보관.
   기존 상품 수정 시 GET 결과의 `updatedAt`을 그대로 보내야 한다. 주문이나 다른 편집으로 재고가 바뀌면 409 `EDIT_CONFLICT`를 반환한다.
 - `GET /api/admin/orders` → `{orders:[...]}`, 최근 200건.
 - `PUT /api/admin/orders/:id` `{status:shipped|delivered|cancelled,carrier?,trackingNumber?}` → `{order}`. 상태 전이·재고 복구는 서버 검사.
 - `GET /api/admin/content` → `{site,settings,revision}`.
-- `PUT /api/admin/content` `{site,settings,revision}` → `{site,settings,revision}`. 동시 수정 시 409. site는 기존 LUNA_SITE 전체 객체, 배너·문구·이미지·순서만 안전 검증 후 저장. settings의 테마와 배송비·상호·사업자 표시 정보 변경 가능. paymentMode는 test 고정.
+- `PUT /api/admin/content` `{site,settings,revision}` → `{site,settings,revision}`. 동시 수정 시 409. site는 기존 LUNA_SITE 전체 객체, 배너·문구·이미지·순서만 안전 검증 후 저장. settings의 테마와 배송비·상호·사업자 표시 정보 변경 가능. paymentMode는 관리자 입력으로 바꿀 수 없고 서버 환경변수로 관리한다. terms, privacyPolicy, refundPolicy는 각 20,000자 이하 일반 텍스트다.
 - `POST /api/admin/media` `multipart/form-data`의 `file` 필드 → `{url,width:null,height:null}`. JPEG/PNG/WebP 5MiB 이하만 허용. 변경 요청 헤더는 동일하며 Content-Type은 브라우저가 설정.
 - `GET /api/media/:key` → 업로드 이미지.
 - `GET /api/admin/audit` → `{entries:[{action,target,createdAt,actorId}]}` 최근 100건.
