@@ -153,7 +153,7 @@ export async function preparePayment(env,user,input) {
     const row=await db.prepare('SELECT v.*,p.data,p.status FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.product_id=?').bind(item.variantId,item.productId).first();
     if(!row||row.status!=='active'||!row.active||!Number.isSafeInteger(row.price)||row.price<=0)fail(409,'UNAVAILABLE','판매 준비 중인 상품이 포함되어 있습니다.');
     if(row.stock<item.quantity)fail(409,'OUT_OF_STOCK','상품 재고가 부족합니다.');
-    const product=JSON.parse(row.data);subtotal+=row.price*item.quantity;resolved.push({...item,unitPrice:row.price,name:product.name,variantName:row.name,image:product.image});
+    const product=JSON.parse(row.data);subtotal+=row.price*item.quantity;resolved.push({...item,unitPrice:row.price,name:product.name,variantName:row.name,image:row.image || product.image});
   }
   if(!Number.isSafeInteger(subtotal)||subtotal>100000000)fail(400,'TOTAL_LIMIT','주문 금액이 허용 범위를 넘었습니다.');
   const {settings}=await getContent(db),shippingFee=settings.freeShippingThreshold>0&&subtotal>=settings.freeShippingThreshold?0:settings.shippingFee,total=subtotal+shippingFee;

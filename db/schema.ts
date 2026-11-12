@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(), email: text('email').notNull().unique(), name: text('name').notNull(),
   forcePasswordChange: integer('force_password_change').notNull().default(0),
+  emailVerifiedAt: integer('email_verified_at'), authMethod: text('auth_method').notNull().default('email'),
   passwordHash: text('password_hash').notNull(), role: text('role').notNull().default('customer'),
   createdAt: integer('created_at').notNull(), termsAcceptedAt: integer('terms_accepted_at').notNull(),
 }, t => [check('user_role', sql`${t.role} in ('customer','admin')`)]);
@@ -14,13 +15,27 @@ export const sessions = sqliteTable('sessions', {
 export const rateLimits = sqliteTable('rate_limits', {
   key: text('key').primaryKey(), count: integer('count').notNull(), resetAt: integer('reset_at').notNull(),
 });
+export const emailChallenges = sqliteTable('email_challenges', {
+  id: text('id').primaryKey(), email: text('email').notNull().unique(), codeHash: text('code_hash').notNull(),
+  attempts: integer('attempts').notNull().default(0), expiresAt: integer('expires_at').notNull(), sentAt: integer('sent_at').notNull(),
+}, t => [index('email_challenge_expiry').on(t.expiresAt)]);
+export const emailVerifications = sqliteTable('email_verifications', {
+  tokenHash: text('token_hash').primaryKey(), email: text('email').notNull(), expiresAt: integer('expires_at').notNull(), createdAt: integer('created_at').notNull(),
+}, t => [index('email_verification_expiry').on(t.expiresAt)]);
+export const socialIdentities = sqliteTable('social_identities', {
+  provider: text('provider').notNull(), subject: text('subject').notNull(), userId: text('user_id').notNull().unique().references(() => users.id), providerEmail: text('provider_email').notNull(),
+}, t => [uniqueIndex('social_provider_subject').on(t.provider,t.subject)]);
+export const socialSessions = sqliteTable('social_sessions', {
+  tokenHash: text('token_hash').primaryKey(), kind: text('kind').notNull(), provider: text('provider').notNull(), browserHash: text('browser_hash').notNull(),
+  payload: text('payload').notNull(), expiresAt: integer('expires_at').notNull(), createdAt: integer('created_at').notNull(),
+}, t => [index('social_session_expiry').on(t.expiresAt)]);
 export const products = sqliteTable('products', {
   id: text('id').primaryKey(), data: text('data').notNull(), status: text('status').notNull().default('active'),
   createdAt: integer('created_at').notNull(), updatedAt: integer('updated_at').notNull(),
 }, t => [check('product_status', sql`${t.status} in ('active','draft')`)]);
 export const variants = sqliteTable('variants', {
   id: text('id').primaryKey(), productId: text('product_id').notNull().references(() => products.id),
-  name: text('name').notNull(), price: integer('price'), stock: integer('stock').notNull().default(0),
+  name: text('name').notNull(), image: text('image'), price: integer('price'), stock: integer('stock').notNull().default(0),
   active: integer('active').notNull().default(1), sortOrder: integer('sort_order').notNull().default(0),
 }, t => [check('stock_nonnegative', sql`${t.stock} >= 0`), check('price_positive', sql`${t.price} is null or ${t.price} > 0`), index('variant_product').on(t.productId)]);
 export const carts = sqliteTable('carts', {

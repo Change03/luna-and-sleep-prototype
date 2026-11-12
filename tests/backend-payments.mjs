@@ -258,3 +258,15 @@ test('기존 주문·상세·외래 키를 유지한 채 결제 상태 제약을
   assert.equal(db.prepare('SELECT status FROM orders').get().status,'test_paid');assert.equal(db.prepare('SELECT name FROM order_items').get().name,'기존 상품');assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
   assert.throws(()=>db.prepare("UPDATE orders SET status='not_real'").run());db.close();
 });
+
+
+test('PG 주문서에도 선택한 옵션 사진을 보관한다',async()=>{
+  const {db,env}=await fixture();
+  const image='assets/fw26/dual/gallery-01.jpg';
+  db.sqlite.prepare('UPDATE variants SET image=? WHERE id=?').run(image,'mink-default');
+  const prepared=await preparePayment(env,user,input('option-image-payment'));
+  assert.equal(prepared.order.items[0].image,image);
+  db.sqlite.prepare('UPDATE variants SET image=NULL WHERE id=?').run('mink-default');
+  assert.equal((await getOrder(db,prepared.order.id,user)).items[0].image,image);
+  db.sqlite.close();
+});

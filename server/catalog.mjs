@@ -27,7 +27,7 @@ export async function seedCatalog(db) {
   return created;
 }
 function hydrate(row, rows) {
-  const variants = rows.map(v => ({id:v.id,name:v.name,price:v.price,stock:v.stock,active:!!v.active}));
+  const variants = rows.map(v => ({id:v.id,name:v.name,price:v.price,stock:v.stock,active:!!v.active,image:v.image || null}));
   const available = variants.filter(v => v.active && v.price !== null);
   const data = JSON.parse(row.data); delete data._writeToken;
   return {...data,id:row.id,status:row.status,price:available.length ? Math.min(...available.map(v=>v.price)) : null,variants,updatedAt:row.updated_at};
@@ -81,14 +81,14 @@ export async function saveProduct(db, user, input, id, create) {
   for (let index = 0; index < input.variants.length; index++) {
     const item = input.variants[index]; const variantId = slug(item.id || `${productId}-${crypto.randomUUID()}`,'옵션 ID');
     if (variantIds.has(variantId)) fail(400,'INVALID_INPUT','중복 옵션 ID가 있습니다.'); variantIds.add(variantId);
-    const owner = await db.prepare('SELECT product_id FROM variants WHERE id=?').bind(variantId).first();
+    const owner = await db.prepare('SELECT product_id,image FROM variants WHERE id=?').bind(variantId).first();
     if (owner && owner.product_id !== productId) fail(409,'DUPLICATE','다른 상품의 옵션 ID입니다.');
-    prepared.push({id:variantId,name:text(item.name,'옵션명',150),price:item.price === null || item.price === '' ? null : integer(item.price,'판매가',1,10000000),stock:integer(item.stock,'재고',0,1000000),active:item.active !== false,index});
+    prepared.push({id:variantId,name:text(item.name,'옵션명',150),price:item.price === null || item.price === '' ? null : integer(item.price,'판매가',1,10000000),stock:integer(item.stock,'재고',0,1000000),active:item.active !== false,image:item.image === undefined ? (owner?.image || null) : item.image === null || item.image === '' ? null : safeImage(item.image),index});
   }
   data._writeToken = crypto.randomUUID();
   const now = Math.max(Date.now(), (previous?.updated_at || 0)+1); const write = previous ? db.prepare('UPDATE products SET data=?,status=?,updated_at=? WHERE id=? AND updated_at=?').bind(JSON.stringify(data),input.status,now,productId,input.updatedAt) : db.prepare('INSERT INTO products (id,data,status,created_at,updated_at) VALUES (?,?,?,?,?)').bind(productId,JSON.stringify(data),input.status,now,now);
   const statements = [write,db.prepare("UPDATE variants SET active=0 WHERE product_id=? AND EXISTS(SELECT 1 FROM products WHERE id=? AND json_extract(data,'$._writeToken')=?)").bind(productId,productId,data._writeToken)];
-  for (const v of prepared) statements.push(db.prepare("INSERT INTO variants (id,product_id,name,price,stock,active,sort_order) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM products WHERE id=? AND json_extract(data,'$._writeToken')=?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,price=excluded.price,stock=excluded.stock,active=excluded.active,sort_order=excluded.sort_order WHERE variants.product_id=excluded.product_id").bind(v.id,productId,v.name,v.price,v.stock,v.active?1:0,v.index,productId,data._writeToken));
+  for (const v of prepared) statements.push(db.prepare("INSERT INTO variants (id,product_id,name,price,stock,active,sort_order,image) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM products WHERE id=? AND json_extract(data,'$._writeToken')=?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,price=excluded.price,stock=excluded.stock,active=excluded.active,sort_order=excluded.sort_order,image=excluded.image WHERE variants.product_id=excluded.product_id").bind(v.id,productId,v.name,v.price,v.stock,v.active?1:0,v.index,v.image,productId,data._writeToken));
   statements.push(auditStatement(db,user,create?'product.create':'product.update',productId));
   const result = await db.batch(statements);
   if (!result[0].meta.changes) fail(409,'EDIT_CONFLICT','상품이나 재고가 변경되었습니다. 새로고침 후 다시 저장해 주세요.');

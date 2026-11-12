@@ -3,13 +3,16 @@ import { getContent, getProducts, seedCatalog, saveProduct, saveContent, auditSt
 import { validateItems, createOrder, getOrder, listOrders, changeOrder } from './orders.mjs';
 import { sanitizeDetailHtml, detailDocument } from './detail-html.mjs';
 import { paymentConfiguration, preparePayment, confirmPayment, cancelPayment, reconcilePayment, reconcilePendingPayments, handlePaymentWebhook } from './payments.mjs';
+import { emailConfiguration, checkEmail, sendEmailCode, verifyEmailCode, registerEmailAccount } from './email-auth.mjs';
+import { socialConfiguration, handleSocialAuth } from './social-auth.mjs';
+import { contentExport } from './content-export.mjs';
 
 const responseHeaders = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};
 function json(value,status=200,headers={}) { return new Response(JSON.stringify(value),{status,headers:{...responseHeaders,...headers}}); }
-function userPublic(user) { return {id:user.id,email:user.email,name:user.name,role:user.role,mustChangePassword:!!user.force_password_change}; }
+function userPublic(user) { return {id:user.id,email:user.email,name:user.name,role:user.role,mustChangePassword:!!user.force_password_change,authMethod:user.auth_method||'email'}; }
 async function currentUser(request,db) {
   const token=readSessionToken(request); if (!token)return null;
-  const user=await db.prepare('SELECT u.id,u.email,u.name,u.role,u.force_password_change FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),Date.now()).first();
+  const user=await db.prepare('SELECT u.id,u.email,u.name,u.role,u.force_password_change,u.auth_method FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),Date.now()).first();
   return user ? userPublic(user) : null;
 }
 async function requireUser(request,db,admin=false,allowPasswordChange=false) { const user=await currentUser(request,db); if(!user)fail(401,'LOGIN_REQUIRED','로그인 후 이용해 주세요.');if(admin&&user.role!=='admin')fail(403,'ADMIN_REQUIRED','관리자만 이용할 수 있습니다.');if(user.mustChangePassword&&!allowPasswordChange)fail(403,'PASSWORD_CHANGE_REQUIRED','초기 비밀번호를 변경한 뒤 이용해 주세요.');return user; }
@@ -25,12 +28,16 @@ async function newSession(request,db,user) {
 }
 async function auth(request,env,path) {
   const db=env.DB,input=await body(request,12000);
+  if(path==='/api/auth/email/check')return json(await checkEmail(request,env,input));
+  if(path==='/api/auth/email/send')return json(await sendEmailCode(request,env,input));
+  if(path==='/api/auth/email/verify')return json(await verifyEmailCode(request,env,input));
   if(path==='/api/auth/logout') {
     const token=readSessionToken(request);if(token)await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
     return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
   }
   if(path==='/api/auth/password') {
     const user=await requireUser(request,db,false,true);await rateLimit(db,request,env.AUTH_SECRET,'password',6,900000,user.id);
+    if(user.authMethod!=='email')fail(409,'SOCIAL_ACCOUNT','간편 로그인 계정의 비밀번호는 해당 서비스에서 관리해 주세요.');
     const row=await db.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
     const old=text(input.currentPassword,'현재 비밀번호',128);
     if(!await verifyPassword(old,row.password_hash,env.AUTH_SECRET))fail(400,'BAD_PASSWORD','현재 비밀번호를 확인해 주세요.');
@@ -43,11 +50,7 @@ async function auth(request,env,path) {
   await rateLimit(db,request,env.AUTH_SECRET,'auth-ip',30,900000);
   await rateLimit(db,request,env.AUTH_SECRET,'auth-email',10,900000,mail);
   if(path==='/api/auth/register') {
-    if(input.acceptTerms!==true||input.acceptPrivacy!==true)fail(400,'CONSENT_REQUIRED','이용약관과 개인정보 처리 동의가 필요합니다.');
-    const user={id:crypto.randomUUID(),email:mail,name:text(input.name,'이름',60),role:'customer'};
-    const hash=await passwordHash(password(input.password),env.AUTH_SECRET),now=Date.now();
-    try{await db.prepare('INSERT INTO users (id,email,name,password_hash,role,created_at,terms_accepted_at) VALUES (?,?,?,?,?,?,?)').bind(user.id,mail,user.name,hash,'customer',now,now).run();}
-    catch{fail(409,'REGISTER_FAILED','가입을 완료할 수 없습니다. 이메일을 확인하거나 로그인해 주세요.');}
+    const user=await registerEmailAccount(env,input);
     return newSession(request,db,user);
   }
   if(path==='/api/auth/login') {
@@ -118,6 +121,7 @@ async function inquiries(request,env,user,path,admin) {
 }
 async function admin(request,env,path) {
   const db=env.DB,user=await requireUser(request,db,true),method=request.method;
+  if(path==='/api/admin/content-export'&&method==='GET'){await rateLimit(db,request,env.AUTH_SECRET,'content-export',3,900000,user.id);const response=await contentExport(request,env);await auditStatement(db,user,'content.export','catalog-and-design').run();return response;}
   if(method!=='GET')await rateLimit(db,request,env.AUTH_SECRET,path==='/api/admin/media'?'admin-media':'admin-write',path==='/api/admin/media'?120:90,60000,user.id);
   if(path==='/api/admin/seed'&&method==='POST'){await body(request,1000);const created=await seedCatalog(db);await auditStatement(db,user,'catalog.seed','catalog').run();return json({ok:true,created});}
   if(path==='/api/admin/dashboard'&&method==='GET') {
@@ -163,10 +167,12 @@ export async function handleRequest(request,env) {
     }
     if(path==='/api/health'&&method==='GET'){await env.DB.prepare('SELECT 1 AS ok').first();return json({ok:true,paymentMode:paymentConfiguration(env).mode});}
     if(path==='/api/payments/config'&&method==='GET')return json(paymentConfiguration(env));
+    if(path==='/api/auth/options'&&method==='GET')return json({emailVerification:emailConfiguration(env),providers:socialConfiguration(env)});
     if(path==='/api/storefront'&&method==='GET'){const {site,settings}=await getContent(env.DB),payment=paymentConfiguration(env);return json({products:await getProducts(env.DB),site,settings:{...settings,paymentMode:payment.mode},payment});}
     if(path==='/api/session'&&method==='GET')return json({user:await currentUser(request,env.DB)});
     if(path==='/api/admin/status'&&method==='GET')return json({initialized:!!await env.DB.prepare("SELECT key FROM settings WHERE key='admin_bootstrapped'").first()});
     if(path==='/api/admin/bootstrap'&&method==='POST')return await bootstrap(request,env);
+    if(path.startsWith('/api/auth/social/')){const result=await handleSocialAuth(request,env,path,{currentUser,newSession});if(result)return result;}
     if(path.startsWith('/api/auth/')&&method==='POST')return await auth(request,env,path);
     if(path.startsWith('/api/admin/'))return await admin(request,env,path);
     const user=await requireUser(request,env.DB);

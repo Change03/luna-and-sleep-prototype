@@ -43,6 +43,43 @@ test('상세 HTML은 HTML5 파서로 정화하고 외부 실행·외부 이미�
   assert.throws(()=>sanitizeDetailHtml('<div>'.repeat(100)+'x'+'</div>'.repeat(100)),error=>error.code==='DETAIL_HTML_COMPLEX');
 });
 
+test('제공된 26FW HTML은 보관된 동일 원본으로 연결하고 알려지지 않은 외부 이미지는 차단한다',async()=>{
+  const manifest=JSON.parse(await readFile(new URL('../assets/fw26/detail-manifest.json',import.meta.url),'utf8'));
+  for(const product of manifest.products) {
+    const raw=await readFile(new URL(`../${product.archivedHtml}`,import.meta.url),'utf8');
+    const result=sanitizeDetailHtml(raw);
+    assert.deepEqual(result.missingImages,[]);
+    assert.equal((result.html.match(/<img /g)||[]).length,product.images.length);
+    for(const image of product.images)assert.ok(result.html.includes(`src="/${image.localPath}"`));
+    assert.doesNotMatch(result.html,/https?:|cafe24/);
+    assert.ok(result.warnings.some(value=>value.includes('연락처·계좌')));
+    assert.equal(sanitizeDetailHtml(result.html).html,result.html);
+  }
+  const unknown=sanitizeDetailHtml('<img src="http://livingroom0414.cafe24.com/product/unknown.jpg"><img src="https://example.test/detail.jpg">');
+  assert.equal(unknown.missingImages.length,2);assert.equal(unknown.html,'');
+  const known=manifest.products[0].images[1];
+  const secure=sanitizeDetailHtml(`<img src="${known.downloadUrl}">`);
+  assert.deepEqual(secure.missingImages,[]);assert.ok(secure.html.includes(known.localPath));
+});
+
+test('전달받은 실제 HTML 파일이 미리보기·상품 저장·공개 상세까지 이어진다',async()=>{
+  const {db,request}=await fixture();
+  try {
+    const admin=await request('/api/admin/bootstrap','POST',{email:'html-connection@example.test',password:'admin-password-123',name:'상세 연결 관리자',setupToken:'test-detail-bootstrap-at-least-32-characters'});
+    const html=await readFile(new URL('../docs/sources/26fw/mink.html',import.meta.url),'utf8');
+    const preview=await request('/api/admin/detail-html/preview','POST',{html},admin.cookie);
+    assert.equal(preview.status,200);assert.deepEqual(preview.data.missingImages,[]);
+    const product=(await request('/api/admin/products','GET',null,admin.cookie)).data.products.find(item=>item.id==='mink');
+    const saved=await request('/api/admin/products/mink','PUT',{...product,detailHtml:preview.data.html},admin.cookie);
+    assert.equal(saved.status,200);
+    const storefront=(await request('/api/storefront')).data.products.find(item=>item.id==='mink');
+    assert.match(storefront.detailHtml,/assets\/fw26\/mink\/detail-01.jpg/);
+    const detail=await request('/api/products/mink/detail');
+    assert.equal(detail.status,200);assert.match(detail.data,/data-luna-detail="1"/);assert.match(detail.data,/assets\/fw26\/mink\/detail-02.jpg/);
+    assert.doesNotMatch(detail.data,/cafe24/);assert.match(detail.headers.get('content-security-policy'),/script-src 'none'/);
+  } finally {db.sqlite.close();}
+});
+
 test('임시 관리자 비밀번호는 변경 전 권한을 제한하고 변경 후 기존 세션을 폐기한다',async()=>{
   const {db,request}=await fixture();
   try {

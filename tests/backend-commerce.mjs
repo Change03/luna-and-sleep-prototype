@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFile, readdir } from 'node:fs/promises';
 import { handleRequest } from '../server/api.mjs';
 import { createOrder, changeOrder } from '../server/orders.mjs';
+import { digest, randomToken } from '../server/security.mjs';
 
 class D1Adapter {
   constructor() { this.sqlite=new DatabaseSync(':memory:');this.sqlite.exec('PRAGMA foreign_keys=ON');this.tail=Promise.resolve(); }
@@ -15,6 +16,11 @@ async function fixture() {
   for(const file of (await readdir(folder)).filter(f=>f.endsWith('.sql')).sort())db.sqlite.exec(await readFile(new URL(file,folder),'utf8'));
   const objects=new Map();const env={DB:db,AUTH_SECRET:'test-only-secret-with-at-least-32-characters',ADMIN_BOOTSTRAP_TOKEN:'test-bootstrap-setup-token-more-than-32-characters',BUCKET:{async put(key,bytes,opts){objects.set(key,{bytes,opts});},async get(key){const v=objects.get(key);return v?{body:v.bytes,httpMetadata:v.opts.httpMetadata}:null;}}};
   const request=async(path,method='GET',data=null,cookie='',extra={})=>{
+    if(path==='/api/auth/register'&&method==='POST'){
+      const verificationToken=randomToken();
+      db.sqlite.prepare('INSERT INTO email_verifications(token_hash,email,expires_at,created_at) VALUES (?,?,?,?)').run(await digest(verificationToken),data.email,Date.now()+600000,Date.now());
+      data={...data,emailVerificationToken:verificationToken};
+    }
     const headers={origin:'https://shop.test','x-luna-request':'1','cf-connecting-ip':'127.0.0.1',...extra};if(cookie)headers.cookie=cookie;if(data!==null)headers['content-type']='application/json';
     const result=await handleRequest(new Request('https://shop.test'+path,{method,headers,body:data===null?undefined:JSON.stringify(data)}),env);
     return {status:result.status,data:await result.json(),cookie:result.headers.get('set-cookie')?.split(';')[0],headers:result.headers};
@@ -112,5 +118,30 @@ test('로그인 실패 제한과 문의 소유권을 확인한다',async()=>{
   assert.equal((await request('/api/inquiries','GET',null,other.cookie)).data.inquiries.length,0);
   for(let i=0;i<10;i++)await request('/api/auth/login','POST',{email:'absent@example.test',password:'wrong-password'});
   assert.equal((await request('/api/auth/login','POST',{email:'absent@example.test',password:'wrong-password'})).status,429);
+  db.sqlite.close();
+});
+
+
+test('옵션별 사진 저장·상속·잘못된 주소 차단과 주문 사진 기록을 검증한다',async()=>{
+  const {db,request}=await fixture();
+  const admin=await request('/api/admin/bootstrap','POST',{setupToken:'test-bootstrap-setup-token-more-than-32-characters',email:'variant-admin@example.test',password:'admin-password-123',name:'옵션 관리자'});
+  let product=(await request('/api/admin/products','GET',null,admin.cookie)).data.products.find(p=>p.id==='mink');
+  const optionImage='assets/fw26/dual/gallery-01.jpg';
+  product.variants[0]={...product.variants[0],price:25000,stock:5,image:optionImage};
+  let saved=await request('/api/admin/products/mink','PUT',product,admin.cookie);assert.equal(saved.status,200);product=saved.data.product;
+  assert.equal(product.variants[0].image,optionImage);
+  assert.equal((await request('/api/storefront')).data.products.find(p=>p.id==='mink').variants[0].image,optionImage);
+  let omission=structuredClone(product);delete omission.variants[0].image;
+  saved=await request('/api/admin/products/mink','PUT',omission,admin.cookie);assert.equal(saved.status,200);product=saved.data.product;assert.equal(product.variants[0].image,optionImage);
+  const invalid=structuredClone(product);invalid.variants[0].image='https://untrusted.example/photo.jpg';
+  assert.equal((await request('/api/admin/products/mink','PUT',invalid,admin.cookie)).status,400);
+  const customer=await request('/api/auth/register','POST',{email:'variant-customer@example.test',password:'customer-password-123',name:'옵션 고객',acceptTerms:true,acceptPrivacy:true});
+  const order=await request('/api/orders','POST',{items:[{productId:'mink',variantId:'mink-default',quantity:1}],shipping,idempotencyKey:'option-image-snapshot',acceptTest:true},customer.cookie);
+  assert.equal(order.status,201);assert.equal(order.data.order.items[0].image,optionImage);
+  product=(await request('/api/admin/products','GET',null,admin.cookie)).data.products.find(p=>p.id==='mink');product.variants[0].image=null;
+  saved=await request('/api/admin/products/mink','PUT',product,admin.cookie);assert.equal(saved.status,200);assert.equal(saved.data.product.variants[0].image,null);
+  assert.equal((await request('/api/orders/'+order.data.order.id,'GET',null,customer.cookie)).data.order.items[0].image,optionImage);
+  const fallback=await request('/api/orders','POST',{items:[{productId:'mink',variantId:'mink-default',quantity:1}],shipping,idempotencyKey:'option-image-fallback',acceptTest:true},customer.cookie);
+  assert.equal(fallback.status,201);assert.equal(fallback.data.order.items[0].image,product.image);
   db.sqlite.close();
 });
