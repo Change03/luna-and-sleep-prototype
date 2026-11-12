@@ -9,9 +9,12 @@
     const parsed = new Date(typeof value === "number" && value < 1e12 ? value * 1000 : value);
     return Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ko-KR");
   };
-  const statusNames = { test_paid: "테스트 결제 완료", shipped: "배송 중", delivered: "배송 완료", cancelled: "취소 완료" };
+  const statusNames = { test_paid: "테스트 주문 완료", awaiting_payment: "결제 대기", paid: "결제 완료", payment_review: "결제 확인 중", payment_failed: "결제 미완료", cancellation_pending: "취소 확인 중", shipped: "배송 중", delivered: "배송 완료", cancelled: "취소 완료" };
   const guestKey = "luna-guest-cart-v1";
-  const safeNext = (value) => /^(?:index|products|product|cart|checkout|orders|account|customer|favorites|recent)\.html(?:\?[^#]*)?$/.test(value || "") ? value : "account.html";
+  const safeNext = (value) => /^(?:index|products|product|cart|checkout|payment|orders|account|customer|favorites|recent)\.html(?:\?[^#]*)?$/.test(value || "") ? value : "account.html";
+  const isLive = () => state.settings.paymentMode === "live";
+  const paymentLabel = (mode) => mode === "live" ? "카드·간편결제" : mode === "toss_test" ? "토스 테스트 결제 · 실제 청구 없음" : "테스트 주문 · 실제 청구 없음";
+  const noticeFor = (mode) => mode === "live" ? "" : testNotice;
   const testNotice = '<p class="test-notice"><strong>테스트 주문 안내</strong><br>실제 결제·출금·상품 배송은 이루어지지 않습니다. 주문 흐름을 확인하는 용도로 이용해주세요.</p>';
   const heading = (title, description = "") => `<p class="eyebrow">LUNA AND SLEEP</p><h1>${esc(title)}</h1>${description ? `<p class="store-intro">${esc(description)}</p>` : ""}`;
   const field = (label, name, type = "text", extra = "") => `<label class="store-field">${esc(label)}<input name="${name}" type="${type}" ${extra}></label>`;
@@ -30,7 +33,7 @@
     let response;
     try {
       response = await fetch(`/api${path}`, {
-        credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(25000), ...options,
+        credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(45000), ...options,
         headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), "X-Luna-Request": "1", ...options.headers },
       });
     } catch { throw new Error("서버 응답을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도해주세요."); }
@@ -47,7 +50,7 @@
         note.setAttribute("role", "alert");
         note.textContent = "로그인이 만료됐어요. 다시 로그인한 뒤 계속해주세요. ";
         const link = document.createElement("a");
-        const current = location.pathname.split("/").pop().replace(/^(checkout|orders|account|cart|customer|product)$/, "$1.html") + location.search;
+        const current = location.pathname.split("/").pop().replace(/^(checkout|payment|orders|account|cart|customer|product)$/, "$1.html") + location.search;
         link.href = `login.html?next=${encodeURIComponent(safeNext(current))}`;
         link.className = "store-inline-link";
         link.textContent = "다시 로그인";
@@ -110,8 +113,9 @@
     return `<div class="store-panel"><h2>${esc(title)}</h2><p>${esc(description)}</p><div class="store-actions"><a href="${esc(href)}">${esc(label)}</a></div></div>`;
   }
   function requireLogin(title) {
+    if (state.user?.mustChangePassword) { location.replace("admin.html"); return false; }
     if (state.user) return true;
-    const next = safeNext(location.pathname.split("/").pop()?.replace(/^(checkout|orders|account|customer)$/, "$1.html") + location.search);
+    const next = safeNext(location.pathname.split("/").pop()?.replace(/^(checkout|payment|orders|account|customer)$/, "$1.html") + location.search);
     main.innerHTML = `<div class="store-shell narrow">${heading(title)}${empty("로그인이 필요해요", "회원으로 로그인하면 다른 기기에서도 주문과 장바구니를 확인할 수 있어요.", `login.html?next=${encodeURIComponent(next)}`, "로그인")}</div>`;
     return false;
   }
@@ -132,7 +136,7 @@
       main.innerHTML = `<div class="store-shell narrow">${heading(title)}${empty(`${state.user.name} 님, 이미 로그인되어 있어요`, "마이페이지에서 내 정보와 주문을 확인하세요.", next, "계속하기")}</div>`;
       return;
     }
-    main.innerHTML = `<div class="store-shell narrow">${heading(title, signup ? "일상에 편안함을 더하는 첫 만남." : "루나앤슬립에 오신 것을 환영해요.")}<div class="store-panel"><form class="store-form" id="auth-form">${signup ? field("이름", "name", "text", 'required maxlength="60" autocomplete="name"') : ""}${field("이메일", "email", "email", 'required maxlength="254" autocomplete="username"')}${field("비밀번호", "password", "password", `required minlength="10" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}"`)}${signup ? `${field("비밀번호 확인", "confirmPassword", "password", 'required minlength="10" maxlength="128" autocomplete="new-password"')}<p class="store-note">비밀번호는 10자 이상으로 입력해주세요. 테스트 운영 중에는 주문 흐름 확인용 계정으로 이용해주세요.</p><label class="store-check"><input type="checkbox" name="acceptTerms" required><span>[필수] <a href="policy.html?type=terms" target="_blank" rel="noopener">테스트 서비스 이용 안내</a>를 확인했습니다.</span></label><label class="store-check"><input type="checkbox" name="acceptPrivacy" required><span>[필수] <a href="policy.html?type=privacy" target="_blank" rel="noopener">개인정보 처리 안내</a>를 확인했습니다.</span></label>` : ""}<p class="store-message" role="status"></p><button class="solid-button" type="submit" ${!state.online ? "disabled" : ""}>${title}</button></form><div class="store-actions"><a href="${signup ? "login" : "signup"}.html?next=${encodeURIComponent(next)}">${signup ? "이미 회원이신가요? 로그인" : "처음이신가요? 회원가입"}</a></div></div></div>`;
+    main.innerHTML = `<div class="store-shell narrow">${heading(title, signup ? "일상에 편안함을 더하는 첫 만남." : "루나앤슬립에 오신 것을 환영해요.")}<div class="store-panel"><form class="store-form" id="auth-form">${signup ? field("이름", "name", "text", 'required maxlength="60" autocomplete="name"') : ""}${field("이메일", "email", "email", 'required maxlength="254" autocomplete="username"')}${field("비밀번호", "password", "password", `required minlength="${signup ? 10 : 1}" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}"`)}${signup ? `${field("비밀번호 확인", "confirmPassword", "password", 'required minlength="10" maxlength="128" autocomplete="new-password"')}<p class="store-note">비밀번호는 10자 이상으로 입력해주세요. 다른 사이트와 다른 비밀번호를 사용하세요.</p><label class="store-check"><input type="checkbox" name="acceptTerms" required><span>[필수] <a href="policy.html?type=terms" target="_blank" rel="noopener">이용약관</a>을 확인했습니다.</span></label><label class="store-check"><input type="checkbox" name="acceptPrivacy" required><span>[필수] <a href="policy.html?type=privacy" target="_blank" rel="noopener">개인정보 처리 안내</a>를 확인했습니다.</span></label>` : ""}<p class="store-message" role="status"></p><button class="solid-button" type="submit" ${!state.online ? "disabled" : ""}>${title}</button></form><div class="store-actions"><a href="${signup ? "login" : "signup"}.html?next=${encodeURIComponent(next)}">${signup ? "이미 회원이신가요? 로그인" : "처음이신가요? 회원가입"}</a></div></div></div>`;
     const form = document.querySelector("#auth-form");
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -140,7 +144,8 @@
       if (signup && data.password !== data.confirmPassword) { message(form, "비밀번호가 서로 다릅니다.", true); return; }
       setBusy(form, true); message(form, "확인하고 있어요.");
       try {
-        await send(`/auth/${signup ? "register" : "login"}`, { name: data.name, email: data.email.trim(), password: data.password, ...(signup ? { acceptTerms: true, acceptPrivacy: true } : {}) });
+        const authenticated = await send(`/auth/${signup ? "register" : "login"}`, { name: data.name, email: data.email.trim(), password: data.password, ...(signup ? { acceptTerms: true, acceptPrivacy: true } : {}) });
+        if (authenticated.user?.mustChangePassword) { location.assign("admin.html"); return; }
         location.assign(guestCart().length ? `cart.html?merge=1&next=${encodeURIComponent(next)}` : next);
       } catch (error) { message(form, error.message, true); setBusy(form, false); }
     });
@@ -153,11 +158,11 @@
     const options = document.createElement("div");
     options.className = "commerce-options";
     const enabled = state.online && product.status !== "draft" && variants.some((variant) => Number.isFinite(variant.price) && variant.price > 0 && variant.stock > 0);
-    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}" ${!Number.isFinite(variant.price) || variant.price <= 0 || variant.stock <= 0 ? "disabled" : ""}>${esc(variant.name)} · ${variant.price === null ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" ${!enabled ? "disabled" : ""}></label><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>테스트 주문</button></div><p class="store-message" role="status"></p>`;
+    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}" ${!Number.isFinite(variant.price) || variant.price <= 0 || variant.stock <= 0 ? "disabled" : ""}>${esc(variant.name)} · ${variant.price === null ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" ${!enabled ? "disabled" : ""}></label><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>${isLive() ? "구매하기" : "테스트 주문"}</button></div><p class="store-message" role="status"></p>`;
     purchase.querySelector(".purchase-pending")?.remove();
     purchase.before(options);
     const note = document.querySelector(".availability-note");
-    if (note) note.textContent = "현재 테스트 주문으로 이용할 수 있으며 실제 결제와 배송은 이루어지지 않습니다.";
+    if (note) note.textContent = isLive() ? "선택한 옵션과 배송비는 주문서에서 최종 확인할 수 있습니다." : "현재 테스트 주문으로 이용할 수 있으며 실제 결제와 배송은 이루어지지 않습니다.";
     const select = options.querySelector("select");
     const quantity = options.querySelector("input");
     const buttons = [...options.querySelectorAll("button")];
@@ -251,6 +256,8 @@
   }
   async function renderCheckout() {
     if (!requireLogin("주문서 작성")) return;
+    const config = await api("/payments/config");
+    if (!config.ready) { main.innerHTML = `<div class="store-shell narrow">${heading("결제 준비 중")}${empty("아직 결제를 시작할 수 없어요", config.message || "결제 서비스 설정을 확인하고 있습니다.", "cart.html", "장바구니로 돌아가기")}</div>`; return; }
     let items;
     try { items = params.get("buy") === "1" ? cleanLines(JSON.parse(sessionStorage.getItem("luna-buy-now") || "[]")) : await getCart(); } catch { items = []; }
     const totals = amounts(items);
@@ -258,23 +265,25 @@
       main.innerHTML = `<div class="store-shell">${heading("주문서 작성")}${empty("주문 가능한 상품을 확인해주세요", "장바구니가 비어 있거나 상품의 가격·재고가 변경되었어요.", "cart.html", "장바구니 확인")}</div>`;
       return;
     }
-    main.innerHTML = `<div class="store-shell">${heading("주문서 작성", "상품과 배송 정보를 확인해주세요.")}${testNotice}<form id="checkout-form" class="store-columns"><div><section class="store-panel"><h2>주문 상품</h2>${totals.lines.map((line, index) => lineMarkup(line, index)).join("")}</section><section class="store-panel store-form"><h2>배송 정보</h2><p class="store-note">테스트 주문에는 실제 주소 대신 테스트용 정보를 입력해주세요.</p>${field("받는 분", "name", "text", `required maxlength="60" autocomplete="shipping name" value="${esc(state.user.name)}"`)}${field("연락처", "phone", "tel", 'required minlength="8" maxlength="20" autocomplete="shipping tel" placeholder="010-0000-0000"')}${field("우편번호", "postcode", "text", 'required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" autocomplete="shipping postal-code" placeholder="우편번호 5자리"')}${field("주소", "address", "text", 'required minlength="3" maxlength="200" autocomplete="shipping address-line1"')}${field("상세주소", "addressDetail", "text", 'maxlength="100" autocomplete="shipping address-line2"')}${field("배송 요청사항 (선택)", "memo", "text", 'maxlength="200" placeholder="공동현관 비밀번호 등 민감한 정보는 입력하지 마세요."')}</section></div><aside class="store-panel store-summary"><h2>주문 금액</h2>${totalsMarkup(totals)}<p class="store-note">결제 수단: 테스트 결제<br>카드 정보나 계좌 정보는 입력하지 않습니다.</p><label class="store-check"><input name="acceptTest" type="checkbox" required><span>상품·금액을 확인했으며, 실제 결제와 배송이 없는 테스트 주문임에 동의합니다.</span></label><p class="store-message" role="status"></p><button type="submit" class="solid-button">${money(totals.total)} 테스트 주문</button></aside></form></div>`;
+    main.innerHTML = `<div class="store-shell">${heading("주문서 작성", "상품과 배송 정보를 확인해주세요.")}${noticeFor(config.mode)}<form id="checkout-form" class="store-columns"><div><section class="store-panel"><h2>주문 상품</h2>${totals.lines.map((line, index) => lineMarkup(line, index)).join("")}</section><section class="store-panel store-form"><h2>배송 정보</h2><p class="store-note">${config.mode === "live" ? "상품을 받을 주소와 연락처를 정확히 입력해주세요." : "테스트 주문에는 테스트용 주소와 연락처를 입력해주세요."}</p>${field("받는 분", "name", "text", `required maxlength="60" autocomplete="shipping name" value="${esc(state.user.name)}"`)}${field("연락처", "phone", "tel", 'required minlength="8" maxlength="20" autocomplete="shipping tel" placeholder="010-0000-0000"')}${field("우편번호", "postcode", "text", 'required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" autocomplete="shipping postal-code" placeholder="우편번호 5자리"')}${field("주소", "address", "text", 'required minlength="3" maxlength="200" autocomplete="shipping address-line1"')}${field("상세주소", "addressDetail", "text", 'maxlength="100" autocomplete="shipping address-line2"')}${field("배송 요청사항 (선택)", "memo", "text", 'maxlength="200" placeholder="공동현관 비밀번호 등 민감한 정보는 입력하지 마세요."')}</section></div><aside class="store-panel store-summary"><h2>주문 금액</h2>${totalsMarkup(totals)}<p class="store-note">결제 수단: ${esc(paymentLabel(config.mode))}<br>${config.mode === "test" ? "카드 정보나 계좌 정보는 입력하지 않습니다." : "카드 정보는 토스페이먼츠 결제창에서 입력합니다."}</p><label class="store-check"><input name="acceptPayment" type="checkbox" required><span>${config.mode === "live" ? "상품·옵션·금액·배송지와 구매 조건을 확인했으며 결제에 동의합니다." : "실제 결제와 배송이 없는 테스트 주문임을 확인했습니다."} <a href="policy.html?type=terms" target="_blank" rel="noopener">이용약관</a></span></label><p class="store-message" role="status"></p><button type="submit" class="solid-button">${money(totals.total)} ${config.mode === "live" ? "결제하기" : "테스트 주문"}</button></aside></form></div>`;
     const form = document.querySelector("#checkout-form");
     form.addEventListener("submit", async (event) => {
       event.preventDefault(); setBusy(form, true); message(form, "주문을 확인하고 있어요. 창을 닫지 마세요.");
       try {
         const fields = Object.fromEntries(new FormData(form));
         const shipping = Object.fromEntries(["name", "phone", "postcode", "address", "addressDetail", "memo"].map((key) => [key, String(fields[key] || "").trim()]));
-        const signature = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ items, shipping }))))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+        const signature = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ items, shipping, total: totals.total, mode: config.mode }))))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
         let attempt;
         try { attempt = JSON.parse(sessionStorage.getItem("luna-checkout-attempt") || "null"); } catch { attempt = null; }
         if (attempt?.signature !== signature) attempt = { signature, key: crypto.randomUUID() };
         sessionStorage.setItem("luna-checkout-attempt", JSON.stringify(attempt));
-        const { order } = await send("/orders", { items, shipping, expectedTotal: totals.total, idempotencyKey: attempt.key, acceptTest: true });
+        const input = { items, shipping, expectedTotal: totals.total, idempotencyKey: attempt.key };
+        const order = config.mode === "test" ? (await send("/orders", { ...input, acceptTest: true })).order : await window.LunaPayments.request(api, input);
+        if (!order) return;
         sessionStorage.removeItem("luna-checkout-attempt"); sessionStorage.removeItem("luna-buy-now");
         location.assign(`orders.html?id=${encodeURIComponent(order.id)}&complete=1`);
       } catch (error) {
-        message(form, `${error.message} 주문 내역을 먼저 확인한 뒤 다시 시도해주세요.`, true);
+        message(form, `${error.message || "결제창을 닫았거나 연결이 끊겼어요."} 주문 내역을 먼저 확인한 뒤 다시 시도해주세요.`, true);
         if (error.status === 409 && !form.querySelector(".checkout-refresh")) {
           const refresh = document.createElement("a");
           refresh.href = location.pathname + location.search;
@@ -294,16 +303,24 @@
     const id = params.get("id");
     if (!id) {
       const { orders } = await api("/orders");
-      main.innerHTML = `<div class="store-shell">${heading("주문조회", "주문 상품과 배송 상태를 확인하세요.")}${testNotice}${orders.length ? orders.map((order) => `<article class="order-card"><div class="order-card-header"><div><p>${esc(date(order.createdAt))}</p><a href="orders.html?id=${encodeURIComponent(order.id)}">주문번호 ${esc(order.number)}</a></div><span class="order-status ${order.status === "cancelled" ? "cancelled" : ""}">${esc(statusNames[order.status] || order.status)}</span></div>${orderItemsMarkup(order.items)}<div class="store-actions"><strong>합계 ${money(order.total)}</strong><a href="orders.html?id=${encodeURIComponent(order.id)}">주문 상세</a></div></article>`).join("") : empty("아직 주문 내역이 없어요", "주문이 접수되면 이곳에 표시됩니다.")}</div>`;
+      main.innerHTML = `<div class="store-shell">${heading("주문조회", "주문 상품과 배송 상태를 확인하세요.")}${noticeFor(state.settings.paymentMode)}${orders.length ? orders.map((order) => `<article class="order-card"><div class="order-card-header"><div><p>${esc(date(order.createdAt))}</p><a href="orders.html?id=${encodeURIComponent(order.id)}">주문번호 ${esc(order.number)}</a></div><span class="order-status ${order.status === "cancelled" ? "cancelled" : ""}">${esc(statusNames[order.status] || order.status)}</span></div>${orderItemsMarkup(order.items)}<div class="store-actions"><strong>합계 ${money(order.total)}</strong><a href="orders.html?id=${encodeURIComponent(order.id)}">주문 상세</a></div></article>`).join("") : empty("아직 주문 내역이 없어요", "주문이 접수되면 이곳에 표시됩니다.")}</div>`;
       return;
     }
     const { order } = await api(`/orders/${encodeURIComponent(id)}`);
-    main.innerHTML = `<div class="store-shell">${params.get("complete") === "1" ? '<div class="order-success"><span class="order-check" aria-hidden="true">✓</span><h1>테스트 주문이 완료됐어요</h1><p>실제 결제와 배송은 진행되지 않습니다.</p></div>' : heading("주문 상세")}${testNotice}<div class="store-columns"><div><section class="store-panel"><div class="order-card-header"><div><p>${esc(date(order.createdAt))}</p><strong>주문번호 ${esc(order.number)}</strong></div><span class="order-status ${order.status === "cancelled" ? "cancelled" : ""}">${esc(statusNames[order.status] || order.status)}</span></div>${orderItemsMarkup(order.items)}</section><section class="store-panel"><h2>배송 정보</h2><address class="order-address">${esc(order.shipping.name)} · ${esc(order.shipping.phone)}<br>(${esc(order.shipping.postcode)}) ${esc(order.shipping.address)}<br>${esc(order.shipping.addressDetail)}${order.shipping.memo ? `<br>요청사항: ${esc(order.shipping.memo)}` : ""}</address>${order.tracking?.number ? `<p>택배사: ${esc(order.tracking.carrier)}<br>송장번호: <strong>${esc(order.tracking.number)}</strong></p>` : '<p class="store-intro">등록된 운송장이 없습니다.</p>'}</section></div><aside class="store-panel store-summary" id="order-summary"><h2>결제 내역</h2>${totalsMarkup(order)}<p class="store-note">테스트 결제 · 실제 청구 금액 없음</p>${order.status === "test_paid" ? '<button id="cancel-order" type="button" class="outline-button">테스트 주문 취소</button>' : ""}<p class="store-message" role="status"></p><div class="store-actions"><a href="orders.html">전체 주문</a><a href="customer.html">문의하기</a></div></aside></div></div>`;
+    const settled = ["paid", "test_paid", "shipped", "delivered"].includes(order.status) && order.payment?.status !== "review";
+    const pendingPayment = window.LunaPayments.pending();
+    if (pendingPayment?.id === order.id && (["cancelled", "payment_failed"].includes(order.status) || settled)) window.LunaPayments.clear();
+    main.innerHTML = `<div class="store-shell">${params.get("complete") === "1" && settled ? `<div class="order-success"><span class="order-check" aria-hidden="true">✓</span><h1>${order.paymentMode === "live" ? "결제가 완료됐어요" : "테스트 주문이 완료됐어요"}</h1><p>${order.paymentMode === "live" ? "주문과 배송 상태를 이곳에서 확인하세요." : "실제 결제와 배송은 진행되지 않습니다."}</p></div>` : heading("주문 상세")}${noticeFor(order.paymentMode)}${order.payment?.status === "review" ? '<p class="test-notice" role="alert">결제 또는 환불 내역을 확인 중입니다. 배송 상태와 별도로 고객센터에서 결제 내역을 확인해주세요. 중복 결제를 하지 마세요.</p>' : ""}<div class="store-columns"><div><section class="store-panel"><div class="order-card-header"><div><p>${esc(date(order.createdAt))}</p><strong>주문번호 ${esc(order.number)}</strong></div><span class="order-status ${order.status === "cancelled" ? "cancelled" : ""}">${esc(statusNames[order.status] || order.status)}</span></div>${orderItemsMarkup(order.items)}</section><section class="store-panel"><h2>배송 정보</h2><address class="order-address">${esc(order.shipping.name)} · ${esc(order.shipping.phone)}<br>(${esc(order.shipping.postcode)}) ${esc(order.shipping.address)}<br>${esc(order.shipping.addressDetail)}${order.shipping.memo ? `<br>요청사항: ${esc(order.shipping.memo)}` : ""}</address>${order.tracking?.number ? `<p>택배사: ${esc(order.tracking.carrier)}<br>송장번호: <strong>${esc(order.tracking.number)}</strong></p>` : '<p class="store-intro">등록된 운송장이 없습니다.</p>'}</section></div><aside class="store-panel store-summary" id="order-summary"><h2>결제 내역</h2>${totalsMarkup(order)}<p class="store-note">${esc(paymentLabel(order.paymentMode))}</p>${["test_paid", "paid", "awaiting_payment", "payment_review", "cancellation_pending"].includes(order.status) ? `<button id="cancel-order" type="button" class="outline-button">${order.paymentMode === "live" ? "주문 취소·전액 환불" : "주문 취소"}</button>` : ""}${order.paymentMode !== "test" ? '<button id="reconcile-order" type="button" class="outline-button">결제 상태 다시 확인</button>' : ""}<p class="store-message" role="status"></p><div class="store-actions"><a href="orders.html">전체 주문</a><a href="customer.html">문의하기</a></div></aside></div></div>`;
+    document.querySelector("#reconcile-order")?.addEventListener("click", async (event) => {
+      event.target.disabled = true;
+      try { await send(`/orders/${encodeURIComponent(id)}/reconcile`, {}); await renderOrders(); }
+      catch (error) { message(document.querySelector("#order-summary"), error.message, true); event.target.disabled = false; }
+    });
     document.querySelector("#cancel-order")?.addEventListener("click", async (event) => {
       const button = event.target;
-      if (!button.dataset.confirm) { button.dataset.confirm = "true"; button.textContent = "취소 확정하기"; message(document.querySelector("#order-summary"), "주문 취소 시 예약된 재고가 복원됩니다. 한 번 더 누르면 취소됩니다."); return; }
+      if (!button.dataset.confirm) { button.dataset.confirm = "true"; button.textContent = "취소 확정하기"; message(document.querySelector("#order-summary"), "한 번 더 누르면 취소를 요청합니다. 결제가 완료된 주문은 결제사 확인 후 전액 취소되며, 카드사 반영까지 시간이 걸릴 수 있습니다."); return; }
       button.disabled = true;
-      try { await send(`/orders/${encodeURIComponent(id)}/cancel`, {}); params.delete("complete"); await renderOrders(); }
+      try { await send(`/orders/${encodeURIComponent(id)}/cancel`, { reason: "고객 주문 취소 요청" }); params.delete("complete"); await renderOrders(); }
       catch (error) { message(document.querySelector("#order-summary"), error.message, true); button.disabled = false; }
     });
   }
@@ -328,7 +345,7 @@
   }
   async function renderCustomer() {
     const settings = state.settings;
-    main.innerHTML = `<div class="store-shell">${heading("고객센터", "상품과 주문에 대해 궁금한 내용을 남겨주세요.")}<div class="store-panel"><h2>쇼핑 안내</h2><details class="faq-item"><summary>지금 결제와 배송이 진행되나요?</summary><p>현재는 테스트 결제만 가능합니다. 회원가입·주문 저장·주문 취소를 확인할 수 있으며 실제 청구나 배송은 발생하지 않습니다.</p></details><details class="faq-item"><summary>배송비는 어떻게 계산되나요?</summary><p>현재 설정된 기본 배송비는 ${money(settings.shippingFee)}${Number(settings.freeShippingThreshold) > 0 ? `, ${money(settings.freeShippingThreshold)} 이상은 무료` : ""}입니다. 최종 금액은 주문서에서 확인할 수 있습니다.</p></details><details class="faq-item"><summary>주문 취소는 어떻게 하나요?</summary><p>주문 상세에서 배송 전 테스트 주문을 취소할 수 있습니다. 배송 상태가 변경된 주문은 아래 문의로 접수해주세요.</p></details><details class="faq-item"><summary>관심상품은 어디에 저장되나요?</summary><p>관심상품과 최근 본 상품은 현재 브라우저에 저장됩니다. 회원 장바구니와 주문은 로그인한 계정에 저장됩니다.</p></details></div>${state.user ? `<div class="store-columns"><section class="store-panel"><h2>1:1 문의</h2><form id="inquiry-form" class="store-form">${field("문의 제목", "subject", "text", 'required maxlength="120"')}<label class="store-field">문의 내용<textarea name="message" required minlength="5" maxlength="4000" placeholder="주문 문의는 주문번호를 함께 적어주세요. 비밀번호·카드번호 등은 입력하지 마세요."></textarea></label><p class="store-message" role="status"></p><button type="submit" class="solid-button">문의 접수</button></form></section><section class="store-panel"><h2>나의 문의</h2><div id="inquiry-list" class="inquiry-list" aria-live="polite">문의 내역을 불러오고 있어요.</div></section></div>` : empty("로그인하고 문의를 남겨주세요", "답변은 로그인 후 이 화면에서 확인할 수 있어요.", "login.html?next=customer.html", "로그인")}</div>`;
+    main.innerHTML = `<div class="store-shell">${heading("고객센터", "상품과 주문에 대해 궁금한 내용을 남겨주세요.")}<div class="store-panel"><h2>쇼핑 안내</h2><details class="faq-item"><summary>지금 결제와 배송이 진행되나요?</summary><p>${isLive() ? "결제창 연결이 준비된 상품은 카드·간편결제로 구매할 수 있습니다. 결제 준비 중이면 주문서에서 안내합니다." : "현재는 테스트 운영입니다. 실제 청구나 배송은 발생하지 않습니다."}</p></details><details class="faq-item"><summary>배송비는 어떻게 계산되나요?</summary><p>현재 설정된 기본 배송비는 ${money(settings.shippingFee)}${Number(settings.freeShippingThreshold) > 0 ? `, ${money(settings.freeShippingThreshold)} 이상은 무료` : ""}입니다. 최종 금액은 주문서에서 확인할 수 있습니다.</p></details><details class="faq-item"><summary>주문 취소는 어떻게 하나요?</summary><p>주문 상세에서 배송 전 주문의 취소를 요청할 수 있습니다. 실결제 주문은 결제사 확인 후 전액 취소됩니다. 배송 상태가 변경된 주문은 아래 문의로 접수해주세요.</p></details><details class="faq-item"><summary>관심상품은 어디에 저장되나요?</summary><p>관심상품과 최근 본 상품은 현재 브라우저에 저장됩니다. 회원 장바구니와 주문은 로그인한 계정에 저장됩니다.</p></details></div>${state.user ? `<div class="store-columns"><section class="store-panel"><h2>1:1 문의</h2><form id="inquiry-form" class="store-form">${field("문의 제목", "subject", "text", 'required maxlength="120"')}<label class="store-field">문의 내용<textarea name="message" required minlength="5" maxlength="4000" placeholder="주문 문의는 주문번호를 함께 적어주세요. 비밀번호·카드번호 등은 입력하지 마세요."></textarea></label><p class="store-message" role="status"></p><button type="submit" class="solid-button">문의 접수</button></form></section><section class="store-panel"><h2>나의 문의</h2><div id="inquiry-list" class="inquiry-list" aria-live="polite">문의 내역을 불러오고 있어요.</div></section></div>` : empty("로그인하고 문의를 남겨주세요", "답변은 로그인 후 이 화면에서 확인할 수 있어요.", "login.html?next=customer.html", "로그인")}</div>`;
     if (!state.user) return;
     async function loadInquiries() {
       const { inquiries } = await api("/inquiries");
@@ -344,11 +361,11 @@
     });
   }
   function renderPolicy() {
-    const privacy = params.get("type") === "privacy";
-    const title = privacy ? "개인정보 처리 안내" : "테스트 서비스 이용 안내";
-    const official = state.settings[privacy ? "privacyPolicy" : "terms"];
-    main.innerHTML = `<div class="store-shell">${heading(title)}<section class="store-panel">${official ? `<p style="white-space:pre-wrap">${esc(official)}</p>` : privacy ? '<h2>현재 테스트 서비스에서 저장하는 정보</h2><p>회원가입 시 이름·이메일·암호화된 비밀번호와 동의 기록을 저장합니다. 로그인 세션은 쿠키로 유지되며, 회원 장바구니와 주문은 서버 데이터베이스에 저장됩니다.</p><p>주문 시 입력한 수령인·연락처·주소·요청사항은 주문 관리에, 문의 제목과 내용은 고객 응대에 사용됩니다. 테스트 주문에는 실제 배송지 대신 테스트 정보를 입력해주세요. 카드번호나 계좌정보는 수집하지 않습니다.</p><p>로그인 보안을 위해 제한된 기간의 요청 제한 기록을 사용합니다. 관심상품·최근 본 상품·비회원 장바구니는 현재 브라우저에 저장됩니다.</p><p>정보 관련 요청은 고객센터의 1:1 문의를 이용해주세요. 정식 판매 전 운영 주체가 보유기간·연락처·처리방침을 확정하여 게시해야 합니다.</p>' : '<h2>주문 기능을 확인하는 테스트 운영</h2><p>현재 상품 열람·회원가입·장바구니·테스트 주문·주문조회·문의 기능을 제공합니다. 모든 주문은 테스트이며 실제 결제, 출금, 배송 또는 구매계약 체결을 의미하지 않습니다.</p><p>테스트 주문의 상품 금액과 배송비는 주문 시 서버에 저장된 설정을 기준으로 합니다. 배송 처리 전 주문은 주문 상세에서 취소할 수 있습니다.</p><p>타인의 정보를 이용하거나 비정상적인 접근을 시도하지 마세요. 계정 정보를 안전하게 관리하고, 테스트에 민감한 개인정보를 입력하지 마세요.</p><p>정식 판매를 시작하기 전 회사의 사업자 정보·판매 조건·교환 및 반품 정책과 정식 이용약관이 별도로 게시됩니다.</p>'}<div class="store-actions"><a href="customer.html">고객센터</a></div></section></div>`;
-    document.title = `${title} | 루나앤슬립`;
+    const type = ["terms", "privacy", "refund"].includes(params.get("type")) ? params.get("type") : "terms";
+    const title = { terms: "이용약관", privacy: "개인정보 처리 안내", refund: "배송·교환·반품 안내" }[type];
+    const official = state.settings[{ terms: "terms", privacy: "privacyPolicy", refund: "refundPolicy" }[type]];
+    main.innerHTML = '<div class="store-shell">' + heading(title) + '<section class="store-panel">' + (official ? '<p class="policy-copy">' + esc(official) + '</p>' : '<h2>운영 정책을 준비하고 있습니다</h2><p>회사가 확정한 정책을 등록한 뒤 정식 판매를 시작합니다. 현재 안내만으로 실제 구매 조건이 확정되지는 않습니다.</p>' + (type === "privacy" ? '<p>현재 회원 이름·이메일·비밀번호 해시, 로그인 세션, 장바구니와 주문 정보, 배송지와 문의를 서버에 저장합니다. 카드번호는 쇼핑몰 서버에 저장하지 않습니다. 보유기간과 담당 연락처 등 회사 정책은 정식 운영 전에 게시되어야 합니다.</p>' : '<p>테스트 주문은 실제 출금이나 배송이 없습니다. 실결제 전에는 최종 상품 가격·배송·교환·반품 조건을 반드시 확인해주세요.</p>')) + '<div class="store-actions"><a href="policy.html?type=terms">이용약관</a><a href="policy.html?type=privacy">개인정보 처리 안내</a><a href="policy.html?type=refund">배송·교환·반품 안내</a><a href="customer.html">고객센터</a></div></section></div>';
+    document.title = title + " | 루나앤슬립";
   }
   function applyHomeSettings() {
     if (page !== "home") return;
@@ -375,7 +392,7 @@
   }
   function applyBusinessInfo() {
     const footer = document.querySelector(".footer-bottom");
-    if (footer) footer.lastElementChild.textContent = "테스트 운영 중 · 실제 결제와 배송은 진행되지 않습니다.";
+    if (footer) footer.lastElementChild.textContent = isLive() ? "루나앤슬립 · 편안함을 누구나 일상으로" : "테스트 운영 중 · 실제 결제와 배송은 진행되지 않습니다.";
     const info = state.settings.businessInfo;
     const labels = { companyName: "상호", representative: "대표", businessNumber: "사업자등록번호", onlineSalesNumber: "통신판매업 신고번호", address: "주소", phone: "연락처", email: "이메일" };
     const text = typeof info === "string" ? info : Object.entries(info || {}).filter(([key, value]) => labels[key] && value).map(([key, value]) => `${labels[key]}: ${value}`).join("\n");
@@ -389,7 +406,7 @@
     document.querySelector("#retry-store").addEventListener("click", () => location.reload());
   }
   updateMemberMenu(); applyBusinessInfo(); applyHomeSettings();
-  const routes = { login: () => renderAuth(false), signup: () => renderAuth(true), account: renderAccount, cart: renderCart, checkout: renderCheckout, orders: renderOrders, customer: renderCustomer, policy: renderPolicy, product: bindProduct };
+  const routes = { login: () => renderAuth(false), signup: () => renderAuth(true), account: renderAccount, cart: renderCart, checkout: renderCheckout, payment: () => window.LunaPayments.render({ api, main, esc, requireLogin, heading }), orders: renderOrders, customer: renderCustomer, policy: renderPolicy, product: bindProduct };
   Promise.resolve(routes[page]?.()).catch(renderError);
   if (!["cart", "checkout"].includes(page)) getCart().then(updateCartBadge).catch(() => {});
   window.LunaCommerce = { api, getCart, saveCart };

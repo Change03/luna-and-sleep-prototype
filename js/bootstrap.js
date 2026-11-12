@@ -45,7 +45,7 @@
       if (/^#[\da-f]{6}$/i.test(theme[key] || "")) document.documentElement.style.setProperty(variable, theme[key]);
     }
     if (window.LUNA_SITE.hero?.slides) window.LUNA_SITE.hero.slides = window.LUNA_SITE.hero.slides.filter((slide) => slide.enabled !== false);
-    for (const file of ["layout", "promotions", "app", ...(document.body.dataset.page === "home" ? ["series"] : []), "pages", "commerce"]) await load(`js/${file}.js`);
+    for (const file of ["layout", "promotions", "app", ...(document.body.dataset.page === "home" ? ["series"] : []), "pages", "payments", "commerce"]) await load(`js/${file}.js`);
     if (!state.online) {
       const note = document.createElement("div");
       note.className = "store-offline";

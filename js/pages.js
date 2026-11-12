@@ -177,11 +177,21 @@
       <div class="purchase-actions"><button class="solid-button purchase-pending" type="button" disabled>판매 준비 중</button><button class="outline-button" type="button" data-save="${product.id}" data-detail-save aria-pressed="${favorites.has(product.id)}">${icon("heart")}<span>${favorites.has(product.id) ? "관심상품 저장됨" : "관심상품 저장"}</span></button></div>
       <p id="detail-status" class="detail-note" role="status"></p><a class="product-care-link" href="customer.html">상품 및 이용 안내</a></section></div>
       ${product.assetsConfirmed ? '<nav class="detail-section-links" aria-label="상세 안내 바로가기"><a href="#product-details">상품 상세</a><a href="#product-facts">상품 정보·배송 안내</a></nav>' : ""}
-      <div class="product-information ${product.assetsConfirmed ? "has-official-details" : ""}"><section class="product-detail-section" id="product-details"><h2>${product.assetsConfirmed ? "상품 상세" : "상품 이야기"}</h2><p>${escapeHtml(product.description)}</p><div class="product-detail-gallery">${detailGallery}</div></section>
-      <section class="product-facts" id="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>상품 구성</dt><dd>${escapeHtml(product.providedSet || "상세 옵션 확정 후 안내")}</dd></div>${product.variantNames?.length ? `<div><dt>${escapeHtml(product.variantLabel)}</dt><dd>${product.variantNames.map(escapeHtml).join(" / ")}</dd></div>` : ""}${(product.facts || []).map((fact) => `<div><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}</dl><h2>배송·교환·반품</h2><p>배송 일정, 비용 및 교환·반품 기준은 정식 판매 전 고객센터에서 안내됩니다.</p><a class="underlined-link" href="customer.html?topic=delivery">고객센터에서 확인</a></section></div>
+      <div class="product-information ${product.assetsConfirmed ? "has-official-details" : ""}"><section class="product-detail-section" id="product-details"><h2>${product.assetsConfirmed ? "상품 상세" : "상품 이야기"}</h2><p>${escapeHtml(product.description)}</p>${product.detailHtml ? `<iframe class="product-html-detail" title="${escapeHtml(product.name)} 상세 설명" src="/api/products/${encodeURIComponent(product.id)}/detail" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>` : `<div class="product-detail-gallery">${detailGallery}</div>`}</section>
+      <section class="product-facts" id="product-facts"><h2>상품 정보</h2><dl><div><dt>상품명</dt><dd>${escapeHtml(product.name)}</dd></div><div><dt>카테고리</dt><dd>${escapeHtml(category)}</dd></div><div><dt>상품 구성</dt><dd>${escapeHtml(product.providedSet || "상세 옵션 확정 후 안내")}</dd></div>${product.variantNames?.length ? `<div><dt>${escapeHtml(product.variantLabel)}</dt><dd>${product.variantNames.map(escapeHtml).join(" / ")}</dd></div>` : ""}${(product.facts || []).map((fact) => `<div><dt>${escapeHtml(fact.label)}</dt><dd>${escapeHtml(fact.value)}</dd></div>`).join("")}</dl><h2>배송·교환·반품</h2><p>주문 전 배송비와 배송·교환·반품 안내를 확인해주세요.</p><a class="underlined-link" href="policy.html?type=refund">배송·교환·반품 안내</a></section></div>
       ${similar.length ? `<section class="related-products"><div class="section-heading"><div><p class="eyebrow">ALSO FOR YOUR SPACE</p><h2>함께 둘러보세요</h2></div><a class="text-link" href="${returnUrl}">컬렉션 더 보기</a></div><div class="product-grid">${similar.map(productCard).join("")}</div></section>` : ""}
     </div>`;
     document.title = `${product.name} | 루나앤슬립`;
+    const detailFrame = document.querySelector(".product-html-detail");
+    detailFrame?.addEventListener("load", () => {
+      try {
+        const content = detailFrame.contentDocument;
+        const resize = () => { detailFrame.style.height = `${Math.max(320, Math.ceil(content.body.getBoundingClientRect().height + Math.max(0, content.body.getBoundingClientRect().top)))}px`; };
+        resize();
+        const observer = new ResizeObserver(resize); observer.observe(content.body);
+        content.querySelectorAll("img").forEach(image => image.addEventListener("load", resize, { once: true }));
+      } catch { detailFrame.style.height = "1200px"; }
+    });
     let galleryRequest = 0;
     document.querySelectorAll("[data-gallery-index]").forEach((button) => {
       button.addEventListener("click", async () => {

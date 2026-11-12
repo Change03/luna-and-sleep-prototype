@@ -88,3 +88,8 @@ body { background: var(--store-background, #fff); }
   .store-account-links a { padding: 20px 6px; font-size: 13px; }
   .order-card { padding: 18px; }
 }
+
+.product-html-detail { display:block; width:100%; min-height:320px; border:0; background:#fff; }
+#payment-retry { margin-bottom:12px; }
+
+.policy-copy { white-space:pre-wrap; line-height:1.9; overflow-wrap:anywhere; }
