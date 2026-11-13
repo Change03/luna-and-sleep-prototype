@@ -2,6 +2,10 @@
 
 이 저장소의 운영 브랜치는 `production`이다. 개발 브랜치에 코드를 올리면 검사만 하고, `production`에 반영되면 검사를 통과한 동일 실행 이미지를 AWS로 배포한다. 개발 중인 코드는 작업 브랜치에서 수정하고 `production`을 대상으로 PR을 만들어 차이를 검토한다.
 
+현재 기본 브랜치도 `production`이며 기존 `feedback-v2`는 개발 작업에 사용한다. GitHub 화면에서 기본 브랜치 파일을 직접 수정해 저장하면 운영 배포가 시작될 수 있으므로, 기능 수정은 새 브랜치와 PR을 거친다. 기존 `main`은 이전 이력을 보존하며 배포하지 않는다.
+
+2026-11-13 이 비공개 저장소의 브랜치 보호 API는 현재 GitHub 요금제에서 403을 반환했다. 따라서 필수 PR·필수 검사·강제 push 금지 규칙을 적용했다고 간주하지 않는다. 배포 작업 자체는 검사 실패 시 실행되지 않지만 운영 브랜치에 직접 push하는 행동까지 차단하지는 않는다. 조직에서 검토 절차를 강제하려면 비공개 브랜치 보호를 지원하는 요금제를 별도로 검토한다. 저장소는 비공개로 유지하며 요금제를 자동 변경하지 않았다.
+
 ## 연결 흐름
 
 1. GitHub Actions의 임시 Linux 컴퓨터에서 문법·상품 자료·전체 백엔드 테스트·운영 패키지를 검사한다.
@@ -34,6 +38,16 @@ DB 구조 변경은 일반 자동 배포에서 중단한다. 현재 DB와 이미
 
 `.github/ci/package-lock.json`은 AWS 실행 검사에 필요한 AWS SDK·HTML 처리·콘텐츠 ZIP 도구만 고정한다. 운영 실행 의존성을 바꿀 때 `deploy/aws/package.json`과 이 검사 의존성도 함께 검토한다. 전체 프런트 개발 도구를 운영 서버에 설치하지 않는다.
 
-외부 GitHub Actions는 태그 대신 검토한 커밋 SHA로 고정했다. 2026-11-13 확인 기준 checkout·setup-node·upload-artifact·download-artifact·configure-aws-credentials의 v6 계열이다. 갱신할 때 공식 저장소 릴리스와 변경 내용을 확인하고 전체 검사 후 반영한다.
+외부 GitHub Actions는 태그 대신 검토한 커밋 SHA로 고정했다. 2026-11-13 확인 기준 checkout·setup-node·upload-artifact·configure-aws-credentials는 v6 계열이며, download-artifact는 Node.js 24를 사용하는 v8.0.2이다. 갱신할 때 공식 저장소 릴리스와 변경 내용을 확인하고 전체 검사 후 반영한다.
 
 GitHub Actions 실행 시간·중간 파일 저장과 ECR 이미지 저장은 각 서비스의 이용 한도 및 과금 정책을 따른다. 임시 이미지 파일은 1일 뒤 만료되지만 ECR 운영·복귀 이미지는 별도의 보관 정책에 따른다.
+
+ECR에서는 태그 없는 이미지만 2일 뒤 정리한다. 태그된 이미지는 실패한 후보가 쌓였다는 이유로 현재 운영 버전까지 삭제되지 않도록 자동 만료시키지 않는다. 서버에도 현재·이전 이미지가 남으며, 디스크 여유가 2GiB 미만이면 새 배포는 중단한다. 운영·직전 복귀·보존 중인 DB 백업에 필요한 커밋을 확인한 뒤 사용하지 않는 이미지만 정리한다. `docker system prune --volumes`처럼 DB 볼륨까지 삭제하는 정리 명령은 사용하지 않는다.
+
+## 연결 설정과 서버 배포 도구 변경
+
+AWS 최초 연결은 회사 배포 계정의 CloudShell에서 `deploy/aws/setup-github-deploy.py --apply --wait-seconds 60`으로 수행한다. 실행 전 계정·EC2·IAM 프로필을 확인하며, DB·S3 상품 자료·기존 상점 권한을 바꾸지 않는다. 최신 파일의 `--check`는 연결 상태를 조회한다. GitHub의 불변 저장소 ID와 `production` 브랜치에만 OIDC 권한을 주며, 배포 역할에는 일반 서버 명령이나 IAM 변경 권한을 주지 않는다.
+
+서버에 설치한 `deploy-release.sh`와 `deployment-probe.mjs`는 일반 앱 배포가 스스로 교체하지 않는다. 이 파일을 변경하면 Linux 검사 후 운영 담당자가 `/usr/local/sbin/luna-deploy`와 `/usr/local/lib/luna-deploy/deployment-probe.mjs`에 별도로 설치하고 해시를 확인한다. Compose·Caddy·운영 환경변수도 별도 서버 변경 사항이다.
+
+복귀 검사는 DB/파일을 지키며 이전 앱으로 돌아가는 경로를 확인한다. 서버 전원 장애·SIGKILL·외부 서비스 장애처럼 종료 처리가 실행되지 못하는 상황까지 자동 복귀를 보장하지 않는다. GitHub 실패 알림을 확인하고 `/var/lib/luna-deploy`의 배포 기록과 SSM 명령 결과를 확인한다. 자동 알림을 별도로 구성하거나 조직 알림 수신처를 추가한 상태는 아니다.
