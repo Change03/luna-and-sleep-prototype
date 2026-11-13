@@ -1,6 +1,8 @@
 # AWS 단일 서버 실행 안내
 
-이 폴더는 계정·도메인 준비 후 사용할 배포 설정이다. AWS 자원은 아직 만들지 않았다. 현재 공개 사이트와 별도로 Node.js 24 서버를 실행한다. 로컬 Node 검증과 별개로 Docker·실제 S3·EC2·HTTPS는 AWS 준비 후 확인한다.
+이 폴더는 AWS에 배포할 실행 설정이다. 현재 공개 사이트와 별도로 Node.js 24 서버를 실행한다. 로컬 Node 검증과 별개로 Docker·실제 S3·EC2·HTTPS는 배포 환경에서 확인한다.
+
+2026-11-13 사용자 전달 기준으로 유료 플랜·고급 기능 활성화, 서울 리전 접근, 조직 전체 월 30달러 예산과 10·20·30달러 알림, 가비아 `lunaandsleep.co.kr` 구매를 완료했다. `Idea Launchpad` 계정에 쇼핑몰을 배포하며 관리 계정에는 서버를 만들지 않는다. EC2·S3 생성과 실제 배포는 아직 완료되지 않았다. MFA와 개인 작업 계정은 사용자 요청으로 보류된 상태다. 예산은 알림용이며 사용료를 자동 차단하지 않는다.
 
 ## 구성과 파일
 
@@ -25,6 +27,40 @@ AWS 이미지 업로드는 EC2 역할의 임시 자격 증명을 사용한다. �
 
 S3의 `media/`는 상품 사진이다. 자동 삭제 수명주기를 적용하지 않는다. `aws-backups/`는 DB 스냅샷이며 보관 기간은 회사와 정한 뒤 백업 폴더에만 적용한다. 버전 관리는 별도 백업·복구 계획을 대체하지 않는다.
 
+## 최초 서울 배포 사양과 비용
+
+2026-11-13 확인한 초기 제안이다. 실제 주문량·동시 접속·메모리 사용을 측정하기 전이므로 운영 성능을 보장하는 사양은 아니다. `Idea Launchpad` 계정과 서울 리전을 선택한 뒤 아래 값으로 서버 생성을 준비한다.
+
+| 항목 | 초기 값 |
+| --- | --- |
+| 이름 | `luna-and-sleep-prod` |
+| 운영체제 | Ubuntu Server 24.04 LTS, 64비트 x86 |
+| 인스턴스 | `t3.small`, 2 vCPU / 2 GiB 메모리 |
+| 구매 방식 | 온디맨드 |
+| CPU 크레딧 | `standard`. 크레딧이 소진되면 기본 성능으로 제한된다. 부하 검사 후 조정한다. |
+| 디스크 | 암호화된 gp3 20 GiB, 기본 3,000 IOPS / 125 MiB/s |
+| 종료 시 디스크 삭제 | DB가 있는 디스크는 해제하고, 서버 삭제 후에도 별도 정리 전까지 저장 요금이 발생함을 확인한다. |
+| 네트워크 | 인터넷 게이트웨이 경로가 있는 퍼블릭 서브넷, NAT Gateway 추가 없음 |
+| 고정 주소 | Elastic IP 1개. 연결 후 공인 IPv4 주소를 중복 보유하지 않는다. |
+| 공개 접근 | TCP 80·443. SSH 22는 담당자 현재 IP `/32`만 허용 |
+| 메타데이터 | IMDSv2 필수, 응답 hop limit 2 |
+
+Node 서버와 Caddy, SQLite, Docker 빌드를 함께 실행하므로 1 GiB보다 여유가 있는 2 GiB로 시작한다. Linux 컨테이너 빌드와 메모리 사용은 실제 서버에서 추가 확인한다. DB와 사진은 서로 다른 영구 저장소를 사용한다.
+
+월 730시간 상시 실행, 사진 저장량 5 GiB 예시, 크레딧 차감 전 비용은 다음과 같다.
+
+| 항목 | 공식 단가 | 월 예상 금액(USD) |
+| --- | --- | --- |
+| Linux `t3.small` | 0.026/시간 | 18.98 |
+| gp3 20 GiB | 0.0912/GB·월 | 1.824 |
+| 공인 IPv4 1개 | 0.005/시간 | 3.65 |
+| S3 Standard 5 GiB | 0.025/GB·월 | 0.125 |
+| 기본 합계 | | 약 24.58 |
+
+부가세 10%를 단순 반영하면 약 27.04달러다. 실제 원화 청구는 크레딧 적용, 세금 계산, 환율에 따라 달라진다. S3 요청, 사진의 이전 버전과 DB 백업 누적량, EBS 스냅샷, 추가 모니터링, 무료 범위를 넘는 전송량은 위 합계에 포함하지 않았다. T3를 `unlimited`로 사용하면 추가 CPU 크레딧 비용도 발생할 수 있다. 조직 전체 월 30달러 예산은 초과를 차단하는 한도가 아니며 다른 계정 비용도 포함한다.
+
+가격 근거: [서울 EC2·EBS 가격표](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-northeast-2/index.csv), [서울 S3 가격표](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-northeast-2/index.json), [공인 IPv4 요금](https://aws.amazon.com/vpc/pricing/), [한국 부가세](https://aws.amazon.com/legal/awsk/), [T3 Standard 모드](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-standard-mode.html). 요금과 선택 가능한 사양은 실제 생성 시 다시 확인한다.
+
 관련 공식 문서: [EC2 메타데이터 옵션](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html), [Docker 설치](https://docs.docker.com/engine/install/), [Caddy HTTPS](https://caddyserver.com/docs/automatic-https).
 
 ## 서버에 코드와 설정 준비
@@ -41,7 +77,7 @@ chmod 600 .env
 
 | 설정 | 값 |
 | --- | --- |
-| `DOMAIN` | `shop.example.com`처럼 프로토콜·경로·포트 없는 실제 도메인 |
+| `DOMAIN` | `lunaandsleep.co.kr`. 프로토콜·경로·포트·`www.` 접두사 없이 입력. Caddy가 `www.` 주소를 별도로 받아 기본 주소로 연결한다. |
 | `TLS_EMAIL` | 회사가 확인할 수 있는 인증서 연락 이메일 |
 | `AWS_REGION` | `ap-northeast-2` |
 | `S3_BUCKET` | 위에서 만든 비공개 버킷 이름 |
@@ -60,7 +96,14 @@ chmod 600 .env
 
 ## 도메인 연결과 첫 실행
 
-가비아 DNS에서 `DOMAIN`의 A 레코드를 EC2 고정 IP로 연결한다. AWS로 도메인 등록기관을 이전할 필요는 없다. IPv6를 준비하지 않았다면 잘못된 AAAA 레코드가 남아 있지 않은지도 확인한다. 회사에서 이미 사용하는 다른 DNS·메일 레코드는 유지한다.
+가비아 DNS에서 아래 두 레코드를 준비한다. AWS로 도메인 등록기관을 이전할 필요는 없다. 기존에 같은 이름의 레코드가 있다면 용도를 확인하고 변경하며, 회사에서 사용하는 다른 DNS·메일 레코드는 유지한다.
+
+| 호스트 | 유형 | 값 |
+| --- | --- | --- |
+| `@` | A | EC2에 연결한 고정 공인 IP |
+| `www` | CNAME | `lunaandsleep.co.kr` |
+
+IPv6를 준비하지 않았다면 두 이름에 잘못된 AAAA 레코드가 남아 있지 않은지도 확인한다. 기본 도메인과 `www` 모두 정상 조회되어야 각 주소의 HTTPS 인증서를 받을 수 있다. DNS 조회가 실패하면 등록기관의 네임서버와 DNS 영역 연결부터 확인한다.
 
 ```sh
 cd /opt/luna-and-sleep/deploy/aws
@@ -70,9 +113,9 @@ docker compose ps
 docker compose logs --tail=50 app
 ```
 
-Caddy가 도메인 검증을 통과하면 HTTPS 인증서를 발급한다. 80·443 접근과 DNS 연결이 필요하다. 앱은 `127.0.0.1:3000`에도 연결되어 서버 내부 진단이 가능하며, 외부는 Caddy를 통해서만 접근한다. `TRUST_PROXY=true`는 이 구조를 전제로 한다. 앱을 별도로 외부 포트에 공개하지 않는다.
+Caddy가 도메인 검증을 통과하면 HTTPS 인증서를 발급한다. 80·443 접근과 DNS 연결이 필요하다. `https://www.lunaandsleep.co.kr/product?id=mink`는 경로와 검색 조건을 유지한 채 `https://lunaandsleep.co.kr/product?id=mink`로 308 리디렉션된다. 로그인·결제의 기준 주소는 `www` 없는 기본 주소다. 앱은 `127.0.0.1:3000`에도 연결되어 서버 내부 진단이 가능하며, 외부는 Caddy를 통해서만 접근한다. `TRUST_PROXY=true`는 이 구조를 전제로 한다. 앱을 별도로 외부 포트에 공개하지 않는다.
 
-`/api/health`, 홈, 상품 상세, 관리자 로그인, 파일 업로드, HTML 상세 표시를 확인한다. 최초 `/admin`의 관리자 설정 화면에서 `.env`의 초기 설정 토큰으로 계정을 만든다. 생성 후 토큰을 `.env`에서 지우고 앱을 재생성한다. 이전 도구에 사용할 양쪽 관리자 모두 초기 비밀번호 변경을 완료한다.
+`/api/health`, 홈, 상품 상세, 관리자 로그인, 파일 업로드, HTML 상세 표시를 확인한다. `/api/health`는 DB 연결을 검사하며 S3 권한까지 확인하지 않는다. 사진을 실제로 올리고 다시 조회한 뒤 아래 백업 명령까지 성공해야 S3 연결을 검증한 것으로 본다. 최초 `/admin`의 관리자 설정 화면에서 `.env`의 초기 설정 토큰으로 계정을 만든다. 생성 후 토큰을 `.env`에서 지우고 앱을 재생성한다. 이전 도구에 사용할 양쪽 관리자 모두 초기 비밀번호 변경을 완료한다.
 
 ## 현재 사이트의 관리자 콘텐츠 이전
 
