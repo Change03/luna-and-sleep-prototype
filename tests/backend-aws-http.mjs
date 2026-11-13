@@ -92,6 +92,18 @@ test('AWS HTTP 서버는 실제 관리자 로그인·상세 경로·점검 모�
   assert.equal(Number(head.headers.get('content-length')), png.length);
 });
 
+test('배포 상태는 실행 중인 정확한 코드 버전을 보여 주고 잘못된 환경 값은 노출하지 않는다', async t => {
+  const shop = await fixture(t, 'release-health');
+  assert.equal((await shop.api('/api/health')).data.sourceRevision, null);
+  shop.runtime.env.SOURCE_REVISION = 'a'.repeat(40);
+  const health = await shop.api('/api/health');
+  assert.equal(health.response.status, 200);
+  assert.equal(health.data.sourceRevision, 'a'.repeat(40));
+  assert.equal(health.data.ok, true);
+  shop.runtime.env.SOURCE_REVISION = 'not-a-commit-do-not-expose';
+  assert.equal((await shop.api('/api/health')).data.sourceRevision, null);
+});
+
 test('프록시 IP는 기본적으로 무시하고 실제 연결 주소로 덮어쓰며 여러 쿠키를 보존한다', async t => {
   const config = { origin: 'https://shop.example', trustProxy: false, maintenance: false };
   let received;

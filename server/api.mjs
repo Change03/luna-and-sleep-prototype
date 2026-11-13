@@ -168,7 +168,7 @@ export async function handleRequest(request,env) {
       const detail=sanitizeDetailHtml(source);
       return new Response(method==='HEAD'?null:detailDocument(detail.html),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-same-origin"}});
     }
-    if(path==='/api/health'&&method==='GET'){await env.DB.prepare('SELECT 1 AS ok').first();return json({ok:true,paymentMode:paymentConfiguration(env).mode});}
+    if(path==='/api/health'&&method==='GET'){await env.DB.prepare('SELECT 1 AS ok').first();return json({ok:true,paymentMode:paymentConfiguration(env).mode,sourceRevision:/^[a-f0-9]{40}$/.test(env.SOURCE_REVISION || '')?env.SOURCE_REVISION:null});}
     if(path==='/api/payments/config'&&method==='GET')return json(paymentConfiguration(env));
     if(path==='/api/auth/options'&&method==='GET')return json({emailVerification:emailConfiguration(env),providers:socialConfiguration(env)});
     if(path==='/api/storefront'&&method==='GET'){const {site,settings}=await getContent(env.DB),payment=paymentConfiguration(env);return json({products:await getProducts(env.DB),site,settings:{...settings,paymentMode:payment.mode},payment});}
