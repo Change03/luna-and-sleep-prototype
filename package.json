@@ -19,7 +19,9 @@
     "test": "node --test tests/backend*.mjs",
     "aws:build": "node tools/prepare-storefront.mjs",
     "aws:start": "node --env-file-if-exists=.env.aws server/runtime/index.mjs",
-    "aws:test": "node --test tests/backend-aws*.mjs tests/backend-content*.mjs"
+    "aws:test": "node --test tests/backend-aws*.mjs tests/backend-content*.mjs",
+    "aws:backup": "node --env-file-if-exists=.env.aws tools/aws-backup.mjs",
+    "aws:verify-package": "node tools/verify-aws-package.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1168.0",

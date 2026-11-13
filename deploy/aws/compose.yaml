@@ -1,0 +1,80 @@
+name: luna-store
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.aws
+    image: luna-and-sleep-aws:local
+    restart: unless-stopped
+    stop_grace_period: 120s
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      APP_ORIGIN: https://${DOMAIN:?회사 도메인을 입력하세요}
+      AUTH_BASE_URL: https://${DOMAIN:?회사 도메인을 입력하세요}
+      SQLITE_PATH: /data/store.sqlite
+      MEDIA_STORAGE: s3
+      S3_BUCKET: ${S3_BUCKET:?비공개 S3 버킷을 입력하세요}
+      AWS_REGION: ${AWS_REGION:-ap-northeast-2}
+      TRUST_PROXY: "true"
+      APP_MAINTENANCE: ${APP_MAINTENANCE:-true}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - store-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('node:http').get({host:'127.0.0.1',port:3000,path:'/api/health',headers:{Host:new URL(process.env.APP_ORIGIN).host}},r=>{r.resume();if(r.statusCode!==200)process.exitCode=1}).on('error',()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?회사 도메인을 입력하세요}
+      TLS_EMAIL: ${TLS_EMAIL:?인증서 연락용 이메일을 입력하세요}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  store-data:
+    name: luna-store-data
+  caddy-data:
+    name: luna-caddy-data
+  caddy-config:
+    name: luna-caddy-config

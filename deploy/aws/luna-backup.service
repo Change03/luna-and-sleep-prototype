@@ -1,0 +1,11 @@
+[Unit]
+Description=Luna and Sleep verified SQLite backup to S3
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/luna-and-sleep/deploy/aws
+ExecStart=/usr/bin/docker compose exec -T app node tools/aws-backup.mjs
+TimeoutStartSec=1800
+

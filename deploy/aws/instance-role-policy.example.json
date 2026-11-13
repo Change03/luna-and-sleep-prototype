@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StoreMediaAndVerifiedBackups",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": [
+        "arn:aws:s3:::REPLACE_WITH_PRIVATE_BUCKET/media/*",
+        "arn:aws:s3:::REPLACE_WITH_PRIVATE_BUCKET/aws-backups/*"
+      ]
+    },
+    {
+      "Sid": "VerifyUploadedBackupVersion",
+      "Effect": "Allow",
+      "Action": ["s3:GetObjectVersion"],
+      "Resource": "arn:aws:s3:::REPLACE_WITH_PRIVATE_BUCKET/aws-backups/*"
+    },
+    {
+      "Sid": "ConfirmVersioningForBackups",
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketVersioning"],
+      "Resource": "arn:aws:s3:::REPLACE_WITH_PRIVATE_BUCKET"
+    }
+  ]
+}

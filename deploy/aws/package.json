@@ -1,0 +1,11 @@
+{
+  "name": "luna-and-sleep-aws-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.13.1 <25" },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1168.0",
+    "parse5": "8.0.1"
+  }
+}

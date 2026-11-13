@@ -1,0 +1,27 @@
+FROM node:24-bookworm-slim AS storefront
+WORKDIR /build
+COPY *.html *.css ./
+COPY js ./js
+COPY assets ./assets
+COPY tools/prepare-storefront.mjs ./tools/prepare-storefront.mjs
+RUN node tools/prepare-storefront.mjs
+
+FROM node:24-bookworm-slim AS dependencies
+WORKDIR /app
+COPY deploy/aws/package.json deploy/aws/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+FROM node:24-bookworm-slim
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 SQLITE_PATH=/data/store.sqlite
+WORKDIR /app
+COPY --from=dependencies /app/package.json /app/package-lock.json ./
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=storefront /build/public ./public
+COPY server ./server
+COPY drizzle ./drizzle
+COPY assets/fw26/detail-manifest.json ./assets/fw26/detail-manifest.json
+COPY tools/aws-backup.mjs ./tools/aws-backup.mjs
+RUN mkdir -p /data && chown node:node /data
+USER node
+EXPOSE 3000
+CMD ["node", "server/runtime/index.mjs"]

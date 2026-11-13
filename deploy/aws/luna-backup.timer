@@ -1,0 +1,10 @@
+[Unit]
+Description=Luna and Sleep hourly database backup
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=180
+
+[Install]
+WantedBy=timers.target
