@@ -24,6 +24,10 @@ export function password(value) {
   if (typeof value !== 'string' || value.length < 10 || value.length > 128) fail(400, 'INVALID_INPUT', '비밀번호는 10자 이상 128자 이하로 입력해 주세요.');
   return value;
 }
+export function passwordInput(value, label = '비밀번호') {
+  if (typeof value !== 'string' || value.length < 1 || value.length > 128) fail(400, 'INVALID_INPUT', `${label}을 확인해 주세요.`);
+  return value;
+}
 export function hex(bytes) { return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 export function unhex(value) { return Uint8Array.from(value.match(/.{2}/g) || [], v => parseInt(v, 16)); }
 export function randomToken() { return hex(crypto.getRandomValues(new Uint8Array(32))); }

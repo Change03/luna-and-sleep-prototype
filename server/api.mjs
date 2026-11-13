@@ -1,4 +1,4 @@
-import { ApiError, fail, text, slug, email, password, passwordHash, verifyPassword, digest, equal, randomToken, readSessionToken, sessionCookie, assertSameOrigin, body, rateLimit } from './security.mjs';
+import { ApiError, fail, text, slug, email, password, passwordInput, passwordHash, verifyPassword, digest, equal, randomToken, readSessionToken, sessionCookie, assertSameOrigin, body, rateLimit } from './security.mjs';
 import { getContent, getProducts, seedCatalog, saveProduct, saveContent, auditStatement } from './catalog.mjs';
 import { validateItems, createOrder, getOrder, listOrders, changeOrder } from './orders.mjs';
 import { sanitizeDetailHtml, detailDocument } from './detail-html.mjs';
@@ -39,7 +39,7 @@ async function auth(request,env,path) {
     const user=await requireUser(request,db,false,true);await rateLimit(db,request,env.AUTH_SECRET,'password',6,900000,user.id);
     if(user.authMethod!=='email')fail(409,'SOCIAL_ACCOUNT','간편 로그인 계정의 비밀번호는 해당 서비스에서 관리해 주세요.');
     const row=await db.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
-    const old=text(input.currentPassword,'현재 비밀번호',128);
+    const old=passwordInput(input.currentPassword,'현재 비밀번호');
     if(!await verifyPassword(old,row.password_hash,env.AUTH_SECRET))fail(400,'BAD_PASSWORD','현재 비밀번호를 확인해 주세요.');
     const next=password(input.newPassword);if(equal(old,next))fail(400,'PASSWORD_UNCHANGED','새 비밀번호는 현재 비밀번호와 다르게 입력해 주세요.');
     const hash=await passwordHash(next,env.AUTH_SECRET);
@@ -54,7 +54,7 @@ async function auth(request,env,path) {
     return newSession(request,db,user);
   }
   if(path==='/api/auth/login') {
-    const value=text(input.password,'비밀번호',128);
+    const value=passwordInput(input.password);
     const user=await db.prepare('SELECT * FROM users WHERE email=?').bind(mail).first();
     const hash=user?.password_hash || 'pbkdf2$100000$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000';
     if(!await verifyPassword(value,hash,env.AUTH_SECRET)||!user)fail(401,'BAD_CREDENTIALS','이메일 또는 비밀번호를 확인해 주세요.');

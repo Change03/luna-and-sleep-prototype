@@ -105,6 +105,33 @@ test('임시 관리자 비밀번호는 변경 전 권한을 제한하고 변경 
   } finally {db.sqlite.close();}
 });
 
+test('관리자 등록과 로그인·비밀번호 변경은 앞뒤 공백을 포함한 비밀번호를 그대로 비교한다',async()=>{
+  const {db,request}=await fixture();
+  try {
+    const credentials={email:'exact-password@example.test',password:'  original-password-123  ',name:'비밀번호 확인 관리자'};
+    const admin=await request('/api/admin/bootstrap','POST',{...credentials,setupToken:'test-detail-bootstrap-at-least-32-characters'});
+    assert.equal(admin.status,200);
+    assert.equal((await request('/api/auth/logout','POST',{},admin.cookie)).status,200);
+    assert.equal((await request('/api/auth/login','POST',{...credentials,password:credentials.password.trim()})).status,401);
+    const login=await request('/api/auth/login','POST',credentials);
+    assert.equal(login.status,200);
+    assert.equal((await request('/api/admin/products','GET',null,login.cookie)).status,200);
+    const nextPassword='  changed-password-456  ';
+    const wrongCurrent=await request('/api/auth/password','POST',{currentPassword:credentials.password.trim(),newPassword:nextPassword},login.cookie);
+    assert.equal(wrongCurrent.status,400);assert.equal(wrongCurrent.data.error.code,'BAD_PASSWORD');
+    const unchanged=await request('/api/auth/password','POST',{currentPassword:credentials.password,newPassword:credentials.password},login.cookie);
+    assert.equal(unchanged.status,400);assert.equal(unchanged.data.error.code,'PASSWORD_UNCHANGED');
+    const changed=await request('/api/auth/password','POST',{currentPassword:credentials.password,newPassword:nextPassword},login.cookie);
+    assert.equal(changed.status,200);
+    assert.equal((await request('/api/session','GET',null,login.cookie)).data.user,null);
+    assert.equal((await request('/api/auth/login','POST',credentials)).status,401);
+    assert.equal((await request('/api/auth/login','POST',{email:credentials.email,password:nextPassword.trim()})).status,401);
+    const next=await request('/api/auth/login','POST',{email:credentials.email,password:nextPassword});
+    assert.equal(next.status,200);
+    assert.equal((await request('/api/admin/products','GET',null,next.cookie)).status,200);
+  } finally {db.sqlite.close();}
+});
+
 test('관리자 HTML 미리보기와 상품 저장은 서버 검증을 거치고 공개 상세는 격리한다',async()=>{
   const {db,request}=await fixture();
   try {
