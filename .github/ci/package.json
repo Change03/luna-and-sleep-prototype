@@ -1,0 +1,12 @@
+{
+  "name": "luna-and-sleep-ci",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24.13.1 <25" },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1168.0",
+    "parse5": "8.0.1",
+    "fflate": "0.7.4"
+  }
+}
