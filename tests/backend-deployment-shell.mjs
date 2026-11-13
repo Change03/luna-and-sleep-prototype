@@ -87,7 +87,7 @@ else if (command === 'curl') {
     .replace('PROBE=/usr/local/lib/luna-deploy/deployment-probe.mjs', `PROBE=${JSON.stringify(join(root, 'probe.mjs'))}`)
     .replace('STATE=/var/lib/luna-deploy', `STATE=${JSON.stringify(stateDirectory)}`)
     .replaceAll('/run/luna-deploy-auth.', `${root}/luna-deploy-auth.`)
-    .replace('SECONDS+150', 'SECONDS+2');
+    .replace('SECONDS+150', 'SECONDS+20');
   const script = join(root, 'deploy.sh'); await writeFile(script, adapted);
   const result = await new Promise((resolve, reject) => {
     const child = spawn('bash', [script, revision, digest], { env: { ...process.env, PATH: process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] });

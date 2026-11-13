@@ -60,9 +60,6 @@ LIFECYCLE_POLICY = {"rules": [
     {"rulePriority": 1, "description": "Remove untagged build layers after two days",
      "selection": {"tagStatus": "untagged", "countType": "sinceImagePushed", "countUnit": "days", "countNumber": 2},
      "action": {"type": "expire"}},
-    {"rulePriority": 2, "description": "Keep ten tagged deployment images",
-     "selection": {"tagStatus": "tagged", "tagPatternList": ["*"], "countType": "imageCountMoreThan", "countNumber": 10},
-     "action": {"type": "expire"}},
 ]}
 
 SSM_DOCUMENT = {
@@ -261,7 +258,8 @@ def main(argv=None):
         current = inspect(clients)
         print(f"대상 확인: 계정 {ACCOUNT}, 서울, EC2 {INSTANCE}")
         print("GitHub production 브랜치만 배포 권한을 받습니다. AWS 비밀키는 생성하지 않습니다.")
-        print("구성: 전용 ECR(최근 태그 10개 보관), GitHub OIDC 역할, EC2 이미지 조회/SSM 권한, 고정 배포 문서")
+        print("구성: 전용 ECR(태그 없는 이미지만 2일 뒤 정리), GitHub OIDC 역할, EC2 이미지 조회/SSM 권한, 고정 배포 문서")
+        print("운영 및 복구용 커밋 태그 이미지는 자동 삭제하지 않습니다.")
         print("S3 사진·DB·상품·운영 환경설정은 변경하지 않습니다.")
         if not args.apply and not args.check:
             print(json.dumps({name: "존재" if value else "생성 예정" for name, value in current.items()}, ensure_ascii=False))

@@ -97,7 +97,9 @@ print(revision)
 }
 
 probe_image() {
-  timeout --signal=TERM --kill-after=5s 30s docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 256m \
+  local seconds=${2:-30}
+  [[ $seconds =~ ^[0-9]+$ && $seconds -gt 0 && $seconds -le 30 ]] || return 1
+  timeout --signal=TERM --kill-after=5s "${seconds}s" docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 256m \
     --mount "type=volume,src=$VOLUME,dst=/data,readonly" --entrypoint node "$1" \
     --input-type=module - /data/store.sqlite /app/drizzle < "$PROBE"
 }
@@ -106,18 +108,28 @@ health_revision() {
   python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("ok") is True; print(data.get("sourceRevision") or "")'
 }
 
+remaining_seconds() {
+  local remaining=$(($2-SECONDS))
+  [[ $remaining -gt 0 ]] || return 1
+  if [[ $remaining -gt $1 ]]; then remaining=$1; fi
+  printf '%s' "$remaining"
+}
+
 wait_healthy() {
-  local image=$1 revision=$2 legacy=$3 identifier observed local_revision public_revision deadline=$((SECONDS+150))
+  local image=$1 revision=$2 legacy=$3 identifier observed local_revision public_revision seconds deadline=$((SECONDS+150))
   while [[ $SECONDS -lt $deadline ]]; do
     identifier=$(app_id) || true
     if [[ -n $identifier ]]; then
       observed=$(inspect_app "$identifier" 2>/dev/null) || observed=
       if [[ $observed == "$image"$'\n'"$revision" ]]; then
-        local_revision=$(curl --silent --show-error --fail --max-time 8 -H "Host: $HOST" http://127.0.0.1:3000/api/health | health_revision) || local_revision=invalid
-        public_revision=$(curl --silent --show-error --fail --max-time 12 "$ORIGIN/api/health" | health_revision) || public_revision=invalid
+        seconds=$(remaining_seconds 8 "$deadline") || return 1
+        local_revision=$(curl --silent --show-error --fail --max-time "$seconds" -H "Host: $HOST" http://127.0.0.1:3000/api/health | health_revision) || local_revision=invalid
+        seconds=$(remaining_seconds 12 "$deadline") || return 1
+        public_revision=$(curl --silent --show-error --fail --max-time "$seconds" "$ORIGIN/api/health" | health_revision) || public_revision=invalid
         if [[ $local_revision == "$revision" && $public_revision == "$revision" ]] || [[ $legacy == true && -z $local_revision && -z $public_revision ]]; then
-          probe_image "$image" > "$STATE/$ATTEMPT-verified.json" || return 1
-          verify_storefront || return 1
+          seconds=$(remaining_seconds 30 "$deadline") || return 1
+          probe_image "$image" "$seconds" > "$STATE/$ATTEMPT-verified.json" || return 1
+          verify_storefront "$deadline" || return 1
           return 0
         fi
       fi
@@ -128,14 +140,17 @@ wait_healthy() {
 }
 
 verify_storefront() {
-  local status image_url image_type
+  local deadline=$1 status image_url image_type seconds
   for path in / /admin.html; do
-    status=$(curl --silent --show-error --max-time 12 --output /dev/null --write-out '%{http_code}' "$ORIGIN$path") || return 1
+    seconds=$(remaining_seconds 12 "$deadline") || return 1
+    status=$(curl --silent --show-error --max-time "$seconds" --output /dev/null --write-out '%{http_code}' "$ORIGIN$path") || return 1
     [[ $status == 200 ]] || return 1
   done
-  status=$(curl --silent --show-error --max-time 12 --output /dev/null --write-out '%{http_code}' "$ORIGIN/api/admin/products") || return 1
+  seconds=$(remaining_seconds 12 "$deadline") || return 1
+  status=$(curl --silent --show-error --max-time "$seconds" --output /dev/null --write-out '%{http_code}' "$ORIGIN/api/admin/products") || return 1
   [[ $status == 401 ]] || return 1
-  image_url=$(curl --silent --show-error --fail --max-time 12 "$ORIGIN/api/storefront" | python3 -c '
+  seconds=$(remaining_seconds 12 "$deadline") || return 1
+  image_url=$(curl --silent --show-error --fail --max-time "$seconds" "$ORIGIN/api/storefront" | python3 -c '
 import json, sys, urllib.parse
 data=json.load(sys.stdin)
 assert isinstance(data.get("products"), list) and isinstance(data.get("site"), dict)
@@ -149,7 +164,8 @@ if url:
     print(url)
 ') || return 1
   if [[ -n $image_url ]]; then
-    image_type=$(curl --silent --show-error --fail --max-time 20 --max-filesize 5242880 --output "$STATE/$ATTEMPT-image-check" --write-out '%{content_type}' "$image_url") || return 1
+    seconds=$(remaining_seconds 20 "$deadline") || return 1
+    image_type=$(curl --silent --show-error --fail --max-time "$seconds" --max-filesize 5242880 --output "$STATE/$ATTEMPT-image-check" --write-out '%{content_type}' "$image_url") || return 1
     [[ $image_type == image/* && -s $STATE/$ATTEMPT-image-check ]] || return 1
     rm -f -- "$STATE/$ATTEMPT-image-check"
   fi

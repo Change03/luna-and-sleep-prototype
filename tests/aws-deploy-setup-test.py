@@ -72,6 +72,15 @@ class DeploymentSetupTests(unittest.TestCase):
         self.assertNotIn("Delete", SETUP.encoded(statements))
         self.assertNotIn("PutImage", SETUP.encoded(statements))
 
+    def test_lifecycle_cannot_delete_current_or_rollback_tagged_images(self):
+        rules = SETUP.LIFECYCLE_POLICY["rules"]
+        self.assertEqual(len(rules), 1)
+        self.assertEqual(rules[0]["selection"], {
+            "tagStatus": "untagged", "countType": "sinceImagePushed", "countUnit": "days", "countNumber": 2,
+        })
+        self.assertEqual(rules[0]["action"], {"type": "expire"})
+        self.assertNotIn("imageCountMoreThan", SETUP.encoded(SETUP.LIFECYCLE_POLICY))
+
     def test_wrong_account_stops_before_reading_or_mutating_instance(self):
         aws = FakeAws(account="000000000000")
         with self.assertRaisesRegex(RuntimeError, "Idea Launchpad"):
