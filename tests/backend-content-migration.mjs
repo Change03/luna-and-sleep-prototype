@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile,readdir } from 'node:fs/promises';
 import { handleRequest } from '../server/api.mjs';
-import { getContent,getProducts } from '../server/catalog.mjs';
+import { getContent,getProducts,seedCatalog,saveProduct } from '../server/catalog.mjs';
 import { contentExport } from '../server/content-export.mjs';
 import { passwordHash,digest,randomToken } from '../server/security.mjs';
 import { sanitizeDetailHtml } from '../server/detail-html.mjs';
@@ -25,7 +25,7 @@ async function shop(t,name){
   return {db,env,objects};
 }
 function putProduct(db,id,name,{image,optionImage,html='',price=25000,stock=7,status='active'}={}){
-  const data={id,name,brand:'루나앤슬립',category:'blanket',categories:['blanket'],description:'관리자에서 수정한 설명',image,gallery:[{src:image,alt:'대표사진'}],detailImages:[{src:optionImage,alt:'상세사진'}],detailHtml:sanitizeDetailHtml(html).html,collection:'26FW',badge:'추천',materialTags:['microfiber'],seasons:['winter'],channels:['online'],bestRank:null};
+  const data={id,name,brand:'루나앤슬립',storeBrand:'루나앤슬립',category:'blanket',categories:['blanket'],description:'관리자에서 수정한 설명',image,gallery:[{src:image,alt:'대표사진'}],detailImages:[{src:optionImage,alt:'상세사진'}],detailHtml:sanitizeDetailHtml(html).html,collection:'26FW',badge:'추천',materialTags:['microfiber'],seasons:['winter'],channels:['online'],bestRank:null};
   db.sqlite.prepare('INSERT INTO products(id,data,status,created_at,updated_at) VALUES (?,?,?,1,2)').run(id,JSON.stringify(data),status);
   db.sqlite.prepare('INSERT INTO variants(id,product_id,name,image,price,stock,active,sort_order) VALUES (?,?,?,?,?,?,1,0)').run(`${id}-option`,id,'크림',optionImage,price,stock);
 }
@@ -230,4 +230,55 @@ test('저장 ZIP 모드는 임시 세션 로그아웃 실패를 숨기지 않는
   await assert.rejects(migrateContentBackup(options),error=>error.code==='SESSION_CLEANUP_FAILED');
   assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,1);
   assert.equal(data.target.objects.size,0);assert.equal((await getProducts(data.target.db,true))[0].name,'기존 상품명');
+});
+
+test('기본 카탈로그 전체를 관리자 저장 규칙으로 다시 저장해도 사계절 분류를 보존한다',async t=>{
+  const {db}=await shop(t,'catalog-admin');await seedCatalog(db);
+  const products=await getProducts(db,true);assert.ok(products.length>0);
+  assert.ok(products.some(product=>product.seasons.includes('all')));
+  for(const product of products){
+    const result=await saveProduct(db,{id:'catalog-admin'},structuredClone(product),product.id,false);
+    assert.deepEqual(result.seasons,product.seasons,product.id);
+  }
+});
+
+test('저장 ZIP 이전은 사계절 원본 값을 다른 계절이나 빈 배열로 바꾸지 않는다',async t=>{
+  const data=await fixture(t),row=data.source.db.sqlite.prepare("SELECT data FROM products WHERE id='migration-one'").get(),product=JSON.parse(row.data);
+  product.seasons=['all'];data.source.db.sqlite.prepare("UPDATE products SET data=? WHERE id='migration-one'").run(JSON.stringify(product));
+  const options=await snapshotOptions(data),result=await migrateContentBackup({...options,apply:true});
+  assert.equal(result.completed,true);
+  assert.deepEqual((await getProducts(data.target.db,true)).find(item=>item.id==='migration-one').seasons,['all']);
+});
+
+test('원본 브랜드 null·문자열은 이전과 미입력 수정에서 보존하고 새 상품 기본 브랜드만 설정한다',async t=>{
+  const data=await fixture(t);
+  for(const [id,brand] of [['migration-one',null],['migration-two','애끌리아']]){
+    const product=JSON.parse(data.source.db.sqlite.prepare('SELECT data FROM products WHERE id=?').get(id).data);product.brand=brand;
+    data.source.db.sqlite.prepare('UPDATE products SET data=? WHERE id=?').run(JSON.stringify(product),id);
+  }
+  const result=await migrateContentBackup({...await snapshotOptions(data),apply:true});assert.equal(result.completed,true);
+  const products=await getProducts(data.target.db,true),user={id:'target-admin'};
+  for(const product of products){
+    const expected=product.id==='migration-one'?null:'애끌리아';
+    assert.equal(product.brand,expected);assert.equal(product.storeBrand,'루나앤슬립');
+    const input=structuredClone(product);delete input.brand;
+    const saved=await saveProduct(data.target.db,user,input,product.id,false);assert.equal(saved.brand,expected);
+    await assert.rejects(saveProduct(data.target.db,user,{...saved,brand:{}},product.id,false),error=>error.code==='INVALID_INPUT');
+  }
+  const first=(await getProducts(data.target.db,true))[0],created={...first,id:'brand-default',variants:[{...first.variants[0],id:'brand-default-option'}]};delete created.brand;delete created.updatedAt;
+  assert.equal((await saveProduct(data.target.db,user,created,null,true)).brand,'루나앤슬립');
+});
+
+test('대상 API가 원본 브랜드를 덮어쓰면 이전 성공으로 보고하지 않는다',async t=>{
+  const data=await fixture(t),product=JSON.parse(data.source.db.sqlite.prepare("SELECT data FROM products WHERE id='migration-one'").get().data);product.brand=null;
+  data.source.db.sqlite.prepare("UPDATE products SET data=? WHERE id='migration-one'").run(JSON.stringify(product));
+  const options=await snapshotOptions(data),originalFetch=options.fetchImpl;
+  options.fetchImpl=async(url,init)=>{
+    const response=await originalFetch(url,init);
+    if(new URL(url).origin===targetOrigin&&new URL(url).pathname.startsWith('/api/admin/products/')&&init.method==='PUT'){
+      const value=await response.json();if(value.product)value.product.brand='루나앤슬립';return Response.json(value,{status:response.status});
+    }
+    return response;
+  };
+  await assert.rejects(migrateContentBackup({...options,apply:true}),error=>error.code==='TARGET_VALIDATION_FAILED');
 });

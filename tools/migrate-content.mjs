@@ -98,6 +98,7 @@ function rewriteMedia(value,mapping,sourceOrigin){
 function cookieFrom(headers){return headers.getSetCookie?.().map(value=>value.split(';')[0]).join('; ')||headers.get('set-cookie')?.split(';')[0]||'';}
 function checkProduct(actual,expected,publicView=false){
   if(!actual||['id','name','category','description','status','image'].some(key=>(actual[key]??'')!==(expected[key]??''))||(actual.detailHtml||'')!==(expected.detailHtml||''))reject('TARGET_VALIDATION_FAILED','대상에서 상품 수정 내용이 그대로 저장되지 않았습니다. 같은 버전의 관리자 API를 배포한 뒤 재실행해 주세요.');
+  for(const key of ['brand','storeBrand'])if((actual[key]??null)!==(expected[key]??null))reject('TARGET_VALIDATION_FAILED','대상에서 원본 브랜드 정보가 달라졌습니다. 브랜드를 보존하는 대상 API인지 확인해 주세요.');
   for(const key of ['collection','badge'])if((actual[key]||'')!==(expected[key]||''))reject('TARGET_VALIDATION_FAILED','대상의 상품 컬렉션이나 배지가 원본과 다릅니다.');
   for(const key of ['materialTags','seasons','channels'])if(!isDeepStrictEqual(actual[key]||[],expected[key]||[]))reject('TARGET_VALIDATION_FAILED','대상의 소재·시즌·판매 채널 분류가 원본과 다릅니다.');
   if((actual.bestRank??null)!==(expected.bestRank??null))reject('TARGET_VALIDATION_FAILED','대상의 BEST 순위가 원본과 다릅니다.');
@@ -182,7 +183,7 @@ async function runContentMigration(options,fromBackup){
     await assertSourceUnchanged();
     const movedProducts=content.products.map(product=>rewriteMedia(product,mapping,sourceOrigin));
     for(let i=0;i<movedProducts.length;i++){
-      phase='상품 정보 이전';const product=movedProducts[i],current=existing.get(product.id);if(current)product.updatedAt=current.updatedAt;else delete product.updatedAt;
+      const product=movedProducts[i],current=existing.get(product.id);phase=`상품 정보 이전 (${product.id})`;if(current)product.updatedAt=current.updatedAt;else delete product.updatedAt;
       const result=await api(target,current?`/api/admin/products/${encodeURIComponent(product.id)}`:'/api/admin/products',{method:current?'PUT':'POST',body:product});checkProduct(result.product,product);existing.set(product.id,result.product);report({phase:'products',completed:i+1,total:content.products.length});
     }
     phase='배너와 디자인 설정 이전';const movedContent={site:rewriteMedia(content.site,mapping,sourceOrigin),settings:rewriteMedia(content.settings,mapping,sourceOrigin),revision:targetContent.revision};checkContent(await api(target,'/api/admin/content',{method:'PUT',body:movedContent}),movedContent);

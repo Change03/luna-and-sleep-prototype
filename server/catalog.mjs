@@ -66,9 +66,10 @@ export async function saveProduct(db, user, input, id, create) {
   const categories = ['pillow','bedding','pad','mattress','sofa','blanket','rug','lifestyle','cooling','winter','living'];
   if (!categories.includes(input.category)) fail(400,'INVALID_INPUT','상품 카테고리를 선택해 주세요.');
   if (!['active','draft'].includes(input.status)) fail(400,'INVALID_INPUT','상품 공개 상태를 확인해 주세요.');
-  const data = {storeBrand:'루나앤슬립',materialTags:[],seasons:[],channels:[],colors:{status:'pending',items:[]},facts:[],bestRank:null,...old,id:productId,name:text(input.name,'상품명',180),brand:'루나앤슬립',category:input.category,categories:[...new Set([input.category,...(old.categories || []).filter(c=>c!==old.category)])],description:text(input.description || '', '상품 설명',3000,0),image:safeImage(input.image),gallery:cleanImageList(input.gallery,old.gallery || [],20),detailImages:cleanImageList(input.detailImages,old.detailImages || [],30),collection:text(input.collection ?? old.collection ?? '', '컬렉션',80,0),badge:text(input.badge ?? old.badge ?? '', '배지',40,0),referenceOnly:false};
+  const previousBrand=Object.hasOwn(old,'brand')?old.brand:'루나앤슬립',brand=input.brand===undefined?previousBrand:input.brand;
+  const data = {storeBrand:'루나앤슬립',materialTags:[],seasons:[],channels:[],colors:{status:'pending',items:[]},facts:[],bestRank:null,...old,id:productId,name:text(input.name,'상품명',180),brand:brand===null?null:text(brand,'브랜드명',100,0),category:input.category,categories:[...new Set([input.category,...(old.categories || []).filter(c=>c!==old.category)])],description:text(input.description || '', '상품 설명',3000,0),image:safeImage(input.image),gallery:cleanImageList(input.gallery,old.gallery || [],20),detailImages:cleanImageList(input.detailImages,old.detailImages || [],30),collection:text(input.collection ?? old.collection ?? '', '컬렉션',80,0),badge:text(input.badge ?? old.badge ?? '', '배지',40,0),referenceOnly:false};
   data.materialTags=enumList(input.materialTags,data.materialTags,['cotton','microfiber','cooling'],'소재 분류');
-  data.seasons=enumList(input.seasons,data.seasons,['autumn','winter','spring','summer'],'계절 분류');
+  data.seasons=enumList(input.seasons,data.seasons,['autumn','winter','spring','summer','all'],'계절 분류');
   data.channels=enumList(input.channels,data.channels,['online','homeshopping'],'판매 채널');
   data.bestRank=input.bestRank===undefined?data.bestRank:input.bestRank===null?null:integer(input.bestRank,'BEST 순위',1,999);
   if(input.detailHtml!==undefined) {
