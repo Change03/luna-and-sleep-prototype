@@ -2,6 +2,10 @@
     email {$TLS_EMAIL}
 }
 
+www.{$DOMAIN} {
+    redir https://{$DOMAIN}{uri} 308
+}
+
 {$DOMAIN} {
     encode zstd gzip
     request_body {
