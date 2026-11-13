@@ -111,11 +111,15 @@ function checkContent(actual,expected){
   if(!isDeepStrictEqual(actual?.site,expected.site))reject('TARGET_VALIDATION_FAILED','대상에 저장된 배너와 디자인 설정이 원본과 다릅니다.');
   for(const key of ['storeName','shippingFee','freeShippingThreshold','theme','sectionOrder','hiddenSections','businessInfo','terms','privacyPolicy','refundPolicy'])if(!isDeepStrictEqual(actual.settings?.[key],expected.settings[key]))reject('TARGET_VALIDATION_FAILED','대상에 저장된 상점 설정이나 운영 정책이 원본과 다릅니다.');
 }
-export async function migrateContent(options){
+export async function migrateContent(options){return runContentMigration(options,false);}
+export async function migrateContentBackup(options){return runContentMigration(options,true);}
+async function runContentMigration(options,fromBackup){
   const sourceOrigin=origin(options.sourceOrigin),targetOrigin=origin(options.targetOrigin);
   if(sourceOrigin===targetOrigin)reject('SAME_ORIGIN','원본과 대상 사이트는 서로 달라야 합니다.');
-  for(const key of ['sourceEmail','sourcePassword','targetEmail','targetPassword'])if(typeof options[key]!=='string'||!options[key])reject('CREDENTIALS_REQUIRED','양쪽 관리자 이메일과 비밀번호를 환경 변수에 설정해 주세요.');
+  if(fromBackup){if(typeof options.targetCookie!=='string'||!/^luna_session=[a-f0-9]{64}$/.test(options.targetCookie))reject('SESSION_REQUIRED','이전 작업 전용 대상 관리자 세션이 필요합니다.');}
+  else for(const key of ['sourceEmail','sourcePassword','targetEmail','targetPassword'])if(typeof options[key]!=='string'||!options[key])reject('CREDENTIALS_REQUIRED','양쪽 관리자 이메일과 비밀번호를 환경 변수에 설정해 주세요.');
   const fetcher=options.fetchImpl||fetch,wait=options.wait||((ms)=>new Promise(resolve=>setTimeout(resolve,ms))),report=options.onProgress||(()=>{}),sessions=[];
+  if(fromBackup)sessions.push({origin:targetOrigin,cookie:options.targetCookie});
   let phase='로그인';
   async function raw(session,path,{method='GET',body,upload=false,anonymous=false}={}){
     const headers={'Origin':session.origin,'X-Luna-Request':'1'};if(!anonymous&&session.cookie)headers.Cookie=session.cookie;if(body&&!upload)headers['Content-Type']='application/json';
@@ -129,12 +133,24 @@ export async function migrateContent(options){
   async function api(session,path,settings){const response=await raw(session,path,settings);try{return JSON.parse(decoder.decode(await bytesLimited(response,8*1024*1024)));}catch(error){if(error instanceof MigrationError)throw error;reject('INVALID_RESPONSE',`${phase} 응답 형식이 올바르지 않습니다.`);}}
   async function login(destination,email,password){const session={origin:destination,cookie:''},response=await raw(session,'/api/auth/login',{method:'POST',body:{email,password},anonymous:true}),data=JSON.parse(decoder.decode(await bytesLimited(response,20000)));session.cookie=cookieFrom(response.headers);if(session.cookie)sessions.push(session);if(data.user?.role!=='admin'||!session.cookie)reject('ADMIN_REQUIRED','양쪽 모두 관리자 계정으로 로그인해야 합니다.');if(data.user.mustChangePassword)reject('PASSWORD_CHANGE_REQUIRED','초기 관리자 비밀번호를 먼저 변경해 주세요.');return session;}
   try{
-    const source=await login(sourceOrigin,options.sourceEmail,options.sourcePassword),target=await login(targetOrigin,options.targetEmail,options.targetPassword);
+    let source,target,snapshot,sourceBackupSha256;
+    if(fromBackup){
+      phase='저장 백업 검증';
+      if(!(options.sourceBackupBytes instanceof Uint8Array))reject('INVALID_BACKUP','관리자 콘텐츠 백업 ZIP 바이트가 필요합니다.');
+      const backupBytes=Uint8Array.from(options.sourceBackupBytes);
+      snapshot=parseContentBackup(backupBytes,sourceOrigin);sourceBackupSha256=createHash('sha256').update(backupBytes).digest('hex');
+      source={origin:sourceOrigin,cookie:''};target=sessions[0];
+      phase='대상 관리자 세션 확인';const session=await api(target,'/api/session');
+      if(session.user?.role!=='admin')reject('ADMIN_REQUIRED','대상 관리자 권한이 있는 이전 전용 세션이 필요합니다.');
+      if(session.user.mustChangePassword)reject('PASSWORD_CHANGE_REQUIRED','초기 관리자 비밀번호를 먼저 변경해 주세요.');
+    }else{source=await login(sourceOrigin,options.sourceEmail,options.sourcePassword);target=await login(targetOrigin,options.targetEmail,options.targetPassword);}
     phase='대상 상점 확인';const dashboard=await api(target,'/api/admin/dashboard');if(!Number.isInteger(dashboard.orderCount)||dashboard.orderCount!==0)reject('TARGET_HAS_ORDERS','주문이 있는 대상 상점에는 콘텐츠를 덮어쓸 수 없습니다. 주문이 없는 새 대상 상점을 준비해 주세요.');
-    phase='원본 콘텐츠 백업';const exportResponse=await raw(source,'/api/admin/content-export');if(!exportResponse.headers.get('content-type')?.startsWith('application/zip'))reject('INVALID_BACKUP','원본 서버가 콘텐츠 ZIP을 반환하지 않았습니다.');const {content,files}=parseContentBackup(await bytesLimited(exportResponse,ZIP_LIMIT),sourceOrigin);
+    if(!snapshot){phase='원본 콘텐츠 백업';const exportResponse=await raw(source,'/api/admin/content-export');if(!exportResponse.headers.get('content-type')?.startsWith('application/zip'))reject('INVALID_BACKUP','원본 서버가 콘텐츠 ZIP을 반환하지 않았습니다.');snapshot=parseContentBackup(await bytesLimited(exportResponse,ZIP_LIMIT),sourceOrigin);}
+    const {content,files}=snapshot;
     const identityMapping=new Map(content.media.map(media=>[media.url,media.url]));
     rewriteMedia({products:content.products,site:content.site,settings:content.settings},identityMapping,sourceOrigin);
     async function assertSourceUnchanged(){
+      if(fromBackup)return;
       phase='원본 변경 여부 확인';const latestProducts=(await api(source,'/api/admin/products')).products,latestContent=await api(source,'/api/admin/content');
       if(!isDeepStrictEqual(latestProducts,content.products)||latestContent.revision!==content.contentRevision)reject('SOURCE_CHANGED','백업 이후 원본 상품·재고·설정이 변경되었습니다. 양쪽 편집과 주문을 중단하고 다시 이전해 주세요. 이미 대상에 반영된 자료가 있을 수 있습니다.');
       try{checkContent(latestContent,content);}catch{reject('SOURCE_CHANGED','백업 이후 원본 배너·디자인이 변경되었습니다. 양쪽 편집을 중단하고 다시 이전해 주세요.');}
@@ -151,7 +167,7 @@ export async function migrateContent(options){
       report({phase:'assets',completed:i+1,total:content.sourceAssets.length});
     }
     await assertSourceUnchanged();
-    const summary={apply:options.apply===true,products:content.products.length,uploads:content.media.length,assetsVerified:content.sourceAssets.length,create:content.products.filter(item=>!existing.has(item.id)).length,update:content.products.filter(item=>existing.has(item.id)).length,retainedTargetExtras:targetProducts.filter(item=>!content.products.some(sourceProduct=>sourceProduct.id===item.id)).length};
+    const summary={apply:options.apply===true,products:content.products.length,uploads:content.media.length,assetsVerified:content.sourceAssets.length,create:content.products.filter(item=>!existing.has(item.id)).length,update:content.products.filter(item=>existing.has(item.id)).length,retainedTargetExtras:targetProducts.filter(item=>!content.products.some(sourceProduct=>sourceProduct.id===item.id)).length,...(fromBackup?{sourceMode:'saved-backup',sourceFreshnessVerified:false,sourceExportedAt:content.exportedAt,sourceBackupSha256,sourceVerificationNotice:'저장된 ZIP 내용만 이전합니다. 원본의 실시간 변경은 확인하지 않았으므로 적용 전후 원본 관리자 백업을 별도로 비교해 주세요.'}:{})};
     if(options.apply!==true)return {...summary,completed:false,message:'점검만 완료했습니다. --apply로 실행하면 업로드 이미지와 상품·디자인 설정을 자동 반영합니다.'};
     phase='적용 전 대상 주문 재확인';if((await api(target,'/api/admin/dashboard')).orderCount!==0)reject('TARGET_HAS_ORDERS','점검 중 대상에 주문이 생겼습니다. 이전을 중단했습니다.');
     const mapping=new Map();
@@ -175,7 +191,11 @@ export async function migrateContent(options){
     await assertSourceUnchanged();
     report({phase:'complete',completed:1,total:1});return {...summary,completed:true,message:'관리자 수정 콘텐츠를 자동 반영했습니다. 대상 사이트의 이미지·상품·배너·운영 정책을 확인해 주세요.'};
   }catch(error){if(error instanceof MigrationError)throw error;reject('MIGRATION_FAILED',`${phase} 단계에서 이전을 중단했습니다. 일부 적용되었을 수 있으므로 대상 화면을 확인하고 재실행해 주세요.`);}
-  finally{for(const session of sessions){try{await fetcher(session.origin+'/api/auth/logout',{method:'POST',headers:{Origin:session.origin,'X-Luna-Request':'1','Content-Type':'application/json',Cookie:session.cookie},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});}catch{}}}
+  finally{
+    let cleanupFailed=false;
+    for(const session of sessions){try{const response=await fetcher(session.origin+'/api/auth/logout',{method:'POST',headers:{Origin:session.origin,'X-Luna-Request':'1','Content-Type':'application/json',Cookie:session.cookie},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});if(!response.ok)cleanupFailed=true;await response.body?.cancel();}catch{cleanupFailed=true;}}
+    if(fromBackup&&cleanupFailed)reject('SESSION_CLEANUP_FAILED','이전 전용 세션을 종료하지 못했습니다. 자료가 반영되었을 수 있으므로 결과와 서버의 임시 세션 삭제를 확인해 주세요.');
+  }
 }
 async function main(){
   if(process.argv.includes('--help')){console.log('콘텐츠 자동 이전: node tools/migrate-content.mjs [--apply]\n기본 실행은 점검만 합니다. 적용 전 양쪽 관리자 편집과 대상 주문 접수를 중단하세요.\n환경 변수: LUNA_MIGRATION_SOURCE_ORIGIN / SOURCE_EMAIL / SOURCE_PASSWORD, LUNA_MIGRATION_TARGET_ORIGIN / TARGET_EMAIL / TARGET_PASSWORD (모두 LUNA_MIGRATION_ 접두사).\n동일한 Git 소스와 assets/를 배포한 새 대상 상점이 필요합니다. 회원·주문·결제 키는 이전하지 않습니다.');return;}

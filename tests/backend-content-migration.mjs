@@ -5,9 +5,9 @@ import { readFile,readdir } from 'node:fs/promises';
 import { handleRequest } from '../server/api.mjs';
 import { getContent,getProducts } from '../server/catalog.mjs';
 import { contentExport } from '../server/content-export.mjs';
-import { passwordHash } from '../server/security.mjs';
+import { passwordHash,digest,randomToken } from '../server/security.mjs';
 import { sanitizeDetailHtml } from '../server/detail-html.mjs';
-import { migrateContent,parseContentBackup } from '../tools/migrate-content.mjs';
+import { migrateContent,migrateContentBackup,parseContentBackup } from '../tools/migrate-content.mjs';
 
 class D1Adapter{
   constructor(){this.sqlite=new DatabaseSync(':memory:');this.sqlite.exec('PRAGMA foreign_keys=ON');this.tail=Promise.resolve();}
@@ -53,6 +53,11 @@ async function fixture(t){
   };
   const options={sourceOrigin,targetOrigin,sourceEmail:'source-admin@example.test',targetEmail:'target-admin@example.test',sourcePassword:password,targetPassword:password,fetchImpl,wait:async()=>{}};
   return {source,target,calls,flags,options};
+}
+async function snapshotOptions({source,target,options}){
+  const response=await contentExport(new Request(sourceOrigin+'/api/admin/content-export'),source.env),sourceBackupBytes=new Uint8Array(await response.arrayBuffer()),token=randomToken();
+  target.db.sqlite.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)').run(await digest(token),'target-admin',Date.now()+900000,Date.now());
+  return {sourceOrigin,targetOrigin,sourceBackupBytes,targetCookie:`luna_session=${token}`,fetchImpl:options.fetchImpl,wait:options.wait};
 }
 
 test('자동 이전의 기본 점검 모드는 기존 관리자 콘텐츠를 쓰지 않는다',async t=>{
@@ -152,4 +157,77 @@ test('대상에만 있는 옵션을 덮어쓰거나 무시하지 않고 적용 �
   target.db.sqlite.prepare("INSERT INTO variants(id,product_id,name,price,stock,active,sort_order) VALUES ('target-extra','migration-one','대상 전용 옵션',1000,1,1,1)").run();
   await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_VARIANT_CONFLICT');
   assert.equal(target.objects.size,0);assert.equal((await getProducts(target.db,true))[0].name,'기존 상품명');
+});
+
+test('저장 ZIP 점검은 비밀번호 없이 대상 세션을 검증하고 상품·설정·사진을 바꾸지 않는다',async t=>{
+  const data=await fixture(t),options=await snapshotOptions(data),before=await getProducts(data.target.db,true),contentBefore=await getContent(data.target.db);
+  const originalFetch=options.fetchImpl;
+  options.fetchImpl=async(url,init)=>{
+    if(new URL(url).origin===sourceOrigin){assert.ok(new URL(url).pathname.startsWith('/assets/'));assert.equal(new Headers(init.headers).has('cookie'),false);}
+    return originalFetch(url,init);
+  };
+  const result=await migrateContentBackup(options);
+  assert.equal(result.apply,false);assert.equal(result.completed,false);assert.equal(result.sourceMode,'saved-backup');assert.equal(result.sourceFreshnessVerified,false);
+  assert.equal(result.sourceBackupSha256,Buffer.from(await crypto.subtle.digest('SHA-256',options.sourceBackupBytes)).toString('hex'));
+  assert.match(result.sourceVerificationNotice,/별도로 비교/);assert.equal(result.products,2);assert.equal(result.uploads,2);
+  assert.deepEqual(await getProducts(data.target.db,true),before);assert.deepEqual(await getContent(data.target.db),contentBefore);assert.equal(data.target.objects.size,0);
+  assert.equal(data.calls.filter(call=>call.path==='/api/auth/login').length,0);
+  assert.equal(data.calls.filter(call=>call.target&&call.path.startsWith('/api/admin/')&&call.method!=='GET').length,0);
+  assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+});
+
+test('저장 ZIP 적용은 당시 상품·HTML·사진·옵션·배너를 보존하고 실시간 원본 검증으로 표시하지 않는다',async t=>{
+  const data=await fixture(t),options=await snapshotOptions(data),snapshot=parseContentBackup(options.sourceBackupBytes,sourceOrigin).content;
+  const changed=JSON.parse(data.source.db.sqlite.prepare("SELECT data FROM products WHERE id='migration-one'").get().data);changed.name='백업 후 원본에서 수정된 이름';
+  data.source.db.sqlite.prepare("UPDATE products SET data=?,updated_at=updated_at+1 WHERE id='migration-one'").run(JSON.stringify(changed));
+  const result=await migrateContentBackup({...options,apply:true});
+  assert.equal(result.completed,true);assert.equal(result.sourceFreshnessVerified,false);assert.equal(result.sourceExportedAt,snapshot.exportedAt);
+  const products=await getProducts(data.target.db,true),product=products.find(item=>item.id==='migration-one');
+  assert.equal(product.name,'수정된 담요');assert.equal(product.variants[0].price,25000);assert.equal(product.variants[0].stock,7);
+  assert.equal(products.find(item=>item.id==='migration-two').status,'draft');
+  assert.ok(product.detailHtml.includes(product.variants[0].image));assert.equal(product.detailImages[0].src,product.variants[0].image);
+  assert.deepEqual(data.target.objects.get(product.image.slice(5)).bytes,data.source.objects.get(`media/${file1}`).bytes);
+  assert.equal((await getContent(data.target.db)).site.hero.slides[0].image,product.image);
+  assert.equal((await getContent(data.target.db)).settings.theme.accent,'#123456');
+  assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+  assert.equal(data.calls.filter(call=>!call.target&&!call.path.startsWith('/assets/')).length,0);
+});
+
+test('손상되거나 잘못된 ZIP은 대상 인증·쓰기 전에 거부하고 전달받은 이전 세션을 종료한다',async t=>{
+  const data=await fixture(t),options=await snapshotOptions(data),before=await getProducts(data.target.db,true);
+  options.sourceBackupBytes[100]^=1;
+  await assert.rejects(migrateContentBackup({...options,apply:true}),error=>error.code==='INVALID_BACKUP');
+  assert.deepEqual(data.calls,[{target:true,path:'/api/auth/logout',method:'POST'}]);
+  assert.deepEqual(await getProducts(data.target.db,true),before);assert.equal(data.target.objects.size,0);
+  assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+});
+
+test('저장 ZIP 모드도 관리자·비밀번호 변경·주문·정적 파일·옵션 충돌 검사를 유지한다',async t=>{
+  for(const scenario of ['customer','password','orders','assets','variants'])await t.test(scenario,async t=>{
+    const data=await fixture(t),options=await snapshotOptions(data);
+    if(scenario==='customer')data.target.db.sqlite.prepare("UPDATE users SET role='customer' WHERE id='target-admin'").run();
+    if(scenario==='password')data.target.db.sqlite.prepare("UPDATE users SET force_password_change=1 WHERE id='target-admin'").run();
+    if(scenario==='orders')data.flags.targetOrders=true;
+    if(scenario==='assets')data.flags.assetMismatch=true;
+    if(scenario==='variants')data.target.db.sqlite.prepare("INSERT INTO variants(id,product_id,name,price,stock,active,sort_order) VALUES ('target-extra','migration-one','대상 전용 옵션',1000,1,1,1)").run();
+    const expected={customer:'ADMIN_REQUIRED',password:'PASSWORD_CHANGE_REQUIRED',orders:'TARGET_HAS_ORDERS',assets:'ASSET_MISMATCH',variants:'TARGET_VARIANT_CONFLICT'}[scenario];
+    await assert.rejects(migrateContentBackup({...options,apply:true}),error=>error.code===expected);
+    assert.equal(data.target.objects.size,0);assert.equal((await getProducts(data.target.db,true))[0].name,'기존 상품명');
+    assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+  });
+});
+
+test('저장 ZIP의 이미지 원본 검증 실패도 상품 저장 전에 중단하고 세션을 종료한다',async t=>{
+  const data=await fixture(t),options=await snapshotOptions(data);data.flags.corruptUploadedImage=true;
+  await assert.rejects(migrateContentBackup({...options,apply:true}),error=>error.code==='MEDIA_VERIFICATION_FAILED');
+  assert.equal((await getProducts(data.target.db,true))[0].name,'기존 상품명');
+  assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,0);
+});
+
+test('저장 ZIP 모드는 임시 세션 로그아웃 실패를 숨기지 않는다',async t=>{
+  const data=await fixture(t),options=await snapshotOptions(data),originalFetch=options.fetchImpl;
+  options.fetchImpl=(url,init)=>new URL(url).pathname==='/api/auth/logout'?Promise.resolve(Response.json({error:{code:'SERVER_ERROR'}},{status:503})):originalFetch(url,init);
+  await assert.rejects(migrateContentBackup(options),error=>error.code==='SESSION_CLEANUP_FAILED');
+  assert.equal(data.target.db.sqlite.prepare('SELECT COUNT(*) count FROM sessions').get().count,1);
+  assert.equal(data.target.objects.size,0);assert.equal((await getProducts(data.target.db,true))[0].name,'기존 상품명');
 });
