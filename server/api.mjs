@@ -98,7 +98,10 @@ async function upload(request,env,user) {
 }
 async function media(request,env,key) {
   if(!/^[a-f0-9-]{36}\.(jpg|png|webp)$/.test(key)||!env.BUCKET)fail(404,'NOT_FOUND','이미지를 찾을 수 없습니다.');
-  const object=await env.BUCKET.get(`media/${key}`);if(!object)fail(404,'NOT_FOUND','이미지를 찾을 수 없습니다.');
+  let object;
+  try{object=await (request.method==='HEAD'?env.BUCKET.head(`media/${key}`):env.BUCKET.get(`media/${key}`));}
+  catch(error){console.error('이미지 저장소 조회 실패',error?.name||'Error');fail(503,'MEDIA_UNAVAILABLE','이미지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');}
+  if(!object)fail(404,'NOT_FOUND','이미지를 찾을 수 없습니다.');
   return new Response(request.method==='HEAD'?null:object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public,max-age=31536000,immutable','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}});
 }
 function inquiryRow(row) {return {id:row.id,subject:row.subject,message:row.message,status:row.status,reply:row.reply,createdAt:row.created_at,updatedAt:row.updated_at,...(row.user_email?{userEmail:row.user_email,userName:row.user_name}:{})};}
