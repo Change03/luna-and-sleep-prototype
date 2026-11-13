@@ -16,9 +16,13 @@
     "verify": "node tools/verify-catalog.mjs",
     "predev": "node tools/prepare-storefront.mjs",
     "prebuild": "node tools/prepare-storefront.mjs",
-    "test": "node --test tests/backend*.mjs"
+    "test": "node --test tests/backend*.mjs",
+    "aws:build": "node tools/prepare-storefront.mjs",
+    "aws:start": "node --env-file-if-exists=.env.aws server/runtime/index.mjs",
+    "aws:test": "node --test tests/backend-aws*.mjs tests/backend-content*.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1168.0",
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.7.1",
     "@shadcn/react": "^0.3.0",
@@ -57,6 +61,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.3.4",
+    "fflate": "0.7.4",
     "json-rpc-2.0": "1.7.1",
     "raw-body": "3.0.2",
     "react-server-dom-webpack": "19.2.6",
@@ -65,8 +70,7 @@
     "typescript": "5.9.3",
     "vinext": "1.0.0-beta.5",
     "vite": "8.0.13",
-    "wrangler": "4.92.0",
-    "fflate": "0.7.4"
+    "wrangler": "4.92.0"
   },
   "type": "module",
   "overrides": {

@@ -15,3 +15,10 @@ dist/
 .dev.vars*
 public/
 *.tsbuildinfo
+
+.aws-local/
+.aws-data/
+backups/
+*.sqlite
+*.sqlite-*
+!.env.aws.example
