@@ -1,9 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Script, createContext } from 'node:vm';
 import { deploymentContext, waitForCommand, verifyPublicRelease } from '../tools/ci-deploy.mjs';
+import { imageSmokeProbe } from '../tools/ci-image-smoke.mjs';
 
 const revision = 'a'.repeat(40);
 const validContext = { GITHUB_REPOSITORY: 'Change03/luna-and-sleep-prototype', GITHUB_REF: 'refs/heads/production', GITHUB_EVENT_NAME: 'push', GITHUB_SHA: revision };
+
+test('실제 Docker에 전달하는 이미지 검사 코드는 정규식 이스케이프를 보존하고 끝까지 실행된다', async () => {
+  const assembled = new Script(imageSmokeProbe());
+  const messages = [], errors = [], fakeProcess = { env: { SOURCE_REVISION: revision }, exitCode: 0 };
+  const context = createContext({
+    require: name => { assert.equal(name, 'node:assert/strict'); return assert; },
+    process: fakeProcess, URL, AbortSignal, setTimeout,
+    console: { log: value => messages.push(value), error: value => errors.push(value) },
+    fetch: async url => {
+      const path = new URL(url).pathname;
+      if (path === '/api/health') return Response.json({ ok: true, sourceRevision: revision, paymentMode: 'toss_test' });
+      if (path === '/api/storefront') return Response.json({ products: [{ image: 'assets/photo.jpg' }] });
+      if (path === '/api/admin/products') return new Response('', { status: 401 });
+      if (path === '/.env') return new Response('', { status: 404 });
+      if (path === '/assets/photo.jpg') return new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/jpeg' } });
+      return new Response('<html></html>');
+    },
+  });
+  await assembled.runInContext(context);
+  assert.equal(fakeProcess.exitCode, 0);
+  assert.deepEqual(errors, []);
+  assert.equal(messages.length, 1);
+});
 
 test('운영 배포는 지정 저장소 production의 push와 수동 실행만 허용한다', () => {
   assert.equal(deploymentContext(validContext), revision);
