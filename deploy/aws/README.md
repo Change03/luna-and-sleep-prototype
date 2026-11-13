@@ -166,15 +166,11 @@ sudo journalctl -u luna-backup.service -n 30 --no-pager
 5. 해당 백업의 소스 버전과 기존 `AUTH_SECRET`, 동일 S3 사진 저장소를 연결한다. 준비 모드로 시작해 관리자 로그인·상품·사진·HTML·주문 읽기를 검증한다. 결제·메일 외부 발송은 끈다.
 6. 승인된 주문이 있는 운영 환경은 결제사 상태와 대조한다. 검증 후 전환을 결정한다. 과거 DB 복원으로 실제 결제 내역을 지우는 방식의 롤백은 사용하지 않는다.
 
-일반 코드 재배포는 사전 백업 후 아래와 같이 수행한다.
+일반 코드 재배포는 [GitHub 자동 배포 절차](../../.github/README.md)를 사용한다. `production` 코드 검사와 독립 실행 검사를 통과한 불변 이미지를 ECR에 등록하고, 특정 EC2에서만 실행 가능한 SSM 문서로 배포한다. 연결 준비 중에는 저장소 변수 `AWS_DEPLOY_ENABLED=false`로 검사를 먼저 수행한다.
 
-```sh
-cd /opt/luna-and-sleep/deploy/aws
-docker compose exec -T app node tools/aws-backup.mjs
-docker compose build app
-docker compose up -d --no-deps app
-docker compose ps
-```
+서버의 `/usr/local/sbin/luna-deploy`는 기존 운영 DB 볼륨과 스키마를 확인하고 S3 백업 검증에 성공한 뒤 앱만 교체한다. 현재 이미지와 코드 버전은 `deploy/aws/live-release.yaml`에 별도로 기록한다. 운영 `.env`·Caddy·SQLite 볼륨·S3는 다시 만들지 않는다. DB 구조가 다른 버전은 배포를 중단하며, 앱 확인 실패 시 과거 DB를 복원하지 않고 이전 이미지로 복귀한다. 앱 하나를 교체하므로 잠시 접속이 중단될 수 있다.
+
+자동 배포 연결 후 서버 작업 폴더의 예전 소스를 `docker compose build app`으로 다시 배포하면 최신 실행 버전을 덮어쓸 수 있으므로 사용하지 않는다. `live-release.yaml` 없이 앱을 재생성하는 작업도 피한다. 운영 상태 확인과 백업은 기존 `docker compose ps`, `docker compose exec -T app node tools/aws-backup.mjs`로 가능하다. 서버에 고정 설치한 배포 도구·Compose·Caddy·권한 변경은 일반 앱 배포에서 제외하며 별도 검토 후 설치한다.
 
 `docker compose down -v`는 사용하지 않는다. 영구 DB와 인증서 볼륨을 삭제하는 옵션이다. 스키마가 바뀐 뒤에는 이전 코드 버전으로 무조건 되돌리지 말고 호환성을 먼저 확인한다. SQLite를 여러 앱 복제본이나 공유 네트워크 디스크에 연결하지 않는다.
 
