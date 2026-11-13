@@ -66,12 +66,33 @@ export function parseContentBackup(bytes,sourceOrigin){
   const assets=new Set();for(const path of content.sourceAssets){if(typeof path!=='string'||!assetPattern.test(path)||path.includes('..')||assets.has(path))reject('UNSAFE_ASSET_PATH','원본 이미지 경로가 올바르지 않거나 중복되었습니다.');assets.add(path);}
   function inspect(value,depth=0){if(depth>50)reject('INVALID_BACKUP_SCHEMA','백업 데이터가 지나치게 복잡합니다.');if(typeof value==='string'){for(const match of value.matchAll(/\/api\/media\/[a-f0-9-]{36}\.(jpg|png|webp)(?![a-zA-Z0-9_.-])/g))if(!mediaUrls.has(match[0]))reject('MISSING_MEDIA_MAPPING','백업에 포함되지 않은 업로드 이미지 참조가 있습니다.');}else if(Array.isArray(value))value.forEach(item=>inspect(item,depth+1));else if(object(value)){for(const [key,item] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(key))reject('INVALID_BACKUP_SCHEMA','백업에 허용되지 않는 키가 있습니다.');inspect(item,depth+1);}}}
   inspect({products:content.products,site:content.site,settings:content.settings});
+  collectAssetPaths({products:content.products,site:content.site,settings:content.settings},sourceOrigin,assets);
+  if(assets.size>2000)reject('BACKUP_TOO_LARGE','원본 이미지 경로가 2,000개를 초과했습니다.');
+  content.sourceAssets=[...assets].sort();
   return {content,files};
 }
-function rewriteMedia(value,mapping){
-  if(typeof value==='string')return value.replace(/\/api\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)(?![a-zA-Z0-9_.-])/g,url=>{if(!mapping.has(url))reject('MISSING_MEDIA_MAPPING','옮기지 못한 업로드 이미지 참조가 있습니다.');return mapping.get(url);});
-  if(Array.isArray(value))return value.map(item=>rewriteMedia(item,mapping));
-  if(object(value))return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,rewriteMedia(item,mapping)]));
+function localizeImages(value,sourceOrigin){
+  const escaped=sourceOrigin.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),host=new URL(sourceOrigin).host.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return value.replace(new RegExp(`(?:${escaped}|//${host})(?=/(?:api/media/|assets/))`,'g'),'');
+}
+function collectAssetPaths(value,sourceOrigin,assets){
+  if(typeof value==='string'){
+    const localized=localizeImages(value,sourceOrigin);
+    for(const match of localized.matchAll(/(?:^|[\s"'(=])\/?(assets\/[a-zA-Z0-9_./-]+\.(?:jpe?g|png|webp|svg|avif|gif))(?![a-zA-Z0-9_.-])/g)){
+      if(!assetPattern.test(match[1])||match[1].includes('..'))reject('UNSAFE_ASSET_PATH','원본 이미지 경로가 올바르지 않습니다.');
+      assets.add(match[1]);
+    }
+  }else if(Array.isArray(value))value.forEach(item=>collectAssetPaths(item,sourceOrigin,assets));
+  else if(object(value))Object.values(value).forEach(item=>collectAssetPaths(item,sourceOrigin,assets));
+}
+function rewriteMedia(value,mapping,sourceOrigin){
+  if(typeof value==='string'){
+    const localized=localizeImages(value,sourceOrigin);
+    if(/(?:https?:)?\/\/[^\s"'<>]+\/api\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)/.test(localized))reject('UNSUPPORTED_MEDIA_ORIGIN','다른 사이트의 업로드 이미지 주소는 자동 이전할 수 없습니다. 원본 관리자에서 이미지를 다시 등록해 주세요.');
+    return localized.replace(/\/api\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)(?![a-zA-Z0-9_.-])/g,url=>{if(!mapping.has(url))reject('MISSING_MEDIA_MAPPING','옮기지 못한 업로드 이미지 참조가 있습니다.');return mapping.get(url);});
+  }
+  if(Array.isArray(value))return value.map(item=>rewriteMedia(item,mapping,sourceOrigin));
+  if(object(value))return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,rewriteMedia(item,mapping,sourceOrigin)]));
   return value;
 }
 function cookieFrom(headers){return headers.getSetCookie?.().map(value=>value.split(';')[0]).join('; ')||headers.get('set-cookie')?.split(';')[0]||'';}
@@ -80,9 +101,11 @@ function checkProduct(actual,expected,publicView=false){
   for(const key of ['collection','badge'])if((actual[key]||'')!==(expected[key]||''))reject('TARGET_VALIDATION_FAILED','대상의 상품 컬렉션이나 배지가 원본과 다릅니다.');
   for(const key of ['materialTags','seasons','channels'])if(!isDeepStrictEqual(actual[key]||[],expected[key]||[]))reject('TARGET_VALIDATION_FAILED','대상의 소재·시즌·판매 채널 분류가 원본과 다릅니다.');
   if((actual.bestRank??null)!==(expected.bestRank??null))reject('TARGET_VALIDATION_FAILED','대상의 BEST 순위가 원본과 다릅니다.');
-  for(const key of ['gallery','detailImages']){const sources=list=>(list||[]).map(item=>typeof item==='string'?item:item.src);if(!isDeepStrictEqual(sources(actual[key]),sources(expected[key])))reject('TARGET_VALIDATION_FAILED','대상의 상품 이미지 목록이 원본과 다릅니다.');}
+  for(const key of ['gallery','detailImages']){const images=list=>(list||[]).map(item=>typeof item==='string'?{src:item,alt:''}:{src:item.src,alt:item.alt||'',...(item.width?{width:item.width}:{}),...(item.height?{height:item.height}:{})});if(!isDeepStrictEqual(images(actual[key]),images(expected[key])))reject('TARGET_VALIDATION_FAILED','대상의 상품 이미지 목록·설명·크기가 원본과 다릅니다.');}
   const variants=new Map((actual.variants||[]).map(item=>[item.id,item]));
-  for(const variant of expected.variants.filter(item=>!publicView||item.active!==false)){const saved=variants.get(variant.id);if(!saved||['id','name','price','stock','active','image'].some(key=>(saved[key]??null)!==(variant[key]??null)))reject('TARGET_VALIDATION_FAILED','대상에서 옵션 정보나 옵션 대표사진이 그대로 저장되지 않았습니다. 대상 API 버전을 확인해 주세요.');}
+  const expectedVariants=expected.variants.filter(item=>!publicView||item.active!==false);
+  if(!isDeepStrictEqual((actual.variants||[]).map(item=>item.id),expectedVariants.map(item=>item.id)))reject('TARGET_VALIDATION_FAILED','대상 상품의 옵션 개수나 표시 순서가 원본과 다릅니다.');
+  for(const variant of expectedVariants){const saved=variants.get(variant.id);if(!saved||['id','name','price','stock','active','image'].some(key=>(saved[key]??null)!==(variant[key]??null)))reject('TARGET_VALIDATION_FAILED','대상에서 옵션 정보나 옵션 대표사진이 그대로 저장되지 않았습니다. 대상 API 버전을 확인해 주세요.');}
 }
 function checkContent(actual,expected){
   if(!isDeepStrictEqual(actual?.site,expected.site))reject('TARGET_VALIDATION_FAILED','대상에 저장된 배너와 디자인 설정이 원본과 다릅니다.');
@@ -109,9 +132,17 @@ export async function migrateContent(options){
     const source=await login(sourceOrigin,options.sourceEmail,options.sourcePassword),target=await login(targetOrigin,options.targetEmail,options.targetPassword);
     phase='대상 상점 확인';const dashboard=await api(target,'/api/admin/dashboard');if(!Number.isInteger(dashboard.orderCount)||dashboard.orderCount!==0)reject('TARGET_HAS_ORDERS','주문이 있는 대상 상점에는 콘텐츠를 덮어쓸 수 없습니다. 주문이 없는 새 대상 상점을 준비해 주세요.');
     phase='원본 콘텐츠 백업';const exportResponse=await raw(source,'/api/admin/content-export');if(!exportResponse.headers.get('content-type')?.startsWith('application/zip'))reject('INVALID_BACKUP','원본 서버가 콘텐츠 ZIP을 반환하지 않았습니다.');const {content,files}=parseContentBackup(await bytesLimited(exportResponse,ZIP_LIMIT),sourceOrigin);
+    const identityMapping=new Map(content.media.map(media=>[media.url,media.url]));
+    rewriteMedia({products:content.products,site:content.site,settings:content.settings},identityMapping,sourceOrigin);
+    async function assertSourceUnchanged(){
+      phase='원본 변경 여부 확인';const latestProducts=(await api(source,'/api/admin/products')).products,latestContent=await api(source,'/api/admin/content');
+      if(!isDeepStrictEqual(latestProducts,content.products)||latestContent.revision!==content.contentRevision)reject('SOURCE_CHANGED','백업 이후 원본 상품·재고·설정이 변경되었습니다. 양쪽 편집과 주문을 중단하고 다시 이전해 주세요. 이미 대상에 반영된 자료가 있을 수 있습니다.');
+      try{checkContent(latestContent,content);}catch{reject('SOURCE_CHANGED','백업 이후 원본 배너·디자인이 변경되었습니다. 양쪽 편집을 중단하고 다시 이전해 주세요.');}
+    }
     phase='대상 상품 확인';const targetProducts=(await api(target,'/api/admin/products')).products,targetContent=await api(target,'/api/admin/content');if(!Array.isArray(targetProducts)||!Number.isInteger(targetContent.revision))reject('INVALID_TARGET','대상 서버의 관리자 API 형식이 다릅니다.');
     const existing=new Map(targetProducts.map(item=>[item.id,item])),variantOwners=new Map(targetProducts.flatMap(product=>(product.variants||[]).map(variant=>[variant.id,product.id])));
     for(const product of content.products)for(const variant of product.variants)if(variantOwners.has(variant.id)&&variantOwners.get(variant.id)!==product.id)reject('VARIANT_ID_CONFLICT','같은 옵션 코드가 대상의 다른 상품에서 사용되고 있습니다.');
+    for(const product of content.products){const ids=new Set(product.variants.map(variant=>variant.id));if(existing.get(product.id)?.variants?.some(variant=>!ids.has(variant.id)))reject('TARGET_VARIANT_CONFLICT','대상 상품에 원본에 없는 옵션이 있습니다. 옵션을 임의로 삭제하지 않습니다. 원본과 같은 초기 데이터의 새 대상 상점을 준비해 주세요.');}
     phase='Git 원본 이미지 확인';let assetBytes=0;
     for(let i=0;i<content.sourceAssets.length;i++){
       const path=content.sourceAssets[i],hashes=[];
@@ -119,22 +150,29 @@ export async function migrateContent(options){
       if(hashes[0]!==hashes[1])reject('ASSET_MISMATCH','대상의 assets/ 원본 이미지가 다릅니다. 같은 Git 소스와 assets/를 먼저 배포해 주세요.');
       report({phase:'assets',completed:i+1,total:content.sourceAssets.length});
     }
+    await assertSourceUnchanged();
     const summary={apply:options.apply===true,products:content.products.length,uploads:content.media.length,assetsVerified:content.sourceAssets.length,create:content.products.filter(item=>!existing.has(item.id)).length,update:content.products.filter(item=>existing.has(item.id)).length,retainedTargetExtras:targetProducts.filter(item=>!content.products.some(sourceProduct=>sourceProduct.id===item.id)).length};
     if(options.apply!==true)return {...summary,completed:false,message:'점검만 완료했습니다. --apply로 실행하면 업로드 이미지와 상품·디자인 설정을 자동 반영합니다.'};
     phase='적용 전 대상 주문 재확인';if((await api(target,'/api/admin/dashboard')).orderCount!==0)reject('TARGET_HAS_ORDERS','점검 중 대상에 주문이 생겼습니다. 이전을 중단했습니다.');
     const mapping=new Map();
     for(let i=0;i<content.media.length;i++){
       phase='업로드 이미지 이전';const media=content.media[i],extension=media.path.split('.').pop(),type={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[extension],form=new FormData();form.set('file',new Blob([files[media.path]],{type}),media.path.split('/').pop());
-      const uploaded=await api(target,'/api/admin/media',{method:'POST',body:form,upload:true});if(!mediaPattern.test(uploaded.url))reject('INVALID_UPLOAD_RESPONSE','대상 서버의 이미지 주소 형식이 다릅니다.');mapping.set(media.url,uploaded.url);report({phase:'media',completed:i+1,total:content.media.length});
+      const uploaded=await api(target,'/api/admin/media',{method:'POST',body:form,upload:true});if(!mediaPattern.test(uploaded.url))reject('INVALID_UPLOAD_RESPONSE','대상 서버의 이미지 주소 형식이 다릅니다.');
+      const storedResponse=await raw(target,uploaded.url,{anonymous:true});if(storedResponse.headers.get('content-type')?.split(';')[0]!==type)reject('MEDIA_VERIFICATION_FAILED','대상 업로드 이미지의 형식이 원본과 다릅니다.');
+      const storedBytes=await bytesLimited(storedResponse,5*1024*1024),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+      if(storedBytes.byteLength!==media.size||hash(storedBytes)!==hash(files[media.path]))reject('MEDIA_VERIFICATION_FAILED','대상에 저장된 업로드 이미지가 원본과 다릅니다. 상품·배너 링크를 변경하기 전에 이전을 중단했습니다.');
+      mapping.set(media.url,uploaded.url);report({phase:'media',completed:i+1,total:content.media.length});
     }
-    const movedProducts=content.products.map(product=>rewriteMedia(product,mapping));
+    await assertSourceUnchanged();
+    const movedProducts=content.products.map(product=>rewriteMedia(product,mapping,sourceOrigin));
     for(let i=0;i<movedProducts.length;i++){
       phase='상품 정보 이전';const product=movedProducts[i],current=existing.get(product.id);if(current)product.updatedAt=current.updatedAt;else delete product.updatedAt;
       const result=await api(target,current?`/api/admin/products/${encodeURIComponent(product.id)}`:'/api/admin/products',{method:current?'PUT':'POST',body:product});checkProduct(result.product,product);existing.set(product.id,result.product);report({phase:'products',completed:i+1,total:content.products.length});
     }
-    phase='배너와 디자인 설정 이전';const movedContent={site:rewriteMedia(content.site,mapping),settings:rewriteMedia(content.settings,mapping),revision:targetContent.revision};checkContent(await api(target,'/api/admin/content',{method:'PUT',body:movedContent}),movedContent);
+    phase='배너와 디자인 설정 이전';const movedContent={site:rewriteMedia(content.site,mapping,sourceOrigin),settings:rewriteMedia(content.settings,mapping,sourceOrigin),revision:targetContent.revision};checkContent(await api(target,'/api/admin/content',{method:'PUT',body:movedContent}),movedContent);
     phase='이전 결과 확인';const savedProducts=(await api(target,'/api/admin/products')).products,savedContent=await api(target,'/api/admin/content'),storefront=await api(target,'/api/storefront');checkContent(savedContent,movedContent);checkContent(storefront,movedContent);
     for(const product of movedProducts){checkProduct(savedProducts.find(item=>item.id===product.id),product);const publicProduct=storefront.products?.find(item=>item.id===product.id);if(product.status==='active')checkProduct(publicProduct,product,true);else if(publicProduct)reject('TARGET_VALIDATION_FAILED','숨김 상품이 대상 쇼핑몰에 노출되고 있습니다.');}
+    await assertSourceUnchanged();
     report({phase:'complete',completed:1,total:1});return {...summary,completed:true,message:'관리자 수정 콘텐츠를 자동 반영했습니다. 대상 사이트의 이미지·상품·배너·운영 정책을 확인해 주세요.'};
   }catch(error){if(error instanceof MigrationError)throw error;reject('MIGRATION_FAILED',`${phase} 단계에서 이전을 중단했습니다. 일부 적용되었을 수 있으므로 대상 화면을 확인하고 재실행해 주세요.`);}
   finally{for(const session of sessions){try{await fetcher(session.origin+'/api/auth/logout',{method:'POST',headers:{Origin:session.origin,'X-Luna-Request':'1','Content-Type':'application/json',Cookie:session.cookie},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});}catch{}}}

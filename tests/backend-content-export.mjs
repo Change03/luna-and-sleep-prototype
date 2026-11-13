@@ -77,3 +77,11 @@ test('미디어가 백업 도중 바뀌면 완성된 ZIP으로 오인하지 않�
   objects.get(`media/${image1}`).etag='different-version';
   await assert.rejects(response.arrayBuffer(),/CONTENT_MEDIA_CHANGED/);
 });
+
+test('원본 도메인이 포함된 정적 이미지도 백업의 원본 파일 목록에 기록한다',async t=>{
+  const {db,request,admin}=await fixture(t),row=db.sqlite.prepare("SELECT data FROM products WHERE id='export-product'").get(),data=JSON.parse(row.data);
+  data.detailHtml='<img src="https://shop.test/assets/fw26/mink/full-url.jpg"><img src="//shop.test/assets/fw26/mink/protocol-relative.jpg">';
+  db.sqlite.prepare("UPDATE products SET data=? WHERE id='export-product'").run(JSON.stringify(data));
+  const response=await request(admin),files=unzipSync(new Uint8Array(await response.arrayBuffer())),content=JSON.parse(strFromU8(files['content.json']));
+  assert.ok(content.sourceAssets.includes('assets/fw26/mink/full-url.jpg'));assert.ok(content.sourceAssets.includes('assets/fw26/mink/protocol-relative.jpg'));
+});

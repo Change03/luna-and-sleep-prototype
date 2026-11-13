@@ -40,12 +40,14 @@ async function* zipFiles(files,now){
   for(const entry of entries){const header=centralHeader(entry,time);yield header;offset+=header.length;}
   yield endRecord(entries.length,offset-centralOffset,centralOffset);
 }
-function collectReferences(value,media,assets){
+function collectReferences(value,media,assets,sourceOrigin){
   if(typeof value==='string'){
+    const escaped=sourceOrigin.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),host=new URL(sourceOrigin).host.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    value=value.replace(new RegExp(`(?:${escaped}|//${host})(?=/(?:api/media/|assets/))`,'g'),'');
     for(const match of value.matchAll(/\/api\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)(?![a-zA-Z0-9_.-])/g))media.add(match[0]);
     for(const match of value.matchAll(/(?:^|[\s"'(=])\/?(assets\/[a-zA-Z0-9_./-]+\.(?:jpe?g|png|webp|svg|avif|gif))(?![a-zA-Z0-9_.-])/g)){if(!match[1].includes('..'))assets.add(match[1]);}
-  }else if(Array.isArray(value)){for(const item of value)collectReferences(item,media,assets);}
-  else if(value&&typeof value==='object'){for(const item of Object.values(value))collectReferences(item,media,assets);}
+  }else if(Array.isArray(value)){for(const item of value)collectReferences(item,media,assets,sourceOrigin);}
+  else if(value&&typeof value==='object'){for(const item of Object.values(value))collectReferences(item,media,assets,sourceOrigin);}
 }
 export async function contentExport(request,env){
   const db=env.DB,now=Date.now();
@@ -54,7 +56,7 @@ export async function contentExport(request,env){
   const variantSize=await db.prepare('SELECT COALESCE(SUM(length(CAST(name AS BLOB))+length(id)+length(product_id)+160),0) bytes FROM variants').first();
   if(catalogSize.count>1000||Number(catalogSize.bytes)+Number(contentSize?.bytes||0)+Number(variantSize.bytes)>JSON_LIMIT)fail(413,'CONTENT_EXPORT_TOO_LARGE','콘텐츠 백업은 상품 1,000개·설정과 상품 정보 4MB까지 지원합니다.');
   const products=await getProducts(db,true),content=await getContent(db),media=new Set(),assets=new Set();
-  const data={products,site:content.site,settings:content.settings};collectReferences(data,media,assets);
+  const data={products,site:content.site,settings:content.settings};collectReferences(data,media,assets,new URL(request.url).origin);
   if(media.size>FILE_LIMIT)fail(413,'CONTENT_EXPORT_TOO_LARGE','한 번에 백업할 수 있는 업로드 이미지는 300개까지입니다.');
   if(media.size&&!env.BUCKET)fail(503,'CONTENT_MEDIA_UNAVAILABLE','이미지 저장소에 연결할 수 없어 백업을 만들지 못했습니다.');
   const mediaManifest=[],urls=[...media].sort();let totalMediaBytes=0;

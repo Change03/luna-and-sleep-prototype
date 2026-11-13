@@ -44,9 +44,11 @@ async function fixture(t){
     if(targetRequest&&parsed.pathname==='/api/admin/dashboard'&&flags.targetOrders)return Response.json({orderCount:1});
     if(targetRequest&&parsed.pathname==='/api/admin/products'&&options.method==='POST'&&flags.failCreateOnce){flags.failCreateOnce=false;return Response.json({error:{code:'SERVER_ERROR',message:'fixture failure'}},{status:500});}
     if(targetRequest&&parsed.pathname==='/api/admin/media'&&flags.throttleOnce){flags.throttleOnce=false;return Response.json({error:{code:'RATE_LIMIT',message:'fixture throttle'}},{status:429,headers:{'Retry-After':'1'}});}
+    if(targetRequest&&parsed.pathname.startsWith('/api/media/')&&flags.corruptUploadedImage)return new Response(new Uint8Array(12),{headers:{'Content-Type':parsed.pathname.endsWith('.png')?'image/png':'image/jpeg'}});
     const headers=new Headers(options.headers);headers.set('cf-connecting-ip',targetRequest?'192.0.2.2':'192.0.2.1');
     const response=await handleRequest(new Request(url,{...options,headers}),current.env);
     if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.oldVariantResponse){const data=await response.json();if(data.product)for(const variant of data.product.variants)delete variant.image;return Response.json(data,{status:response.status});}
+    if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.lostPhotoMetadata){const data=await response.json();if(data.product)data.product.gallery=data.product.gallery.map(image=>({src:image.src,alt:''}));return Response.json(data,{status:response.status});}
     return response;
   };
   const options={sourceOrigin,targetOrigin,sourceEmail:'source-admin@example.test',targetEmail:'target-admin@example.test',sourcePassword:password,targetPassword:password,fetchImpl,wait:async()=>{}};
@@ -105,4 +107,49 @@ test('ZIP 경로·크기·무결성·원본 주소가 다르면 가져오지 않
 test('구버전 대상 API가 옵션 대표사진을 누락하면 성공으로 보고하지 않는다',async t=>{
   const {options,flags}=await fixture(t);flags.oldVariantResponse=true;
   await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_VALIDATION_FAILED');
+});
+
+test('원본 도메인이 붙은 상세·대표·배너 이미지 주소를 새 서버 내부 주소로 바꾼다',async t=>{
+  const {source,target,options}=await fixture(t);
+  const row=source.db.sqlite.prepare("SELECT data FROM products WHERE id='migration-one'").get(),data=JSON.parse(row.data);
+  data.image=sourceOrigin+data.image;data.gallery[0]={...data.gallery[0],src:sourceOrigin+data.gallery[0].src,width:600,height:500};
+  data.detailHtml=data.detailHtml.replace('src="/api/media/',`src="${sourceOrigin}/api/media/`);
+  data.detailImages.push({src:`${sourceOrigin}/assets/new-transfer-only.webp`,alt:'원본 사진',width:800,height:1200});
+  source.db.sqlite.prepare("UPDATE products SET data=? WHERE id='migration-one'").run(JSON.stringify(data));
+  const content=await getContent(source.db);content.site.hero.slides[0].image=sourceOrigin+content.site.hero.slides[0].image;
+  source.db.sqlite.prepare("UPDATE settings SET value=? WHERE key='content'").run(JSON.stringify({site:content.site,settings:content.settings}));
+  const result=await migrateContent({...options,apply:true});assert.equal(result.completed,true);
+  const saved=(await getProducts(target.db,true)).find(product=>product.id==='migration-one');
+  assert.doesNotMatch(JSON.stringify(saved),/source-shop\.test/);assert.equal(saved.gallery[0].width,600);assert.equal(saved.gallery[0].height,500);assert.equal(saved.gallery[0].alt,'대표사진');
+  assert.deepEqual(saved.detailImages[1],{src:'/assets/new-transfer-only.webp',alt:'원본 사진',width:800,height:1200});
+  assert.equal((await getContent(target.db)).site.hero.slides[0].image,saved.image);
+});
+
+test('업로드 후 다시 읽은 사진이 원본과 다르면 상품 링크를 바꾸기 전에 중단한다',async t=>{
+  const {target,options,flags}=await fixture(t);flags.corruptUploadedImage=true;
+  await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='MEDIA_VERIFICATION_FAILED');
+  assert.equal((await getProducts(target.db,true))[0].name,'기존 상품명');assert.equal(target.objects.size,1);
+});
+
+test('사진 설명이나 크기가 대상에서 유실되면 이전 성공으로 보고하지 않는다',async t=>{
+  const {options,flags}=await fixture(t);flags.lostPhotoMetadata=true;
+  await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_VALIDATION_FAILED');
+});
+
+test('원본 상품이 점검 중 바뀌면 대상에 쓰기 전에 중단한다',async t=>{
+  const {source,target,options}=await fixture(t);let changed=false;
+  await assert.rejects(migrateContent({...options,apply:true,onProgress(step){if(step.phase==='assets'&&!changed){changed=true;source.db.sqlite.prepare("UPDATE products SET updated_at=updated_at+1 WHERE id='migration-one'").run();}}}),error=>error.code==='SOURCE_CHANGED');
+  assert.equal(target.objects.size,0);assert.equal((await getProducts(target.db,true))[0].name,'기존 상품명');
+});
+
+test('이전 도중 원본 배너가 바뀌면 부분 반영을 완료로 보고하지 않는다',async t=>{
+  const {source,options}=await fixture(t);let changed=false;
+  await assert.rejects(migrateContent({...options,apply:true,onProgress(step){if(step.phase==='products'&&!changed){changed=true;source.db.sqlite.prepare("UPDATE settings SET revision=revision+1 WHERE key='content'").run();}}}),error=>error.code==='SOURCE_CHANGED');
+});
+
+test('대상에만 있는 옵션을 덮어쓰거나 무시하지 않고 적용 전에 확인한다',async t=>{
+  const {target,options}=await fixture(t);
+  target.db.sqlite.prepare("INSERT INTO variants(id,product_id,name,price,stock,active,sort_order) VALUES ('target-extra','migration-one','대상 전용 옵션',1000,1,1,1)").run();
+  await assert.rejects(migrateContent({...options,apply:true}),error=>error.code==='TARGET_VARIANT_CONFLICT');
+  assert.equal(target.objects.size,0);assert.equal((await getProducts(target.db,true))[0].name,'기존 상품명');
 });
