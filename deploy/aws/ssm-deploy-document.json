@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Deploy a verified Luna and Sleep image without replacing its database or media.",
+  "parameters": {
+    "Revision": {
+      "type": "String",
+      "description": "Exact tested Git commit",
+      "allowedPattern": "^[a-f0-9]{40}$",
+      "interpolationType": "ENV_VAR"
+    },
+    "ImageDigest": {
+      "type": "String",
+      "description": "Immutable ECR digest",
+      "allowedPattern": "^sha256:[a-f0-9]{64}$",
+      "interpolationType": "ENV_VAR"
+    }
+  },
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deployVerifiedImage",
+      "precondition": {
+        "StringEquals": [
+          "platformType",
+          "Linux"
+        ]
+      },
+      "inputs": {
+        "timeoutSeconds": "1200",
+        "runCommand": [
+          "set -eu",
+          ": \"${SSM_Revision:?SSM Agent 3.3.2746.0 or later is required}\"",
+          ": \"${SSM_ImageDigest:?SSM Agent 3.3.2746.0 or later is required}\"",
+          "exec /usr/local/sbin/luna-deploy \"$SSM_Revision\" \"$SSM_ImageDigest\""
+        ]
+      }
+    }
+  ]
+}
