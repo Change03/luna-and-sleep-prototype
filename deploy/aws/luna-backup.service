@@ -8,4 +8,3 @@ Type=oneshot
 WorkingDirectory=/opt/luna-and-sleep/deploy/aws
 ExecStart=/usr/bin/docker compose exec -T app node tools/aws-backup.mjs
 TimeoutStartSec=1800
-
