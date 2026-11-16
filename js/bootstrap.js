@@ -1,9 +1,10 @@
 (async () => {
   "use strict";
+  const assetVersion = new URL(document.currentScript?.src || location.href).searchParams.get("v");
   const state = window.LUNA_COMMERCE = { online: false, user: null, settings: { paymentMode: "test", shippingFee: 0, freeShippingThreshold: 0 } };
   const load = (src) => new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = src;
+    script.src = assetVersion ? `${src}?v=${encodeURIComponent(assetVersion)}` : src;
     script.onload = resolve;
     script.onerror = () => reject(new Error("화면 파일을 불러오지 못했습니다."));
     document.head.append(script);

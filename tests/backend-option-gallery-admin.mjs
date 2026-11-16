@@ -92,7 +92,7 @@ function harness() {
     },
   };
   const replacement = `
-    window.testAdmin = {state, readProductForm, editVariantPhoto, upload, readDetailFile, uploadDetailImages, normalizeVariantPhotoUrl, closeDialog, openProduct};
+    window.testAdmin = {state, readProductForm, editVariantPhoto, upload, readDetailFile, uploadDetailImages, normalizeVariantPhotoUrl, closeDialog, openProduct, variantPreviewImage, variantPhotoSummary, variantImageControls};
     renderProductDialog = () => {};
     showPage = async () => {};
     toast = message => window.notices.push(message);
@@ -113,6 +113,19 @@ function harness() {
   const submit = () => events.submit({ target: form, preventDefault: () => {} });
   return { api, state, dialog, form, events, dialogEvents, submitButton, photoAction, fileInput, submit };
 }
+
+test('옵션 메인사진이 없을 때 관리자 미리보기는 첫 서브사진을 쓰고 공통사진과 구분한다', () => {
+  const h = harness(), product = productFixture();
+  const variant = { ...product.variants[0], image: null, gallery: [{ src: 'assets/navy-detail.jpg', alt: '네이비 상세' }] };
+  assert.equal(h.api.variantPreviewImage(product, variant), 'assets/navy-detail.jpg');
+  assert.match(h.api.variantPhotoSummary(variant), /공통사진은 섞이지/);
+  const markup = h.api.variantImageControls(product, variant, 0);
+  assert.match(markup, /data-variant-preview="0" src="assets\/navy-detail.jpg"/);
+  assert.match(markup, /메인사진 \(대표사진\)/);
+  assert.match(markup, /서브사진 \(추가사진\)/);
+  assert.equal(h.api.variantPreviewImage(product, { ...variant, image: 'assets/navy.jpg' }), 'assets/navy.jpg');
+  assert.equal(h.api.variantPreviewImage(product, { ...variant, gallery: [] }), product.image);
+});
 
 test('관리자 사진 업로드·주소 추가·설명·정렬·삭제 후 저장 요청에 사진과 기존 상품 값이 보존된다', async () => {
   const h = harness();

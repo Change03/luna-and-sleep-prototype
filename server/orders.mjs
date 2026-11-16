@@ -1,5 +1,5 @@
 import { fail, text, integer, slug, digest } from './security.mjs';
-import { getContent, auditStatement } from './catalog.mjs';
+import { getContent, auditStatement, variantDisplayImage } from './catalog.mjs';
 
 export function validateItems(value) {
   if (!Array.isArray(value) || value.length > 30) fail(400,'INVALID_CART','장바구니는 최대 30개 옵션까지 가능합니다.');
@@ -42,7 +42,7 @@ export async function createOrder(db,user,input) {
     if (!row || row.status!=='active' || !row.active || row.price===null) fail(409,'UNAVAILABLE','판매 준비 중인 상품이 포함되어 있습니다.');
     if (row.stock<item.quantity) fail(409,'OUT_OF_STOCK','상품 재고가 부족합니다. 수량을 확인해 주세요.');
     subtotal += row.price*item.quantity; const product=JSON.parse(row.data);
-    resolved.push({...item,unitPrice:row.price,name:product.name,variantName:row.name,image:row.image || product.image});
+    resolved.push({...item,unitPrice:row.price,name:product.name,variantName:row.name,image:variantDisplayImage(product,row)});
   }
   if (!Number.isSafeInteger(subtotal) || subtotal>100000000) fail(400,'TOTAL_LIMIT','주문 금액이 허용 범위를 넘었습니다.');
   const {settings}=await getContent(db); const shippingFee=settings.freeShippingThreshold>0&&subtotal>=settings.freeShippingThreshold?0:settings.shippingFee;

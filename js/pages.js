@@ -132,10 +132,10 @@
     const custom = !!variant?.image || extra.length > 0;
     const label = custom ? `${product.name} · ${variant.name}` : product.name;
     const seen = new Set();
-    return [
-      { src: custom ? variant.image || product.image : product.image, alt: label },
-      ...(custom ? extra : Array.isArray(product.gallery) ? product.gallery : []),
-    ].map(photo => typeof photo === "string" ? { src: photo, alt: "" } : photo).filter(photo => {
+    const photos = custom
+      ? [...(variant.image ? [{ src: variant.image, alt: label }] : []), ...extra]
+      : [{ src: product.image, alt: label }, ...(Array.isArray(product.gallery) ? product.gallery : [])];
+    return photos.map(photo => typeof photo === "string" ? { src: photo, alt: "" } : photo).filter(photo => {
       if (!photo || typeof photo.src !== "string" || !photo.src) return false;
       const key = new URL(photo.src, location.href).href;
       if (seen.has(key)) return false;
