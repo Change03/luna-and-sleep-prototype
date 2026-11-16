@@ -50,6 +50,31 @@ test('옵션을 선택하면 해당 대표·추가 사진만 구성하고 공통
   assert.deepEqual(Array.from(photos(product, duplicated), value => value.src), ['/navy.jpg', '/navy-detail.jpg']);
 });
 
+test('대표 사진이 자동이면 첫 추가 사진을 상세·장바구니에 표시하고 공통 사진과 섞지 않는다', async () => {
+  const variant = { ...navy, image: null, gallery: [{ src: '/navy-full.jpg', alt: '네이비 전체샷' }, ...navy.gallery] };
+  const item = { ...product, variants: [variant] };
+  const line = { productId: item.id, variantId: variant.id, quantity: 1 };
+  const context = vm.createContext({ byId: new Map([[item.id, item]]) });
+  vm.runInContext(commerce.slice(commerce.indexOf('  function resolveLine('), commerce.indexOf('  function amounts(')), context);
+  const { gallery, pending, photo, thumbnails, photos } = galleryFixture();
+  const selected = gallery.setVariant(variant);
+  assert.equal(pending[0].src, '/navy-full.jpg');
+  assert.doesNotMatch(thumbnails.html, /base/);
+  pending[0].resolve(); await selected;
+  assert.equal(photo.src, '/navy-full.jpg'); assert.equal(photo.alt, '네이비 전체샷');
+  assert.equal(context.resolveLine(line).image, '/navy-full.jpg');
+  assert.equal(variant.image, null);
+  variant.gallery.reverse();
+  assert.equal(context.resolveLine(line).image, '/navy-detail.jpg');
+  assert.equal(photos(item, variant)[0].src, '/navy-detail.jpg');
+  variant.image = '/navy-main.jpg';
+  assert.equal(context.resolveLine(line).image, '/navy-main.jpg');
+  assert.equal(photos(item, variant)[0].src, '/navy-main.jpg');
+  variant.image = null; variant.gallery = [];
+  assert.equal(context.resolveLine(line).image, '/base.jpg');
+  assert.deepEqual(Array.from(photos(item, variant), value => value.src), ['/base.jpg', '/base-detail.jpg']);
+});
+
 test('옵션의 상세컷 썸네일 선택과 공통 갤러리 복귀가 사진과 접근성 상태를 함께 바꾼다', async () => {
   const { gallery, pending, photo, thumbnails } = galleryFixture();
   const selected = gallery.setVariant(navy);

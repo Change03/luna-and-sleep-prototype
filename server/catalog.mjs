@@ -26,6 +26,12 @@ export async function seedCatalog(db) {
   await db.prepare("INSERT OR IGNORE INTO settings (key,value,revision) VALUES ('content',?,1)").bind(JSON.stringify({site:seed.site,settings:defaultSettings})).run();
   return created;
 }
+export function variantDisplayImage(product, variant) {
+  const galleries = product.variantGalleries || {};
+  const gallery = Array.isArray(variant?.gallery) ? variant.gallery : Object.hasOwn(galleries,variant?.id) && Array.isArray(galleries[variant.id]) ? galleries[variant.id] : [];
+  const firstPhoto = gallery[0];
+  return variant?.image || (typeof firstPhoto === 'string' ? firstPhoto : firstPhoto?.src) || product.image;
+}
 function hydrate(row, rows) {
   const data = JSON.parse(row.data);
   const galleries = data.variantGalleries || {};

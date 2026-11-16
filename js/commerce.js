@@ -93,7 +93,9 @@
     const product = byId.get(line.productId);
     const variant = product?.variants?.find((entry) => entry.id === line.variantId);
     const available = !!(product && variant && variant.active !== false && product.status !== "draft" && Number.isFinite(variant.price) && variant.price > 0 && variant.stock >= line.quantity);
-    return { ...line, product, variant, available, price: variant?.price ?? null, image: variant?.image || product?.image };
+    const firstPhoto = variant?.gallery?.[0];
+    const image = variant?.image || (typeof firstPhoto === "string" ? firstPhoto : firstPhoto?.src) || product?.image;
+    return { ...line, product, variant, available, price: variant?.price ?? null, image };
   }
   function amounts(items) {
     const lines = items.map(resolveLine);

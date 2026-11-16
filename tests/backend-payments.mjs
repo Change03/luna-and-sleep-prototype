@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile,readdir} from 'node:fs/promises';
 import {paymentConfiguration,preparePayment,confirmPayment,cancelPayment,reconcilePayment,handlePaymentWebhook,reconcilePendingPayments} from '../server/payments.mjs';
-import {getOrder,changeOrder} from '../server/orders.mjs';
-import {seedCatalog} from '../server/catalog.mjs';
+import {getOrder,changeOrder,createOrder} from '../server/orders.mjs';
+import {seedCatalog,getProduct} from '../server/catalog.mjs';
 import {handleRequest} from '../server/api.mjs';
 import {digest} from '../server/security.mjs';
 
@@ -260,13 +260,31 @@ test('기존 주문·상세·외래 키를 유지한 채 결제 상태 제약을
 });
 
 
-test('PG 주문서에도 선택한 옵션 사진을 보관한다',async()=>{
+test('새 주문·PG 주문은 대표·첫 추가·공통 사진 순으로 기록하고 기존 주문 사진은 보존한다',async()=>{
   const {db,env}=await fixture();
   const image='assets/fw26/dual/gallery-01.jpg';
   db.sqlite.prepare('UPDATE variants SET image=? WHERE id=?').run(image,'mink-default');
   const prepared=await preparePayment(env,user,input('option-image-payment'));
   assert.equal(prepared.order.items[0].image,image);
   db.sqlite.prepare('UPDATE variants SET image=NULL WHERE id=?').run('mink-default');
+  const product=JSON.parse(db.sqlite.prepare('SELECT data FROM products WHERE id=?').get('mink').data);
+  const first='assets/fw26/dual/gallery-02.jpg',second='assets/fw26/dual/gallery-03.jpg';
+  product.variantGalleries={'mink-default':[{src:first,alt:'옵션 전체샷'},{src:second,alt:'옵션 상세컷'}]};
+  const saveGallery=()=>db.sqlite.prepare('UPDATE products SET data=? WHERE id=?').run(JSON.stringify(product),'mink');
+  saveGallery();
+  assert.equal((await getProduct(db,'mink')).variants[0].image,null);
+  const galleryPayment=await preparePayment(env,user,input('option-gallery-payment'));
+  const galleryOrder=await createOrder(db,user,{...input('option-gallery-order'),acceptTest:true});
+  assert.equal(galleryPayment.order.items[0].image,first);assert.equal(galleryOrder.items[0].image,first);
+  product.variantGalleries['mink-default'].reverse();saveGallery();
+  const reordered=await preparePayment(env,user,input('option-gallery-reordered'));
+  assert.equal(reordered.order.items[0].image,second);
+  product.variantGalleries['mink-default']=[];saveGallery();
+  const commonOrder=await createOrder(db,user,{...input('option-common-order'),acceptTest:true});
+  assert.equal(commonOrder.items[0].image,product.image);
   assert.equal((await getOrder(db,prepared.order.id,user)).items[0].image,image);
+  assert.equal((await getOrder(db,galleryPayment.order.id,user)).items[0].image,first);
+  assert.equal((await getOrder(db,galleryOrder.id,user)).items[0].image,first);
+  assert.equal((await getOrder(db,reordered.order.id,user)).items[0].image,second);
   db.sqlite.close();
 });
