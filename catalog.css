@@ -69,12 +69,31 @@
 .product-page-photo {
   aspect-ratio: 1;
   overflow: hidden;
+  position: relative;
 }
 
 .product-page-photo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.product-gallery [hidden] {
+  display: none;
+}
+
+.product-photo-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 28px;
+  color: var(--muted);
+  background: var(--paper, #faf9f6);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
 .product-detail-gallery {
@@ -110,6 +129,10 @@
 .product-thumbnails button[aria-pressed="true"] {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
+}
+.product-thumbnails button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 .product-thumbnails img {
   width: 100%;
