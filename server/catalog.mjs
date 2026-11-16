@@ -27,14 +27,16 @@ export async function seedCatalog(db) {
   return created;
 }
 function hydrate(row, rows) {
-  const variants = rows.map(v => ({id:v.id,name:v.name,price:v.price,stock:v.stock,active:!!v.active,image:v.image || null}));
+  const data = JSON.parse(row.data);
+  const galleries = data.variantGalleries || {};
+  const variants = rows.map(v => ({id:v.id,name:v.name,price:v.price,stock:v.stock,active:!!v.active,image:v.image || null,gallery:Object.hasOwn(galleries,v.id)&&Array.isArray(galleries[v.id])?galleries[v.id]:[]}));
   const available = variants.filter(v => v.active && v.price !== null);
-  const data = JSON.parse(row.data); delete data._writeToken;
+  delete data._writeToken; delete data.variantGalleries;
   return {...data,id:row.id,status:row.status,price:available.length ? Math.min(...available.map(v=>v.price)) : null,variants,updatedAt:row.updated_at};
 }
 export async function getProducts(db, admin = false) {
   const rows = (await db.prepare(`SELECT * FROM products ${admin ? '' : "WHERE status='active'"} ORDER BY created_at,id`).all()).results;
-  if (!rows.length && !(await db.prepare('SELECT id FROM products LIMIT 1').first())) return admin ? [] : seed.products.map(p=>({...p,price:null,status:'active',variants:[{id:`${p.id}-default`,name:'기본 구성',price:null,stock:0,active:true}]}));
+  if (!rows.length && !(await db.prepare('SELECT id FROM products LIMIT 1').first())) return admin ? [] : seed.products.map(p=>({...p,price:null,status:'active',variants:[{id:`${p.id}-default`,name:'기본 구성',price:null,stock:0,active:true,gallery:[]}]}));
   const variants = (await db.prepare('SELECT * FROM variants ORDER BY sort_order,id').all()).results;
   return rows.map(row=>hydrate(row,variants.filter(v=>v.product_id===row.id && (admin || v.active))));
 }
@@ -49,7 +51,11 @@ export function auditStatement(db, user, action, target) {
 function cleanImageList(list, fallback, limit) {
   if (list === undefined) return fallback;
   if (!Array.isArray(list) || list.length > limit) fail(400,'INVALID_INPUT','사진 개수를 확인해 주세요.');
-  return list.map(image => typeof image === 'string' ? {src:safeImage(image),alt:''} : {src:safeImage(image.src),alt:text(image.alt || '', '사진 설명',250,0),...(image.width ? {width:integer(image.width,'사진 너비',1,40000)} : {}),...(image.height ? {height:integer(image.height,'사진 높이',1,60000)} : {})});
+  return list.map(image => {
+    if (typeof image === 'string') return {src:safeImage(image),alt:''};
+    if (!image || typeof image !== 'object' || Array.isArray(image)) fail(400,'INVALID_INPUT','사진 정보를 확인해 주세요.');
+    return {src:safeImage(image.src),alt:text(image.alt || '', '사진 설명',250,0),...(image.width ? {width:integer(image.width,'사진 너비',1,40000)} : {}),...(image.height ? {height:integer(image.height,'사진 높이',1,60000)} : {})};
+  });
 }
 function enumList(value, fallback, allowed, label) {
   if (value === undefined) return fallback;
@@ -79,13 +85,21 @@ export async function saveProduct(db, user, input, id, create) {
   }
   if (!Array.isArray(input.variants) || input.variants.length < 1 || input.variants.length > 100) fail(400,'INVALID_INPUT','상품 옵션을 1~100개 입력해 주세요.');
   const variantIds = new Set(); const prepared = [];
+  const galleries = Object.assign(Object.create(null),old.variantGalleries || {});
   for (let index = 0; index < input.variants.length; index++) {
-    const item = input.variants[index]; const variantId = slug(item.id || `${productId}-${crypto.randomUUID()}`,'옵션 ID');
+    const item = input.variants[index];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(400,'INVALID_INPUT','상품 옵션 정보를 확인해 주세요.');
+    const variantId = slug(item.id || `${productId}-${crypto.randomUUID()}`,'옵션 ID');
     if (variantIds.has(variantId)) fail(400,'INVALID_INPUT','중복 옵션 ID가 있습니다.'); variantIds.add(variantId);
     const owner = await db.prepare('SELECT product_id,image FROM variants WHERE id=?').bind(variantId).first();
     if (owner && owner.product_id !== productId) fail(409,'DUPLICATE','다른 상품의 옵션 ID입니다.');
+    const gallery = cleanImageList(item.gallery,Object.hasOwn(galleries,variantId)?galleries[variantId]:[],9);
+    if (gallery.length) galleries[variantId] = gallery;
+    else delete galleries[variantId];
     prepared.push({id:variantId,name:text(item.name,'옵션명',150),price:item.price === null || item.price === '' ? null : integer(item.price,'판매가',1,10000000),stock:integer(item.stock,'재고',0,1000000),active:item.active !== false,image:item.image === undefined ? (owner?.image || null) : item.image === null || item.image === '' ? null : safeImage(item.image),index});
   }
+  if (Object.keys(galleries).length) data.variantGalleries = galleries;
+  else delete data.variantGalleries;
   data._writeToken = crypto.randomUUID();
   const now = Math.max(Date.now(), (previous?.updated_at || 0)+1); const write = previous ? db.prepare('UPDATE products SET data=?,status=?,updated_at=? WHERE id=? AND updated_at=?').bind(JSON.stringify(data),input.status,now,productId,input.updatedAt) : db.prepare('INSERT INTO products (id,data,status,created_at,updated_at) VALUES (?,?,?,?,?)').bind(productId,JSON.stringify(data),input.status,now,now);
   const statements = [write,db.prepare("UPDATE variants SET active=0 WHERE product_id=? AND EXISTS(SELECT 1 FROM products WHERE id=? AND json_extract(data,'$._writeToken')=?)").bind(productId,productId,data._writeToken)];
