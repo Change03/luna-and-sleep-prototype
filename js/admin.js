@@ -2,7 +2,7 @@
   "use strict";
   const root = document.querySelector("#admin-root");
   const dialog = document.querySelector("#editor-dialog");
-  const state = { user: null, page: "dashboard", products: [], orders: [], inquiries: [], content: null, dirty: false, modalDirty: false, editProduct: null, editOrder: null, search: "", productFilter: "all", orderFilter: "all", viewVersion: 0, payment: null, detailAssets: {}, detailFiles: [], detailPreview: null, detailMode: "images", detailBusy: false, batchNotice: "", batchBusy: false, backupBusy: false, backupMessage: "", backupError: false };
+  const state = { user: null, page: "dashboard", products: [], orders: [], inquiries: [], content: null, dirty: false, modalDirty: false, editProduct: null, editOrder: null, search: "", productFilter: "all", orderFilter: "all", viewVersion: 0, payment: null, detailAssets: {}, detailFiles: [], detailPreview: null, detailMode: "images", detailBusy: false, productSaving: false, batchNotice: "", batchBusy: false, backupBusy: false, backupMessage: "", backupError: false };
   const categories = { bedding: "이불·침구", blanket: "담요", sofa: "소파패드", rug: "카페트·매트", pad: "침대패드", pillow: "베개·베개커버", mattress: "매트리스", lifestyle: "생활소품", cooling: "여름 냉감", winter: "겨울 극세사" };
   const sections = { hero: "메인 배너", season: "가을·겨울 추천", category: "품목별·소재별", series: "시리즈 추천", winter: "겨울 극세사", story: "브랜드 스토리" };
   const orderNames = { awaiting_payment: "결제 대기", paid: "결제 완료", payment_review: "결제 확인 필요", cancellation_pending: "환불 확인 중", test_paid: "테스트 주문 완료", shipped: "배송 중", delivered: "배송 완료", cancelled: "취소 완료" };
@@ -82,14 +82,58 @@
   }
   function renderOrders() { document.querySelector("#admin-main").innerHTML = pageHead("주문·배송", "최근 200건의 주문을 확인하고 배송 상태를 관리하세요.", '<button class="btn" data-action="reconcile-payments">대기 결제 일괄 확인</button><button class="btn" data-action="refresh">새로고침</button>') + `${state.batchNotice ? `<div class="notice" role="status">${esc(state.batchNotice)}</div>` : ""}<div class="notice">결제 구분을 확인한 뒤 처리해 주세요. 실결제 주문의 취소는 PG 전액 환불로 연결돼요. 결제 확인이 필요한 주문은 상태를 다시 확인하고 배송하세요.</div><div class="toolbar"><input class="search" data-search="orders" aria-label="주문번호 또는 수령인 검색" placeholder="주문번호 또는 수령인 검색"><select data-filter="orders" aria-label="주문 상태"><option value="all">전체 상태</option>${Object.entries(orderNames).map(([value, label]) => `<option value="${value}" ${state.orderFilter === value ? "selected" : ""}>${label}</option>`).join("")}</select></div><div id="orders-table"></div>`; orderRows(); }
   function orderRows() { document.querySelector("#orders-table").innerHTML = orderTable(state.orders.filter((order) => `${order.number} ${order.shipping?.name}`.toLowerCase().includes(state.search.toLowerCase()) && (state.orderFilter === "all" || order.status === state.orderFilter))); }
-  function openProduct(id) { const product = state.products.find((item) => item.id === id); state.editProduct = product ? clone(product) : { id: "", name: "", category: "bedding", categories: ["bedding"], brand: "루나앤슬립", description: "", image: "", gallery: [], detailImages: [], price: null, status: "draft", variants: [{ id: "", name: "기본 구성", price: null, stock: 0, active: true }] }; state.productExists = !!product; state.modalDirty = false; state.detailAssets = {}; state.detailFiles = []; state.detailPreview = null; state.detailMode = product?.detailHtml ? "html" : "images"; state.detailBusy = false; renderProductDialog(); if (!dialog.open) dialog.showModal(); }
+  function openProduct(id) { if (state.detailBusy || state.productSaving) { toast("파일 처리와 상품 저장이 끝난 뒤 다른 상품을 열어 주세요.", true); return; } const product = state.products.find((item) => item.id === id); state.editProduct = product ? clone(product) : { id: "", name: "", category: "bedding", categories: ["bedding"], brand: "루나앤슬립", description: "", image: "", gallery: [], detailImages: [], price: null, status: "draft", variants: [{ id: "", name: "기본 구성", price: null, stock: 0, active: true }] }; state.editProduct.variants.forEach((variant) => { variant.gallery = Array.isArray(variant.gallery) ? variant.gallery.map((photo) => typeof photo === "string" ? { src: photo, alt: "" } : photo) : []; }); state.productExists = !!product; state.modalDirty = false; state.detailAssets = {}; state.detailFiles = []; state.detailPreview = null; state.detailMode = product?.detailHtml ? "html" : "images"; state.detailBusy = false; renderProductDialog(); if (!dialog.open) dialog.showModal(); }
   function imageRows(images, type) { return `<div class="image-list">${images.map((image, index) => `<div class="image-row"><img src="${esc(safeImage(image.src))}" alt=""><input data-image-list="${type}" data-index="${index}" value="${esc(image.src)}" aria-label="${type === "gallery" ? "추가 사진" : "상세 이미지"} ${index + 1} 경로"><button type="button" class="btn small" data-remove-image="${type}" data-index="${index}" aria-label="이미지 ${index + 1} 삭제">삭제</button></div>`).join("")}</div><div class="image-upload" style="margin-top:10px"><label class="field">${type === "gallery" ? "추가 사진" : "상세 이미지"} 업로드<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${type}" multiple><small>JPG·PNG·WebP, 각 5MB 이하 · 업로드 순서로 추가</small></label></div>`; }
   function variantImageControls(product, variant, index) {
     const photos = [{ src: "", label: "상품 대표사진 사용 (자동)" }];
     if (product.image) photos.push({ src: product.image, label: "현재 상품 대표사진으로 고정" });
     for (const [photoIndex, photo] of (product.gallery || []).entries()) if (photo.src && !photos.some((item) => item.src === photo.src)) photos.push({ src: photo.src, label: `추가 상품 사진 ${photoIndex + 1}` });
     if (variant.image && !photos.some((item) => item.src === variant.image)) photos.push({ src: variant.image, label: "직접 올린 옵션 사진" });
-    return `<div class="variant-photo"><img data-variant-preview="${index}" src="${esc(safeImage(variant.image || product.image))}" data-base-image="${esc(safeImage(product.image))}" alt="옵션 ${index + 1} 대표사진 미리보기"><div class="variant-photo-controls"><label class="field">옵션 대표사진<select name="variant-image-${index}" data-variant-image-choice="${index}" aria-label="옵션 ${index + 1} 대표사진">${photos.map((photo) => `<option value="${esc(photo.src)}" ${(variant.image || "") === photo.src ? "selected" : ""}>${esc(photo.label)}</option>`).join("")}</select></label><label class="field">다른 사진 올리기<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="variant" data-variant-upload="${index}" aria-label="옵션 ${index + 1} 사진 업로드"><small>JPG·PNG·WebP, 5MB 이하. 상품을 저장하면 반영돼요.</small></label><p class="variant-photo-status help" role="status">${variant.image ? "이 옵션을 선택하면 위 사진을 보여줘요." : "별도 사진 없이 상품 대표사진을 사용해요."}</p></div></div>`;
+    return `<div class="variant-photo"><img data-variant-preview="${index}" src="${esc(safeImage(variant.image || product.image))}" data-base-image="${esc(safeImage(product.image))}" alt="옵션 ${index + 1} 대표사진 미리보기"><div class="variant-photo-controls"><label class="field">옵션 대표사진<select name="variant-image-${index}" data-variant-image-choice="${index}" aria-label="옵션 ${index + 1} 대표사진">${photos.map((photo) => `<option value="${esc(photo.src)}" ${(variant.image || "") === photo.src ? "selected" : ""}>${esc(photo.label)}</option>`).join("")}</select></label><label class="field">다른 사진 올리기<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="variant" data-variant-upload="${index}" aria-label="옵션 ${index + 1} 대표사진 업로드"><small>JPG·PNG·WebP, 5MB 이하. 상품을 저장하면 반영돼요.</small></label><p class="variant-photo-status help" role="status">${variantPhotoSummary(variant)}</p></div>${variantGalleryControls(variant, index)}</div>`;
+  }
+  function variantPhotoSummary(variant) {
+    return variant.image || variant.gallery?.length ? "이 옵션을 선택하면 대표사진과 아래 추가사진만 보여줘요." : "옵션 사진을 등록하지 않으면 상품 공통 사진을 보여줘요.";
+  }
+  function variantGalleryControls(variant, index) {
+    const gallery = variant.gallery || [], label = esc(variant.name || `옵션 ${index + 1}`);
+    return `<section class="variant-gallery" aria-label="${label} 추가사진"><div class="variant-gallery-heading"><strong>옵션 추가사진</strong><span>${gallery.length} / 9장</span></div><p class="help">전체샷·소재 상세컷 등을 등록하세요. 대표사진 다음에 아래 순서로 보여줘요.</p>${gallery.length ? `<ol class="variant-gallery-list">${gallery.map((photo, photoIndex) => `<li class="variant-gallery-item"><div class="variant-gallery-preview"><img data-variant-extra-preview src="${esc(safeImage(photo.src))}" alt="${esc(photo.alt || `${variant.name || "옵션"} 추가사진 ${photoIndex + 1}`)}" loading="lazy"><span>${photoIndex + 1}</span></div><label class="field">사진 설명<input name="variant-gallery-alt-${index}-${photoIndex}" value="${esc(photo.alt || "")}" maxlength="250" placeholder="예: 네이비 소재 상세컷" aria-label="${label} 추가사진 ${photoIndex + 1} 설명"></label><div class="variant-gallery-actions"><button type="button" class="btn small" data-variant-photo-action="move" data-variant-index="${index}" data-photo-index="${photoIndex}" data-direction="-1" aria-label="${label} 추가사진 ${photoIndex + 1} 앞으로 이동" ${photoIndex === 0 ? "disabled" : ""}>←</button><button type="button" class="btn small" data-variant-photo-action="move" data-variant-index="${index}" data-photo-index="${photoIndex}" data-direction="1" aria-label="${label} 추가사진 ${photoIndex + 1} 뒤로 이동" ${photoIndex === gallery.length - 1 ? "disabled" : ""}>→</button><button type="button" class="btn subtle small" data-variant-photo-action="remove" data-variant-index="${index}" data-photo-index="${photoIndex}" aria-label="${label} 추가사진 ${photoIndex + 1} 삭제">삭제</button></div></li>`).join("")}</ol>` : '<p class="variant-gallery-empty">등록한 추가사진이 없어요.</p>'}<label class="field variant-gallery-upload">추가사진 올리기<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upload="variant-gallery" data-variant-upload="${index}" aria-label="${label} 추가사진 업로드" ${gallery.length >= 9 ? "disabled" : ""}><small>여러 장 선택 가능 · 최대 9장 · JPG·PNG·WebP, 각 5MB 이하</small></label><details class="variant-gallery-url"><summary>이미지 주소로 추가</summary><div class="variant-gallery-url-row"><input type="text" name="variant-gallery-url-${index}" maxlength="500" placeholder="사이트에 올린 이미지 주소" aria-label="${label} 추가할 이미지 주소" ${gallery.length >= 9 ? "disabled" : ""}><button type="button" class="btn small" data-variant-photo-action="add-url" data-variant-index="${index}" ${gallery.length >= 9 ? "disabled" : ""}>추가</button></div><p class="help">이 사이트에 이미 올린 사진 주소를 사용할 수 있어요. 외부 사이트 사진은 파일로 올려 주세요.</p></details></section>`;
+  }
+  function normalizeVariantPhotoUrl(value) {
+    let path = String(value || "").trim();
+    if (/^https?:\/\//i.test(path)) {
+      const parsed = new URL(path);
+      if (parsed.origin !== location.origin || parsed.search || parsed.hash || parsed.username || parsed.password) throw new Error("이 사이트에 올린 이미지 주소를 넣거나 사진 파일을 업로드해 주세요.");
+      path = parsed.pathname;
+    }
+    if (!/^(?:\/?assets\/[a-zA-Z0-9_./-]+\.(?:jpe?g|png|webp)|\/api\/media\/[a-f0-9-]+\.(?:jpg|png|webp))$/.test(path) || path.includes("..")) throw new Error("이 사이트에 올린 이미지 주소를 확인해 주세요. 외부 사진은 파일로 업로드할 수 있어요.");
+    return path;
+  }
+  function editVariantPhoto(button) {
+    if (state.detailBusy || state.productSaving) { toast("사진 업로드와 상품 저장이 끝난 뒤 수정해 주세요.", true); return; }
+    const index = Number(button.dataset.variantIndex), product = readProductForm(), variant = product?.variants[index];
+    if (!variant) return;
+    const gallery = variant.gallery || (variant.gallery = []), action = button.dataset.variantPhotoAction;
+    try {
+      if (action === "add-url") {
+        if (gallery.length >= 9) throw new Error("옵션 추가사진은 최대 9장까지 등록할 수 있어요.");
+        const input = dialog.querySelector(`[name="variant-gallery-url-${index}"]`), src = normalizeVariantPhotoUrl(input.value);
+        if (gallery.some((photo) => new URL(photo.src, location.href).href === new URL(src, location.href).href) || variant.image && new URL(variant.image, location.href).href === new URL(src, location.href).href) throw new Error("이 옵션에 이미 등록한 사진이에요.");
+        gallery.push({ src, alt: "" });
+      } else {
+        const from = Number(button.dataset.photoIndex);
+        if (!Number.isInteger(from) || from < 0 || from >= gallery.length) return;
+        if (action === "remove") gallery.splice(from, 1);
+        else if (action === "move") {
+          const to = from + Number(button.dataset.direction);
+          if (!Number.isInteger(to) || to < 0 || to >= gallery.length) return;
+          [gallery[from], gallery[to]] = [gallery[to], gallery[from]];
+        } else return;
+      }
+      state.modalDirty = true;
+      const scrollTop = dialog.scrollTop; renderProductDialog(); dialog.scrollTop = scrollTop;
+      const focusTarget = action === "move" ? dialog.querySelector(`[data-variant-photo-action="move"][data-variant-index="${index}"][data-photo-index="${Number(button.dataset.photoIndex) + Number(button.dataset.direction)}"][data-direction="${-Number(button.dataset.direction)}"]`) : dialog.querySelector(`[data-upload="variant-gallery"][data-variant-upload="${index}"]`);
+      focusTarget?.focus({ preventScroll: true });
+    } catch (error) { toast(error.message, true); }
   }
   function renderProductDialog() {
     const product = state.editProduct;
@@ -132,7 +176,7 @@
     displayDetailPreview(); return state.detailPreview;
   }
   async function readDetailFile(input) {
-    if (state.detailBusy) { toast("진행 중인 파일 처리가 끝난 뒤 선택해 주세요.", true); input.value = ""; return; }
+    if (state.detailBusy || state.productSaving) { toast("진행 중인 파일 처리와 상품 저장이 끝난 뒤 선택해 주세요.", true); input.value = ""; return; }
     const file = input.files?.[0]; if (!file) return;
     input.disabled = true; state.detailBusy = true;
     try {
@@ -145,7 +189,7 @@
     } catch (error) { toast(error.message, true); } finally { input.disabled = false; input.value = ""; state.detailBusy = false; }
   }
   async function uploadDetailImages(input) {
-    if (state.detailBusy) { toast("진행 중인 파일 처리가 끝난 뒤 선택해 주세요.", true); input.value = ""; return; }
+    if (state.detailBusy || state.productSaving) { toast("진행 중인 파일 처리와 상품 저장이 끝난 뒤 선택해 주세요.", true); input.value = ""; return; }
     const files = [...input.files].filter((file) => /\.(jpe?g|png|webp)$/i.test(file.name)); if (!files.length) { toast("JPG·PNG·WebP 이미지 파일을 선택해 주세요.", true); return; }
     if (state.detailFiles.length + files.length > 100) { toast("HTML 한 개에 이미지는 최대 100개까지 연결할 수 있어요.", true); return; }
     input.disabled = true; state.detailBusy = true; let uploadedCount = 0;
@@ -174,7 +218,7 @@
     product.bestRank = values.get("bestRank") === "" ? null : Number(values.get("bestRank"));
     product.categories = [...new Set([product.category, ...(product.categories || []).filter((value) => value !== state.products.find((item) => item.id === product.id)?.category)])];
     product.price = values.get("price") === "" ? null : Number(values.get("price"));
-    product.variants = product.variants.map((variant, index) => ({ ...variant, id: variant.id || (product.id ? `${product.id}-v-${crypto.randomUUID().slice(0, 8)}` : ""), name: String(values.get(`variant-name-${index}`) || "").trim(), price: values.get(`variant-price-${index}`) === "" ? null : Number(values.get(`variant-price-${index}`)), stock: Number(values.get(`variant-stock-${index}`)), active: values.has(`variant-active-${index}`), image: String(values.get(`variant-image-${index}`) || "").trim() || null }));
+    product.variants = product.variants.map((variant, index) => ({ ...variant, id: variant.id || (product.id ? `${product.id}-v-${crypto.randomUUID().slice(0, 8)}` : ""), name: String(values.get(`variant-name-${index}`) || "").trim(), price: values.get(`variant-price-${index}`) === "" ? null : Number(values.get(`variant-price-${index}`)), stock: Number(values.get(`variant-stock-${index}`)), active: values.has(`variant-active-${index}`), image: String(values.get(`variant-image-${index}`) || "").trim() || null, gallery: (variant.gallery || []).map((photo, photoIndex) => ({ ...photo, alt: values.has(`variant-gallery-alt-${index}-${photoIndex}`) ? String(values.get(`variant-gallery-alt-${index}-${photoIndex}`)).trim() : photo.alt || "" })) }));
     form.querySelectorAll("[data-image-list]").forEach((input) => { product[input.dataset.imageList][Number(input.dataset.index)].src = input.value.trim(); });
     return product;
   }
@@ -249,28 +293,49 @@
   function renderInquiries() { document.querySelector("#admin-main").innerHTML = pageHead("고객 문의", "회원이 남긴 문의를 확인하고 답변하세요.", '<button class="btn" data-action="refresh">새로고침</button>') + `<div class="table-wrap"><table><thead><tr><th>접수 시간</th><th>고객</th><th>제목</th><th>상태</th><th></th></tr></thead><tbody>${state.inquiries.map((inquiry) => `<tr><td>${date(inquiry.createdAt)}</td><td>${esc(inquiry.userName)}<br><span class="muted">${esc(inquiry.userEmail)}</span></td><td>${esc(inquiry.subject)}</td><td><span class="badge ${inquiry.reply ? "good" : "warn"}">${inquiry.reply ? "답변 완료" : "답변 대기"}</span></td><td><button class="btn small" data-inquiry="${esc(inquiry.id)}">확인·답변</button></td></tr>`).join("")}</tbody></table>${state.inquiries.length ? "" : '<div class="empty">접수된 문의가 없어요.</div>'}</div>`; }
   function openInquiry(id) { const item = state.inquiries.find((entry) => entry.id === id); if (!item) return; state.editInquiry = item; state.modalDirty = false; dialog.innerHTML = `<form data-form="inquiry"><header class="dialog-head"><h2 id="editor-title">고객 문의 답변</h2><button type="button" class="btn subtle" data-action="close-dialog" aria-label="문의 닫기">✕</button></header><div class="dialog-body field-grid"><div><span class="muted small">${esc(item.userName)} · ${date(item.createdAt)}</span><h3 style="margin-top:15px">${esc(item.subject)}</h3><p style="white-space:pre-wrap">${esc(item.message)}</p></div><label class="field">답변<textarea name="reply" minlength="1" maxlength="5000" required style="min-height:180px">${esc(item.reply || "")}</textarea></label><p class="help">저장하면 고객의 내 문의 화면에서 답변을 볼 수 있어요.</p><p class="form-error" role="alert"></p></div><footer class="dialog-foot"><button type="button" class="btn" data-action="close-dialog">닫기</button><button class="btn primary" type="submit">답변 저장</button></footer></form>`; dialog.showModal(); }
   async function upload(input) {
-    if (state.detailBusy) { toast("파일 처리가 끝난 뒤 사진을 선택해주세요.", true); input.value = ""; return; }
+    if (state.detailBusy || state.productSaving) { toast("파일 처리와 상품 저장이 끝난 뒤 사진을 선택해주세요.", true); input.value = ""; return; }
     const files = [...input.files]; if (!files.length) return;
-    input.disabled = true; if (input.dataset.upload !== "banner") state.detailBusy = true;
+    const type = input.dataset.upload, isProduct = type !== "banner", form = isProduct ? dialog.querySelector('[data-form="product"]') : null;
+    const product = isProduct ? readProductForm() : null, variant = type.startsWith("variant") ? product?.variants[Number(input.dataset.variantUpload)] : null;
+    const scrollTop = dialog.scrollTop;
+    input.disabled = true;
+    if (isProduct) { state.detailBusy = true; if (form) form.inert = true; dialog.setAttribute("aria-busy", "true"); }
+    let uploadedCount = 0;
+    const progress = document.createElement("p"); progress.className = "upload-status"; progress.setAttribute("role", "status"); progress.textContent = "사진을 업로드하고 있어요."; input.closest("label")?.after(progress);
     try {
-      if (input.dataset.upload !== "banner") readProductForm();
+      if (type.startsWith("variant") && !variant) throw new Error("사진을 연결할 옵션을 찾을 수 없어요.");
+      if (type === "variant-gallery" && (variant.gallery?.length || 0) + files.length > 9) throw new Error(`옵션 추가사진은 최대 9장까지 등록할 수 있어요. 지금은 ${9 - (variant.gallery?.length || 0)}장 더 올릴 수 있어요.`);
+      if (files.some((file) => file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) throw new Error("JPG·PNG·WebP 이미지만 5MB 이하로 올릴 수 있어요.");
       for (const file of files) {
-        if (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("JPG·PNG·WebP 이미지만 5MB 이하로 올릴 수 있어요.");
+        progress.textContent = `사진 업로드 중 ${uploadedCount + 1} / ${files.length} — ${file.name}`;
         const data = new FormData(); data.append("file", file); const uploaded = await api("/admin/media", { method: "POST", body: data });
         if (!/^\/api\/media\/[a-zA-Z0-9_.-]+$/.test(uploaded.url)) throw new Error("업로드된 이미지 경로를 확인해 주세요.");
-        const size = await new Promise((resolve) => { const image = new Image(); image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight }); image.onerror = () => resolve({ width: 900, height: 1200 }); image.src = uploaded.url; });
-        if (input.dataset.upload !== "banner") readProductForm();
-        if (input.dataset.upload === "banner") { const slide = state.content.site.hero.slides[Number(input.dataset.index)]; Object.assign(slide, { image: uploaded.url, imageWidth: size.width, imageHeight: size.height }); markDirty(); }
-        else if (input.dataset.upload === "product") { state.editProduct.image = uploaded.url; state.modalDirty = true; }
-        else if (input.dataset.upload === "variant") { const variant = state.editProduct.variants[Number(input.dataset.variantUpload)]; if (!variant) throw new Error("사진을 연결할 옵션을 찾을 수 없어요."); variant.image = uploaded.url; state.modalDirty = true; }
-        else { state.editProduct[input.dataset.upload].push({ src: uploaded.url, alt: state.editProduct.name || file.name, ...size }); state.modalDirty = true; }
+        const size = await new Promise((resolve) => { const image = new Image(); const finish = (size) => { clearTimeout(timer); image.onload = null; image.onerror = null; resolve(size); }; const timer = setTimeout(() => finish({ width: 900, height: 1200 }), 5000); image.onload = () => finish({ width: image.naturalWidth, height: image.naturalHeight }); image.onerror = () => finish({ width: 900, height: 1200 }); image.src = uploaded.url; });
+        if (isProduct && state.editProduct !== product) throw new Error("편집 상품이 바뀌었어요. 상품을 다시 열어 업로드한 사진을 확인해 주세요.");
+        if (type === "banner") { const slide = state.content.site.hero.slides[Number(input.dataset.index)]; Object.assign(slide, { image: uploaded.url, imageWidth: size.width, imageHeight: size.height }); markDirty(); }
+        else if (type === "product") { product.image = uploaded.url; state.modalDirty = true; }
+        else if (type === "variant") { variant.image = uploaded.url; state.modalDirty = true; }
+        else if (type === "variant-gallery") { (variant.gallery || (variant.gallery = [])).push({ src: uploaded.url, alt: "" }); state.modalDirty = true; }
+        else { product[type].push({ src: uploaded.url, alt: product.name || file.name, ...size }); state.modalDirty = true; }
+        uploadedCount++;
       }
-      if (input.dataset.upload === "banner") renderBanners(); else renderProductDialog(); toast("사진을 올렸어요. 저장하면 쇼핑몰에 반영돼요.");
-    } catch (error) { toast(error.message, true); } finally { if (input.dataset.upload !== "banner") state.detailBusy = false; input.disabled = false; input.value = ""; }
+      toast(`${uploadedCount}개 사진을 올렸어요. 저장하면 쇼핑몰에 반영돼요.`);
+    } catch (error) { toast(`${error.message}${uploadedCount ? ` 먼저 올린 ${uploadedCount}장은 편집 화면에 남아 있어요. 확인 후 저장해 주세요.` : ""}`, true); }
+    finally {
+      if (isProduct) { state.detailBusy = false; if (form) form.inert = false; dialog.removeAttribute("aria-busy"); }
+      input.disabled = false; input.value = ""; progress.remove();
+      if (isProduct && state.editProduct === product && dialog.open) { renderProductDialog(); dialog.scrollTop = scrollTop; }
+      else if (type === "banner" && uploadedCount) renderBanners();
+    }
   }
-  function closeDialog() { if (state.detailBusy) { toast("파일 처리가 끝난 뒤 닫아 주세요.", true); return; } if (state.modalDirty && !confirm("편집 중인 내용을 저장하지 않고 닫을까요?")) return; dialog.close(); state.modalDirty = false; }
+  function closeDialog() { if (state.detailBusy || state.productSaving) { toast("파일 처리와 상품 저장이 끝난 뒤 닫아 주세요.", true); return; } if (state.modalDirty && !confirm("편집 중인 내용을 저장하지 않고 닫을까요?")) return; dialog.close(); state.modalDirty = false; }
   dialog.addEventListener("error", (event) => {
     const image = event.target;
+    if (image instanceof HTMLImageElement && image.hasAttribute("data-variant-extra-preview")) {
+      if (image.dataset.failed) return;
+      image.dataset.failed = "true"; image.src = "assets/logo-horizontal.jpg";
+      const notice = document.createElement("p"); notice.className = "variant-gallery-error"; notice.textContent = "사진을 불러오지 못했어요. 삭제 후 다시 올려 주세요."; image.closest(".variant-gallery-preview").after(notice); return;
+    }
     if (!(image instanceof HTMLImageElement) || !image.hasAttribute("data-variant-preview")) return;
     const row = image.closest(".variant-photo"), fallback = image.dataset.baseImage;
     row.querySelector(".variant-photo-status").textContent = "옵션 사진을 불러오지 못했어요. 사진을 다시 선택해주세요.";
@@ -279,6 +344,9 @@
   }, true);
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("button,a[data-page]"); if (!button) return;
+    if (state.productSaving) { toast("상품을 저장하고 있어요. 완료 후 다시 시도해 주세요.", true); return; }
+    if (state.detailBusy && button.closest("#editor-dialog")) { toast("파일 처리가 끝난 뒤 수정해 주세요.", true); return; }
+    if (button.hasAttribute("data-variant-photo-action")) { editVariantPhoto(button); return; }
     if (button.dataset.page) { await showPage(button.dataset.page); return; }
     if (button.dataset.editProduct) { openProduct(button.dataset.editProduct); return; }
     if (button.dataset.editOrder) { openOrder(button.dataset.editOrder); return; }
@@ -294,7 +362,7 @@
     if (action === "close-dialog") { closeDialog(); return; }
     if (action === "clear-detail") { if (state.detailBusy) { toast("파일 처리가 끝난 뒤 지워 주세요.", true); return; } if (!confirm("HTML을 지우고 보관된 상세 이미지를 사용할까요? 상품 저장 전에는 반영되지 않아요.")) return; readProductForm(); state.editProduct.detailHtml = ""; state.detailMode = "images"; state.detailPreview = null; state.detailAssets = {}; state.detailFiles = []; state.modalDirty = true; renderProductDialog(); return; }
     if (action === "new-product") { openProduct(); return; }
-    if (action === "add-variant") { readProductForm(); state.editProduct.variants.push({ id: "", name: "", price: null, stock: 0, active: true }); state.modalDirty = true; renderProductDialog(); return; }
+    if (action === "add-variant") { readProductForm(); state.editProduct.variants.push({ id: "", name: "", price: null, stock: 0, active: true, image: null, gallery: [] }); state.modalDirty = true; renderProductDialog(); return; }
     if (action === "add-banner") { if (state.content.site.hero.slides.length >= 12) { toast("배너는 최대 12장까지 등록할 수 있어요.", true); return; } state.content.site.hero.slides.push({ id: `banner-${crypto.randomUUID().slice(0, 8)}`, title: "새 배너", productId: state.products[0]?.id || "", href: state.products[0] ? `product.html?id=${state.products[0].id}` : "products.html", linkLabel: "상품 보기", image: state.products[0]?.image || "assets/brand-living.webp", alt: "", imageWidth: 900, imageHeight: 1200, enabled: true }); markDirty(); renderBanners(); return; }
     if (action === "reconcile-payments" && state.batchBusy) { toast("결제 상태 확인이 진행 중이에요."); return; }
     button.disabled = true;
@@ -312,6 +380,7 @@
   });
   document.addEventListener("input", (event) => {
     const input = event.target;
+    if (state.productSaving && input.closest("#editor-dialog")) return;
     if (input.closest("#editor-dialog")) {
       state.modalDirty = true;
       if (input.name === "detailHtml") { state.detailPreview = null; const note = dialog.querySelector("#detail-validation"); if (note) note.innerHTML = '<p class="notice">HTML이 바뀌었어요. 미리보기를 다시 눌러 수정 내용을 확인해 주세요.</p>'; }
@@ -334,9 +403,16 @@
     else if (input.dataset.content === "interval") { state.content.site.hero.intervalMs = Number(input.value) * 1000; markDirty(); }
     else if (input.dataset.sectionVisible) { const list = state.content.settings.hiddenSections; const key = input.dataset.sectionVisible; state.content.settings.hiddenSections = input.checked ? list.filter((item) => item !== key) : [...new Set([...list, key])]; markDirty(); }
   });
-  document.addEventListener("change", (event) => { const input = event.target; if (input.hasAttribute("data-variant-image-choice")) { if (state.detailBusy) { input.value = state.editProduct.variants[Number(input.dataset.variantImageChoice)]?.image || ""; toast("사진 업로드가 끝난 뒤 선택해주세요.", true); return; } readProductForm(); const index = Number(input.dataset.variantImageChoice), variant = state.editProduct.variants[index], row = input.closest(".variant-photo"), image = row.querySelector("img"); delete image.dataset.fallbackAttempt; image.src = safeImage(variant.image || state.editProduct.image); row.querySelector(".variant-photo-status").textContent = variant.image ? "이 옵션을 선택하면 위 사진을 보여줘요." : "별도 사진 없이 상품 대표사진을 사용해요."; state.modalDirty = true; } else if (input.hasAttribute("data-detail-file")) readDetailFile(input); else if (input.hasAttribute("data-detail-images")) uploadDetailImages(input); else if (input.name === "detailMode") { if (state.detailBusy) { dialog.querySelectorAll('[name="detailMode"]').forEach((radio) => { radio.checked = radio.value === state.detailMode; }); toast("파일 처리가 끝난 뒤 표시 방식을 바꿔 주세요.", true); return; } readProductForm(); state.detailMode = input.value; state.modalDirty = true; const offset = dialog.scrollTop; renderProductDialog(); dialog.scrollTop = offset; } else if (input.dataset.upload) upload(input); else if (input.dataset.filter === "products") { state.productFilter = input.value; productRows(); } else if (input.dataset.filter === "orders") { state.orderFilter = input.value; orderRows(); } });
+  document.addEventListener("change", (event) => { const input = event.target; if (state.productSaving && input.closest("#editor-dialog")) { toast("상품 저장이 끝난 뒤 수정해 주세요.", true); return; } if (input.hasAttribute("data-variant-image-choice")) { if (state.detailBusy) { input.value = state.editProduct.variants[Number(input.dataset.variantImageChoice)]?.image || ""; toast("사진 업로드가 끝난 뒤 선택해주세요.", true); return; } readProductForm(); const index = Number(input.dataset.variantImageChoice), variant = state.editProduct.variants[index], row = input.closest(".variant-photo"), image = row.querySelector("img"); delete image.dataset.fallbackAttempt; image.src = safeImage(variant.image || state.editProduct.image); row.querySelector(".variant-photo-status").textContent = variantPhotoSummary(variant); state.modalDirty = true; } else if (input.hasAttribute("data-detail-file")) readDetailFile(input); else if (input.hasAttribute("data-detail-images")) uploadDetailImages(input); else if (input.name === "detailMode") { if (state.detailBusy) { dialog.querySelectorAll('[name="detailMode"]').forEach((radio) => { radio.checked = radio.value === state.detailMode; }); toast("파일 처리가 끝난 뒤 표시 방식을 바꿔 주세요.", true); return; } readProductForm(); state.detailMode = input.value; state.modalDirty = true; const offset = dialog.scrollTop; renderProductDialog(); dialog.scrollTop = offset; } else if (input.dataset.upload) upload(input); else if (input.dataset.filter === "products") { state.productFilter = input.value; productRows(); } else if (input.dataset.filter === "orders") { state.orderFilter = input.value; orderRows(); } });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || !/^variant-gallery-url-\d+$/.test(event.target.name || "")) return;
+    event.preventDefault();
+    event.target.closest(".variant-gallery-url-row")?.querySelector('[data-variant-photo-action="add-url"]')?.click();
+  });
   document.addEventListener("submit", async (event) => {
-    const form = event.target.closest("form[data-form]"); if (!form) return; event.preventDefault(); const type = form.dataset.form; const button = form.querySelector('[type="submit"]'); if (!button) return; button.disabled = true; const oldError = form.querySelector(".form-error"); if (oldError) oldError.textContent = "";
+    const form = event.target.closest("form[data-form]"); if (!form) return; event.preventDefault(); const type = form.dataset.form; if (type === "product" && (state.detailBusy || state.productSaving)) { toast(state.productSaving ? "상품을 저장하고 있어요. 잠시 기다려 주세요." : "사진 업로드가 끝난 뒤 저장해 주세요.", true); return; } const button = form.querySelector('[type="submit"]'); if (!button) return; button.disabled = true; const oldError = form.querySelector(".form-error"); if (oldError) oldError.textContent = "";
+    const buttonText = button.textContent;
+    if (type === "product") { state.productSaving = true; form.inert = true; dialog.setAttribute("aria-busy", "true"); button.textContent = "상품 저장 중…"; }
     try {
       const values = Object.fromEntries(new FormData(form));
       if (["login", "bootstrap"].includes(type)) { const data = await api(type === "bootstrap" ? "/admin/bootstrap" : "/auth/login", { method: "POST", body: values }); if (data.user.role !== "admin") { await api("/auth/logout", { method: "POST", body: {} }); throw new Error("관리자 권한이 없는 계정이에요. 운영 계정으로 로그인해 주세요."); } state.user = data.user; if (state.user.mustChangePassword) passwordChangeView(); else await showPage("dashboard", true); }
@@ -344,10 +420,10 @@
       else if (type === "order") { if (values.status === "cancelled" && !confirm("테스트 주문을 취소하고 재고를 복구할까요?")) return; if (values.status === "shipped" && (!values.carrier.trim() || !values.trackingNumber.trim())) throw new Error("배송 시작에는 택배사와 송장번호가 필요해요."); await api(`/admin/orders/${encodeURIComponent(state.editOrder.id)}`, { method: "PUT", body: values }); state.modalDirty = false; dialog.close(); toast("주문 상태를 저장했어요."); await showPage("orders", true); }
       else if (type === "inquiry") { await api(`/admin/inquiries/${encodeURIComponent(state.editInquiry.id)}`, { method: "PUT", body: values }); state.modalDirty = false; dialog.close(); toast("고객 문의에 답변했어요."); await showPage("inquiries", true); }
       else if (["password", "required-password"].includes(type)) { if (values.confirmPassword !== undefined && values.newPassword !== values.confirmPassword) throw new Error("새 비밀번호가 일치하지 않아요."); if (values.newPassword === values.currentPassword) throw new Error("현재 비밀번호와 다른 비밀번호를 설정해 주세요."); if (state.dirty && !confirm("저장하지 않은 상점 설정이 있어요. 비밀번호를 변경하면 로그아웃돼요. 계속할까요?")) return; await api("/auth/password", { method: "POST", body: values }); state.dirty = false; authView(true, "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요."); }
-    } catch (error) { formError(form, error.message); } finally { button.disabled = false; }
+    } catch (error) { if (type === "product") form.inert = false; formError(form, error.message); } finally { button.disabled = false; if (type === "product") { state.productSaving = false; form.inert = false; dialog.removeAttribute("aria-busy"); button.textContent = buttonText; } }
   });
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeDialog(); });
-  window.addEventListener("beforeunload", (event) => { if (state.dirty || state.modalDirty) { event.preventDefault(); event.returnValue = ""; } });
+  window.addEventListener("beforeunload", (event) => { if (state.dirty || state.modalDirty || state.productSaving) { event.preventDefault(); event.returnValue = ""; } });
   async function init() { try { const [session, status] = await Promise.all([api("/session"), api("/admin/status")]); if (session.user?.role === "admin") { state.user = session.user; if (state.user.mustChangePassword) passwordChangeView(); else await showPage("dashboard", true); } else authView(status.initialized, session.user ? "현재 계정에는 관리자 권한이 없어요." : ""); } catch (error) { root.innerHTML = `<main class="auth-body" style="min-height:100vh"><div class="auth-card"><h1>운영 관리</h1><div class="notice error" role="alert">${esc(error.message)}</div><p class="muted">서버에 연결되어야 관리자 화면을 사용할 수 있어요.</p><button type="button" class="btn primary" id="retry-init">다시 연결</button> <a class="btn" href="index.html">쇼핑몰 보기</a></div></main>`; document.querySelector("#retry-init").addEventListener("click", init); } }
   let passwordControlId = 0;
   const addPasswordControls = () => root.querySelectorAll('input[type="password"]:not([data-password-control])').forEach((input) => {

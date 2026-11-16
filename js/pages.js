@@ -127,6 +127,69 @@
   }
 
   // product.html?id=...의 ID를 기준으로 사진, 옵션, 상세 정보를 표시합니다.
+  function productGalleryPhotos(product, variant = null) {
+    const extra = Array.isArray(variant?.gallery) ? variant.gallery : [];
+    const custom = !!variant?.image || extra.length > 0;
+    const label = custom ? `${product.name} · ${variant.name}` : product.name;
+    const seen = new Set();
+    return [
+      { src: custom ? variant.image || product.image : product.image, alt: label },
+      ...(custom ? extra : Array.isArray(product.gallery) ? product.gallery : []),
+    ].map(photo => typeof photo === "string" ? { src: photo, alt: "" } : photo).filter(photo => {
+      if (!photo || typeof photo.src !== "string" || !photo.src) return false;
+      const key = new URL(photo.src, location.href).href;
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).map((photo, index) => ({ src: photo.src, alt: photo.alt || `${label} · 사진 ${index + 1}` }));
+  }
+
+  function mountProductGallery(product, root) {
+    const mainPhoto = root.querySelector("#product-main-photo");
+    const thumbnails = root.querySelector(".product-thumbnails");
+    const status = root.querySelector("#gallery-status");
+    const placeholder = root.querySelector(".product-photo-status");
+    let photos = productGalleryPhotos(product), requestId = 0;
+    const updateThumbnails = (selected = -1) => {
+      thumbnails.innerHTML = photos.map((photo, index) => `<button type="button" data-gallery-index="${index}" aria-label="${escapeHtml(photo.alt)} 보기" aria-pressed="${index === selected}"><img src="${escapeHtml(photo.src)}" alt="" width="100" height="100" loading="lazy"></button>`).join("");
+      thumbnails.hidden = photos.length < 2;
+    };
+    async function selectPhoto(index) {
+      const photo = photos[index];
+      if (!photo) return false;
+      const request = ++requestId;
+      mainPhoto.hidden = true;
+      mainPhoto.setAttribute("aria-busy", "true");
+      placeholder.hidden = false; placeholder.textContent = "사진을 불러오고 있어요.";
+      status.textContent = "사진을 불러오고 있어요.";
+      thumbnails.querySelectorAll("[data-gallery-index]").forEach(button => button.setAttribute("aria-pressed", "false"));
+      const image = new Image(); image.src = photo.src;
+      try {
+        await image.decode();
+        if (request !== requestId) return null;
+        mainPhoto.src = photo.src; mainPhoto.alt = photo.alt; mainPhoto.hidden = false;
+        placeholder.hidden = true; status.textContent = photo.alt;
+        thumbnails.querySelectorAll("[data-gallery-index]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.galleryIndex) === index)));
+        return true;
+      } catch {
+        if (request !== requestId) return null;
+        placeholder.textContent = "사진을 불러오지 못했어요. 다른 사진을 선택하거나 잠시 후 다시 시도해 주세요.";
+        status.textContent = placeholder.textContent;
+        return false;
+      } finally { if (request === requestId) mainPhoto.removeAttribute("aria-busy"); }
+    }
+    function setVariant(variant = null) {
+      photos = productGalleryPhotos(product, variant);
+      updateThumbnails();
+      return selectPhoto(0);
+    }
+    thumbnails.addEventListener("click", event => {
+      const button = event.target.closest("[data-gallery-index]");
+      if (button && thumbnails.contains(button)) selectPhoto(Number(button.dataset.galleryIndex));
+    });
+    updateThumbnails(0);
+    return { setVariant, reset: () => setVariant(), selectPhoto };
+  }
+
   function renderProduct() {
     const product = byId.get(params.get("id"));
     if (!product) {
@@ -149,18 +212,8 @@
           item.id !== product.id && matchesCategory(item, product.category),
       )
       .slice(0, 4);
-    const seenPhotos = new Set();
-    const gallery = [
-      { src: product.image, alt: product.name },
-      ...(Array.isArray(product.gallery) ? product.gallery : []),
-      ...(product.variants || []).filter(variant => variant.active !== false && variant.image).map(variant => ({ src: variant.image, alt: `${product.name} · ${variant.name}` })),
-    ].filter(photo => {
-      if (!photo?.src) return false;
-      const key = new URL(photo.src, location.href).href;
-      if (seenPhotos.has(key)) return false;
-      seenPhotos.add(key); return true;
-    });
-    const galleryMarkup = `<div class="product-gallery"><div class="product-page-photo"><img id="product-main-photo" src="${escapeHtml(gallery[0].src)}" alt="${escapeHtml(gallery[0].alt || product.name)}" width="1000" height="1000" fetchpriority="high"></div>${gallery.length > 1 ? `<div class="product-thumbnails" role="group" aria-label="상품 사진 선택">${gallery.map((photo, index) => `<button type="button" data-gallery-index="${index}" aria-label="상품 사진 ${index + 1} 보기" aria-pressed="${index === 0}"><img src="${escapeHtml(photo.src)}" alt="" width="100" height="100" loading="lazy"></button>`).join("")}</div><p id="gallery-status" class="sr-only" role="status"></p>` : ""}</div>`;
+    const gallery = productGalleryPhotos(product);
+    const galleryMarkup = `<div class="product-gallery"><div class="product-page-photo"><img id="product-main-photo" src="${escapeHtml(gallery[0].src)}" alt="${escapeHtml(gallery[0].alt)}" width="1000" height="1000" fetchpriority="high"><p class="product-photo-status" aria-hidden="true" hidden></p></div><div class="product-thumbnails" role="group" aria-label="상품 사진 선택" hidden></div><p id="gallery-status" class="sr-only" role="status"></p></div>`;
     const detailImages = (
       Array.isArray(product.detailImages) ? product.detailImages : []
     )
@@ -227,32 +280,7 @@
         }
       }
     });
-    let galleryRequest = 0;
-    const setGalleryImage = async (src, alt = product.name) => {
-      const request = ++galleryRequest;
-      const mainPhoto = document.querySelector("#product-main-photo");
-      const status = document.querySelector("#gallery-status");
-      mainPhoto.setAttribute("aria-busy", "true");
-      const image = new Image(); image.src = src;
-      try {
-        await image.decode();
-        if (request !== galleryRequest) return true;
-        mainPhoto.src = src; mainPhoto.alt = alt;
-        const selected = new URL(src, location.href).href;
-        document.querySelectorAll("[data-gallery-index]").forEach(button => button.setAttribute("aria-pressed", String(new URL(gallery[Number(button.dataset.galleryIndex)].src, location.href).href === selected)));
-        if (status) status.textContent = alt;
-        return true;
-      } catch {
-        if (request !== galleryRequest) return true;
-        if (status) status.textContent = "사진을 불러오지 못했어요. 다시 선택해 주세요.";
-        return false;
-      } finally { if (request === galleryRequest) mainPhoto.removeAttribute("aria-busy"); }
-    };
-    window.LunaProductGallery = { setImage: setGalleryImage, reset: () => setGalleryImage(gallery[0].src, gallery[0].alt || product.name) };
-    document.querySelectorAll("[data-gallery-index]").forEach(button => button.addEventListener("click", () => {
-      const photo = gallery[Number(button.dataset.galleryIndex)];
-      setGalleryImage(photo.src, photo.alt || product.name);
-    }));
+    window.LunaProductGallery = mountProductGallery(product, document.querySelector(".product-gallery"));
   }
 
   // 검색어를 URL에 유지해 새로고침이나 페이지 이동 후에도 결과를 복원합니다.

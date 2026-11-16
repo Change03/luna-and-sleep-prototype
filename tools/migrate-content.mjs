@@ -97,16 +97,17 @@ function rewriteMedia(value,mapping,sourceOrigin){
 }
 function cookieFrom(headers){return headers.getSetCookie?.().map(value=>value.split(';')[0]).join('; ')||headers.get('set-cookie')?.split(';')[0]||'';}
 function checkProduct(actual,expected,publicView=false){
+  const images=list=>(list||[]).map(item=>typeof item==='string'?{src:item,alt:''}:{src:item.src,alt:item.alt||'',...(item.width?{width:item.width}:{}),...(item.height?{height:item.height}:{})});
   if(!actual||['id','name','category','description','status','image'].some(key=>(actual[key]??'')!==(expected[key]??''))||(actual.detailHtml||'')!==(expected.detailHtml||''))reject('TARGET_VALIDATION_FAILED','대상에서 상품 수정 내용이 그대로 저장되지 않았습니다. 같은 버전의 관리자 API를 배포한 뒤 재실행해 주세요.');
   for(const key of ['brand','storeBrand'])if((actual[key]??null)!==(expected[key]??null))reject('TARGET_VALIDATION_FAILED','대상에서 원본 브랜드 정보가 달라졌습니다. 브랜드를 보존하는 대상 API인지 확인해 주세요.');
   for(const key of ['collection','badge'])if((actual[key]||'')!==(expected[key]||''))reject('TARGET_VALIDATION_FAILED','대상의 상품 컬렉션이나 배지가 원본과 다릅니다.');
   for(const key of ['materialTags','seasons','channels'])if(!isDeepStrictEqual(actual[key]||[],expected[key]||[]))reject('TARGET_VALIDATION_FAILED','대상의 소재·시즌·판매 채널 분류가 원본과 다릅니다.');
   if((actual.bestRank??null)!==(expected.bestRank??null))reject('TARGET_VALIDATION_FAILED','대상의 BEST 순위가 원본과 다릅니다.');
-  for(const key of ['gallery','detailImages']){const images=list=>(list||[]).map(item=>typeof item==='string'?{src:item,alt:''}:{src:item.src,alt:item.alt||'',...(item.width?{width:item.width}:{}),...(item.height?{height:item.height}:{})});if(!isDeepStrictEqual(images(actual[key]),images(expected[key])))reject('TARGET_VALIDATION_FAILED','대상의 상품 이미지 목록·설명·크기가 원본과 다릅니다.');}
+  for(const key of ['gallery','detailImages']){if(!isDeepStrictEqual(images(actual[key]),images(expected[key])))reject('TARGET_VALIDATION_FAILED','대상의 상품 이미지 목록·설명·크기가 원본과 다릅니다.');}
   const variants=new Map((actual.variants||[]).map(item=>[item.id,item]));
   const expectedVariants=expected.variants.filter(item=>!publicView||item.active!==false);
   if(!isDeepStrictEqual((actual.variants||[]).map(item=>item.id),expectedVariants.map(item=>item.id)))reject('TARGET_VALIDATION_FAILED','대상 상품의 옵션 개수나 표시 순서가 원본과 다릅니다.');
-  for(const variant of expectedVariants){const saved=variants.get(variant.id);if(!saved||['id','name','price','stock','active','image'].some(key=>(saved[key]??null)!==(variant[key]??null)))reject('TARGET_VALIDATION_FAILED','대상에서 옵션 정보나 옵션 대표사진이 그대로 저장되지 않았습니다. 대상 API 버전을 확인해 주세요.');}
+  for(const variant of expectedVariants){const saved=variants.get(variant.id);if(!saved||['id','name','price','stock','active','image'].some(key=>(saved[key]??null)!==(variant[key]??null))||!isDeepStrictEqual(images(saved.gallery),images(variant.gallery)))reject('TARGET_VALIDATION_FAILED','대상에서 옵션 정보나 옵션 사진 목록이 그대로 저장되지 않았습니다. 대상 API 버전을 확인해 주세요.');}
 }
 function checkContent(actual,expected){
   if(!isDeepStrictEqual(actual?.site,expected.site))reject('TARGET_VALIDATION_FAILED','대상에 저장된 배너와 디자인 설정이 원본과 다릅니다.');

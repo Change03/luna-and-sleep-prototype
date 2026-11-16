@@ -257,11 +257,11 @@
     const options = document.createElement("div");
     options.className = "commerce-options";
     const enabled = state.online && product.status !== "draft" && variants.some((variant) => Number.isFinite(variant.price) && variant.price > 0 && variant.stock > 0);
-    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}" ${!Number.isFinite(variant.price) || variant.price <= 0 || variant.stock <= 0 ? "disabled" : ""}>${esc(variant.name)} · ${variant.price === null ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" ${!enabled ? "disabled" : ""}></label><p class="variant-image-note" id="variant-image-note" role="status" hidden></p><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>${isLive() ? "구매하기" : "테스트 주문"}</button></div><p class="store-message" role="status"></p>`;
+    options.innerHTML = `<label>상품 옵션<select id="purchase-variant" aria-label="상품 옵션" ${!variants.length ? "disabled" : ""}><option value="">옵션을 선택해주세요</option>${variants.map((variant) => `<option value="${esc(variant.id)}">${esc(variant.name)} · ${!Number.isFinite(variant.price) || variant.price <= 0 ? "가격 준비 중" : money(variant.price)}${variant.stock <= 0 ? " · 품절" : ""}</option>`).join("")}</select></label><label class="quantity-field">수량<input id="purchase-quantity" type="number" min="1" max="99" value="1" inputmode="numeric" disabled></label><p class="variant-image-note" id="variant-image-note" role="status" hidden></p><p class="stock-note" id="purchase-stock">${!state.online ? "상점 연결 후 주문할 수 있어요." : enabled ? "선택한 옵션의 금액과 재고를 확인하세요." : "판매 가격과 재고를 준비하고 있어요."}</p><div class="commerce-buy-row"><button id="add-to-cart" type="button" disabled>장바구니</button><button id="buy-now" type="button" disabled>${isLive() ? "구매하기" : "테스트 주문"}</button></div><p class="store-message" role="status"></p>`;
     purchase.querySelector(".purchase-pending")?.remove();
     purchase.before(options);
     const note = document.querySelector(".availability-note");
-    if (note) note.textContent = isLive() ? "선택한 옵션과 배송비는 주문서에서 최종 확인할 수 있습니다." : "현재 테스트 주문으로 이용할 수 있으며 실제 결제와 배송은 이루어지지 않습니다.";
+    if (note) note.textContent = !enabled ? "옵션을 선택하면 해당 상품 사진을 볼 수 있어요. 판매 가격과 재고는 준비 중입니다." : isLive() ? "선택한 옵션과 배송비는 주문서에서 최종 확인할 수 있습니다." : "현재 테스트 주문으로 이용할 수 있으며 실제 결제와 배송은 이루어지지 않습니다.";
     const select = options.querySelector("select");
     const quantity = options.querySelector("input");
     const buttons = [...options.querySelectorAll("button")];
@@ -280,28 +280,26 @@
     function refresh() {
       const variant = variants.find((entry) => entry.id === select.value);
       quantity.max = String(Math.min(99, variant?.stock || 99));
-      const valid = enabled && variant && Number.isInteger(Number(quantity.value)) && Number(quantity.value) >= 1 && Number(quantity.value) <= Math.min(99, variant.stock);
+      const priced = Number.isFinite(variant?.price) && variant.price > 0;
+      const purchasable = state.online && product.status !== "draft" && variant && priced && variant.stock > 0;
+      quantity.disabled = saving || !purchasable;
+      const valid = !saving && purchasable && Number.isInteger(Number(quantity.value)) && Number(quantity.value) >= 1 && Number(quantity.value) <= Math.min(99, variant.stock);
       buttons.forEach((button) => { button.disabled = !valid; });
       if (variant) {
-        options.querySelector("#purchase-stock").textContent = `재고 ${variant.stock}개 · 선택 금액 ${money(variant.price * (Number(quantity.value) || 1))}`;
-        document.querySelector(".detail-price strong").textContent = money(variant.price);
+        options.querySelector("#purchase-stock").textContent = !priced ? "판매 가격을 준비하고 있어요. 옵션 사진은 확인할 수 있습니다." : variant.stock <= 0 ? "현재 품절된 옵션이에요. 옵션 사진은 확인할 수 있습니다." : `재고 ${variant.stock}개 · 선택 금액 ${money(variant.price * (Number(quantity.value) || 1))}`;
+        document.querySelector(".detail-price strong").textContent = priced ? money(variant.price) : "판매가 미정";
       } else {
         options.querySelector("#purchase-stock").textContent = "선택한 옵션의 금액과 재고를 확인하세요.";
         document.querySelector(".detail-price strong").textContent = priceLabel(product);
       }
     }
-    let imageRequest = 0;
-    async function showVariantImage() {
-      const request = ++imageRequest, variant = variants.find((entry) => entry.id === select.value), gallery = window.LunaProductGallery;
-      const imageNote = options.querySelector("#variant-image-note"); imageNote.hidden = true; imageNote.textContent = "";
-      if (!gallery) return;
-      const result = await gallery.setImage(variant?.image || product.image, variant?.image ? `${product.name} · ${variant.name}` : product.name);
-      if (request !== imageRequest || result) return;
-      const restored = await gallery.reset(); if (request !== imageRequest) return;
-      imageNote.hidden = false; imageNote.textContent = restored ? "옵션 사진을 불러오지 못해 상품 대표사진을 보여드려요." : "상품 사진을 불러오지 못했어요. 잠시 후 다시 선택해주세요.";
+    function showVariantImage() {
+      const variant = variants.find((entry) => entry.id === select.value);
+      window.LunaProductGallery?.setVariant(variant);
     }
     select.addEventListener("change", () => { refresh(); showVariantImage(); }); quantity.addEventListener("input", refresh);
-    if (variants.length === 1 && enabled) { select.value = variants[0].id; refresh(); showVariantImage(); }
+    if (variants.length === 1) { select.value = variants[0].id; showVariantImage(); }
+    refresh();
     async function add(buy) {
       if (saving) return;
       saving = true;

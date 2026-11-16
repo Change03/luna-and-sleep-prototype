@@ -62,6 +62,19 @@ test('백업은 관리자만 가능하고 초기 비밀번호 변경 제한과 �
   const limited=await request(admin);assert.equal(limited.status,429);assert.equal((await limited.json()).error.code,'RATE_LIMIT');
 });
 
+test('옵션 추가사진에만 사용된 파일도 콘텐츠 백업에 포함된다',async t=>{
+  const {db,request,admin,objects}=await fixture(t);
+  const path='media/33333333-3333-4333-8333-333333333333.jpg';
+  const data=JSON.parse(db.sqlite.prepare("SELECT data FROM products WHERE id='export-product'").get().data);
+  data.variantGalleries={'export-variant':[{src:`/api/${path}`,alt:'옵션 상세 컷'}]};
+  db.sqlite.prepare("UPDATE products SET data=? WHERE id='export-product'").run(JSON.stringify(data));
+  const files=unzipSync(new Uint8Array(await (await request(admin)).arrayBuffer()));
+  const content=JSON.parse(strFromU8(files['content.json']));
+  assert.deepEqual(files[path],objects.get(path).bytes);
+  assert.deepEqual(content.products[0].variants[0].gallery,data.variantGalleries['export-variant']);
+  assert.equal(Object.hasOwn(content.products[0],'variantGalleries'),false);
+});
+
 test('참조 이미지 누락·저장소 없음·용량 초과를 ZIP 응답 전에 확인한다',async t=>{
   const {objects,request,admin,env,gets}=await fixture(t);
   const stored=objects.get(`media/${image2}`);objects.delete(`media/${image2}`);

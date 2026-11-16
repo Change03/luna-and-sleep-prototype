@@ -48,6 +48,7 @@ async function fixture(t){
     const headers=new Headers(options.headers);headers.set('cf-connecting-ip',targetRequest?'192.0.2.2':'192.0.2.1');
     const response=await handleRequest(new Request(url,{...options,headers}),current.env);
     if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.oldVariantResponse){const data=await response.json();if(data.product)for(const variant of data.product.variants)delete variant.image;return Response.json(data,{status:response.status});}
+    if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.lostVariantGallery){const data=await response.json();if(data.product)for(const variant of data.product.variants)delete variant.gallery;return Response.json(data,{status:response.status});}
     if(targetRequest&&options.method==='PUT'&&parsed.pathname.startsWith('/api/admin/products/')&&flags.lostPhotoMetadata){const data=await response.json();if(data.product)data.product.gallery=data.product.gallery.map(image=>({src:image.src,alt:''}));return Response.json(data,{status:response.status});}
     return response;
   };
@@ -86,6 +87,26 @@ test('중간 실패 뒤 다시 실행해도 상품·옵션 코드가 중복되�
   assert.equal((await getProducts(target.db,true))[0].name,'수정된 담요');
   const result=await migrateContent({...options,apply:true});assert.equal(result.completed,true);
   assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM products').get().count,2);assert.equal(target.db.sqlite.prepare('SELECT COUNT(*) count FROM variants').get().count,2);assert.equal(target.objects.size,4);
+});
+
+test('옵션 추가사진은 ZIP 이전 후 순서·설명·원본 바이트를 유지한다',async t=>{
+  const data=await fixture(t),product=(await getProducts(data.source.db,true))[0];
+  product.variants[0].gallery=[{src:`/api/media/${file2}`,alt:'옵션 상세 컷'},{src:`/api/media/${file1}`,alt:'옵션 전체 샷',width:600,height:500}];
+  await saveProduct(data.source.db,{id:'source-admin'},product,product.id,false);
+  const snapshot=await snapshotOptions(data);
+  const result=await migrateContentBackup({...snapshot,apply:true});
+  assert.equal(result.completed,true);
+  const saved=(await getProducts(data.target.db,true)).find(p=>p.id===product.id);
+  assert.deepEqual(saved.variants[0].gallery,[{src:saved.variants[0].image,alt:'옵션 상세 컷'},{src:saved.image,alt:'옵션 전체 샷',width:600,height:500}]);
+  assert.deepEqual(data.target.objects.get(saved.variants[0].gallery[0].src.slice(5)).bytes,data.source.objects.get(`media/${file2}`).bytes);
+});
+
+test('이전 대상이 옵션 추가사진을 누락하면 성공으로 처리하지 않는다',async t=>{
+  const data=await fixture(t),product=(await getProducts(data.source.db,true))[0];
+  product.variants[0].gallery=[{src:`/api/media/${file2}`,alt:'이전해야 할 사진'}];
+  await saveProduct(data.source.db,{id:'source-admin'},product,product.id,false);
+  data.flags.lostVariantGallery=true;
+  await assert.rejects(migrateContent({...data.options,apply:true}),error=>error.code==='TARGET_VALIDATION_FAILED');
 });
 
 test('같은 사이트·주문 있는 대상·다른 Git 이미지·비관리자 계정은 적용 전에 거부한다',async t=>{
